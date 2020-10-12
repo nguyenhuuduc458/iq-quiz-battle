@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="MoMoApp">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/MoMoApp/dist/MoMoApp.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

@@ -1,0 +1,13 @@
+<component name="libraryTable">
+  <library name="libs">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/MoMoApp/libs/mail.jar!/" />
+      <root url="jar://$PROJECT_DIR$/MoMoApp/libs/activation.jar!/" />
+      <root url="jar://$PROJECT_DIR$/MoMoApp/libs/gson-2.8.6.jar!/" />
+      <root url="jar://$PROJECT_DIR$/MoMoApp/libs/commons-lang3-3.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/MoMoApp/libs/jsoup-1.13.1.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
