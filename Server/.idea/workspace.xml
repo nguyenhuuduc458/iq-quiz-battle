@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="BranchesTreeState">
+    <expand>
+      <path>
+        <item name="ROOT" type="e8cecc67:BranchNodeDescriptor" />
+        <item name="LOCAL_ROOT" type="e8cecc67:BranchNodeDescriptor" />
+      </path>
+      <path>
+        <item name="ROOT" type="e8cecc67:BranchNodeDescriptor" />
+        <item name="LOCAL_ROOT" type="e8cecc67:BranchNodeDescriptor" />
+        <item name="GROUP_NODE:feature" type="e8cecc67:BranchNodeDescriptor" />
+      </path>
+      <path>
+        <item name="ROOT" type="e8cecc67:BranchNodeDescriptor" />
+        <item name="REMOTE_ROOT" type="e8cecc67:BranchNodeDescriptor" />
+      </path>
+      <path>
+        <item name="ROOT" type="e8cecc67:BranchNodeDescriptor" />
+        <item name="REMOTE_ROOT" type="e8cecc67:BranchNodeDescriptor" />
+        <item name="GROUP_NODE:origin" type="e8cecc67:BranchNodeDescriptor" />
+      </path>
+    </expand>
+    <select />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="a07f870c-b62f-4bb1-a3ab-08d207799237" name="Default Changelist" comment="">
+      <change afterPath="$PROJECT_DIR$/MoMoApp/.idea/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/.idea/libraries/MoMoApp.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/.idea/libraries/lib.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/.idea/libraries/libs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/.idea/misc.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/.idea/modules.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/.idea/uiDesigner.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/.idea/vcs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/MoMoApp.iml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/libs/activation.jar" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/libs/commons-lang3-3.1.jar" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/libs/gson-2.8.6.jar" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/libs/jsoup-1.13.1.jar" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/libs/mail.jar" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Client/Client.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Client/Form/ClientForm.form" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Client/Form/ClientForm.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Server/BUS/MemberBUS.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Server/DAO/DatabaseManager.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Server/DAO/MemberDAO.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Server/DTO/MemberDTO.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Server/Interface/Request.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Server/Models/Account.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Server/Models/RequestModel.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Server/Models/ResponseModel.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Server/Server.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Server/ServerMsgProcessor.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Server/SessionProfile.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Utils/Common/Email.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Utils/Common/MD5.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Utils/Common/StringExtension.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/MoMoApp/src/Utils/Env/Const.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/MoMoApp/nbproject/project.properties" beforeDir="false" afterPath="$PROJECT_DIR$/MoMoApp/nbproject/project.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/MoMoApp/src/MoMoApp/MoMoApp.java" beforeDir="false" afterPath="$PROJECT_DIR$/MoMoApp/src/MoMoApp/MoMoApp.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/MoMoApp/src/Server/Interface/Action.java" beforeDir="false" afterPath="$PROJECT_DIR$/MoMoApp/src/Server/Interface/Action.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/MoMoApp/src/Server/Interface/HandleMessage.java" beforeDir="false" afterPath="$PROJECT_DIR$/MoMoApp/src/Server/Interface/HandleMessage.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/MoMoApp/src/Utils/Encrypt/TripleDES.java" beforeDir="false" afterPath="$PROJECT_DIR$/MoMoApp/src/Utils/Encrypt/TripleDES.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/MoMoApp/src/Utils/Socket/ClientManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/MoMoApp/src/Utils/Socket/ClientManager.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/MoMoApp/src/Utils/Socket/ServerManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/MoMoApp/src/Utils/Socket/ServerManager.java" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/MoMoApp" />
+  </component>
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="mavenHome" value="C:\Program Files\JetBrains\IntelliJ IDEA Community Edition 2020.2\plugins\maven\lib\maven3" />
+      </MavenGeneralSettings>
+    </option>
+  </component>
+  <component name="ProjectId" id="1igdDqgUZnkZJwWinWzKbp5dH4x" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">
+    <property name="RunOnceActivity.OpenProjectViewOnStart" value="true" />
+    <property name="last_opened_file_path" value="$PROJECT_DIR$/MoMoApp" />
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="a07f870c-b62f-4bb1-a3ab-08d207799237" name="Default Changelist" comment="" />
+      <created>1602333059262</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1602333059262</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="WindowStateProjectService">
+    <state x="460" y="139" key="FileChooserDialogImpl" timestamp="1602333280502">
+      <screen x="0" y="0" width="1360" height="768" />
+    </state>
+    <state x="460" y="139" key="FileChooserDialogImpl/0.0.1360.768@0.0.1360.768" timestamp="1602333280502" />
+  </component>
+</project>

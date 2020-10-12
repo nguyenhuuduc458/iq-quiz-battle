@@ -1,0 +1,125 @@
+package Server;
+
+import Server.DTO.MemberDTO;
+import Server.Interface.Request;
+import Server.Models.RequestModel;
+import Server.Models.ResponseModel;
+import com.google.gson.Gson;
+
+import java.io.*;
+import java.net.Socket;
+
+public class SessionProfile extends Thread {
+    private MemberDTO member;
+    private Socket socket;
+    private BufferedReader receive;
+    private BufferedWriter send;
+    private ServerMsgProcessor serverProcessor;
+    private ResponseModel responseModel;
+    private int point = 0;
+    private boolean exit = false;
+
+    public SessionProfile(Socket socket, ServerMsgProcessor serverProcessor) {
+        this.socket = socket;
+        this.serverProcessor = serverProcessor;
+    }
+
+    /**
+     * execute thread for this user
+     */
+    @Override
+    public void run() {
+        super.run();
+        try {
+            receive = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            send = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+            String result = receive.readLine();
+            dispatcher(result);
+            System.out.println(result);
+            exit();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * @param request: handle type of request receive from client
+     */
+    public void dispatcher(String request) {
+        new Thread(() -> {
+            Gson gson = new Gson();
+            RequestModel requestModel = gson.fromJson(request, RequestModel.class);
+            if (requestModel.getType().equals(Request.LOGIN)) {
+                responseModel = serverProcessor.handleLogin(requestModel.getData());
+                updateInfo(responseModel);
+                serverProcessor.broadcast(responseModel, getSessionProfile());
+                serverProcessor.transitUndefineToOnlineUser(getMember() == null ? null : getMember().getId(), getSessionProfile());
+            }
+        }).start();
+    }
+
+    public void sendMessage(ResponseModel responseModel) {
+        Gson gson = new Gson();
+        String response = gson.toJson(responseModel);
+        try {
+            send.write(response);
+            send.newLine();
+            send.flush();
+        } catch (IOException e) {
+            System.err.println("Error when sending message to server: " + e.getMessage());
+        }
+    }
+
+    public Socket getSocket() {
+        return this.socket;
+    }
+
+    public void setMember(MemberDTO member) {
+        this.member = member;
+    }
+
+    public MemberDTO getMember() {
+        return member;
+    }
+
+    public void exit() {
+        if (exit) {
+            closeConnection();
+        }
+    }
+
+    public boolean isExit() {
+        return exit;
+    }
+
+    public void setExit(boolean exit) {
+        this.exit = exit;
+    }
+
+    public SessionProfile getSessionProfile() {
+        return this;
+    }
+
+    /**
+     * Update Info of undefine_user when login successfully;
+     */
+    public void updateInfo(ResponseModel responseModel) {
+        if (responseModel.getData() != null) {
+            setMember(new Gson().fromJson(responseModel.getData(), MemberDTO.class));
+        }
+    }
+
+    public void closeConnection() {
+        try {
+            if (send != null)
+                send.close();
+            if (receive != null)
+                receive.close();
+            if (!socket.isClosed())
+                socket.close();
+            System.out.println("Client " + socket.getRemoteSocketAddress() + " disconnect from server...");
+        } catch (IOException ex) {
+            System.out.println("Error closing: " + ex.getMessage());
+        }
+    }
+}
