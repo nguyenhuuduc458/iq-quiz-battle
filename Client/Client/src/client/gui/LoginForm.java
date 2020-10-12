@@ -12,6 +12,7 @@ import Server.Models.Account;
 import Server.Models.RequestModel;
 import Server.Models.ResponseModel;
 import Utils.Common.MD5;
+import Utils.Encrypt.TripleDES;
 import Utils.Env.Const;
 import Utils.Socket.ClientManager;
 import com.google.gson.Gson;
@@ -292,14 +293,16 @@ Scanner scanner = new Scanner(System.in);
             client.runClient(new HandleMessage() {
                 @Override
                 public void sendMessage(BufferedWriter send, String message) throws IOException {
-                    send.write(message);
+                    String encryptData = new TripleDES().encrypt(message);
+                    send.write(encryptData);
                     send.newLine();
                     send.flush();
                 }
 
                 @Override
                 public void receiveMessage(BufferedReader receive) throws IOException {
-                    ResponseModel responseModel = new Gson().fromJson(receive.readLine(), ResponseModel.class);
+                    String response = new TripleDES().decrypt(receive.readLine());
+                    ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
                     if (responseModel.getType().equals(Request.LOGIN)) {
                         MemberDTO member = new Gson().fromJson(responseModel.getData(), MemberDTO.class);
                         if (member != null) {

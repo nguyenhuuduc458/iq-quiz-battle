@@ -39,8 +39,8 @@ public class ServerMsgProcessor  {
             System.out.println("Waiting for client...");
 
             // accept connection
+            Socket socket = serverSocket.accept();
             while(true) {
-                Socket socket = serverSocket.accept();
                 System.out.println("Client " + socket.getRemoteSocketAddress() + " connected to server...");
                 SessionProfile userThread = new SessionProfile(socket, this);
                 UNDEFINED_QUEUE.offer(userThread);

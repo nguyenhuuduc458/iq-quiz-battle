@@ -4,6 +4,7 @@ import Server.DTO.MemberDTO;
 import Server.Interface.Request;
 import Server.Models.RequestModel;
 import Server.Models.ResponseModel;
+import Utils.Encrypt.TripleDES;
 import com.google.gson.Gson;
 
 import java.io.*;
@@ -33,10 +34,12 @@ public class SessionProfile extends Thread {
         try {
             receive = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             send = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
-            String result = receive.readLine();
-            dispatcher(result);
-            System.out.println(result);
-            exit();
+            // encrypt data receive from client
+            String encryptData = receive.readLine();
+            System.out.println(encryptData);
+            // decryt data 
+            String decryptData = new TripleDES().decrypt(encryptData);
+            dispatcher(decryptData);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -60,9 +63,10 @@ public class SessionProfile extends Thread {
 
     public void sendMessage(ResponseModel responseModel) {
         Gson gson = new Gson();
-        String response = gson.toJson(responseModel);
+        // encypt data to send to client
+        String data = new TripleDES().encrypt(gson.toJson(responseModel));
         try {
-            send.write(response);
+            send.write(data);
             send.newLine();
             send.flush();
         } catch (IOException e) {

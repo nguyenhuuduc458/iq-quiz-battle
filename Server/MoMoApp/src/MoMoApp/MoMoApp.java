@@ -28,7 +28,6 @@ public class MoMoApp {
                 .build();
         email.start();
         System.out.println(UUID.randomUUID());
-        byte [] list = new TripleDES().encrypt("nguyen");
     }
     
 }
