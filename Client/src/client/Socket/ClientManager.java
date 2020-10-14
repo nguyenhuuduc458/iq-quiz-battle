@@ -13,6 +13,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.net.Socket;
+import java.net.UnknownHostException;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -58,8 +60,14 @@ public class ClientManager {
             receive = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             System.out.println("Client is listenning on port: " + socket.getLocalPort());
             System.out.println("Connect to server: " + socket.getRemoteSocketAddress());
-        } catch (IOException e) {
-            System.out.println("Error when connect to server: " + e.getMessage());
+        } catch(UnknownHostException e) {
+            System.out.println("Host không hợp lệ");
+            JOptionPane.showMessageDialog(null, "Host không hợp lệ vui lòng nhập lại địa chỉ ip");
+        }catch (IOException e) {
+            System.out.println("Server đang offline vui lòng truy cập lại sau: " + e.getMessage());
+            JOptionPane.showMessageDialog(null, "Server đang offline vui lòng truy cập lại sau");
+        } catch(NullPointerException e) {
+            
         }
     }
 
@@ -71,12 +79,14 @@ public class ClientManager {
             if (receive != null) {
                 receive.close();
             }
-            if (!socket.isClosed()) {
+            if (!socket.isClosed() && socket != null) {
                 socket.close();
             }
             System.out.println("Client quited!");
         } catch (IOException ex) {
             System.out.println("Error closing: " + ex.getMessage());
+        } catch (NullPointerException e) {
+            System.out.println("Socket not open to close");
         }
     }
 

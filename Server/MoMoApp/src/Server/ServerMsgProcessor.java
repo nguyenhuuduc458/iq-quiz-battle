@@ -136,7 +136,7 @@ public class ServerMsgProcessor extends Thread {
             responseModel = result.get();
             return responseModel;
         } catch (InterruptedException | ExecutionException ex) {
-            Logger.getLogger(ServerMsgProcessor.class.getName()).log(Level.SEVERE, null, ex);
+            System.out.println("Email không được gửi thành công vui lòng kiểm tra lại internet");
             return null;
         } 
     }

@@ -378,6 +378,15 @@ public class RegisterForm extends javax.swing.JFrame {
 
         // disable loading image
         lblImageLoading.setVisible(false);
+
+        // testing data
+        txtFirstName.setText("Nguyễn");
+        txtLastName.setText("Hữu Đức");
+        cbGender.setSelectedIndex(1);
+        dcBirthday.setDate(new Date());
+        txtUsername.setText("nguyenhuuduc458@gmail.com");
+        txtPassword.setText("123456");
+
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -386,6 +395,7 @@ public class RegisterForm extends javax.swing.JFrame {
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
         btnBackToLogin.doClick();
+        ClientManager.getInstance().closeConnection();
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnRegisterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegisterActionPerformed
@@ -401,7 +411,7 @@ public class RegisterForm extends javax.swing.JFrame {
         if (validateInput()) {
             // start loading 
             lblImageLoading.setVisible(true);
-            
+
             // to-do
             new Thread(() -> {
                 ClientManager.getInstance().runClient(new HandleMessage() {
@@ -419,23 +429,18 @@ public class RegisterForm extends javax.swing.JFrame {
                         // decrypt data after receive
                         String decryptData = new TripleDES().decrypt(receive.readLine());
                         ResponseModel responseModel = new Gson().fromJson(decryptData, ResponseModel.class);
-//                    JOptionPane.showMessageDialog(null, "Xác thực OTP để hoàn tất quá trình đăng kí.");
-//                    JOptionPane.showMessageDialog(null, "Thông tin đăng ký: { \nHọ: " + firstName + "\n"
-//                            + "Tên: " + lastName + "\n"
-//                            + "Giới tính: " + gender + "\n"
-//                            + "Ngày sinh: " + df.format(birthday) + "\n"
-//                            + "Email: " + username + "\n"
-//                            + "Mật khẩu: " + password + "\n"
-//                            + "}"
-//                    );
-                        lblImageLoading.setVisible(false);
-                        MemberDTO member = new MemberDTO(UUID.randomUUID().toString(),
-                                username,
-                                firstName,
-                                lastName, gender.equalsIgnoreCase("Nam"), birthday, new MD5().getHashString(password));
-                        SuccessfullyRegisterNoticeForm form = new SuccessfullyRegisterNoticeForm();
-                        form.setArguments(responseModel.getData(), member);
-                        form.setVisible(true);
+                        if (!responseModel.isStatus()) {
+                            JOptionPane.showMessageDialog(null, "Có lỗi xảy ra khi gửi email vui lòng kiểm tra lại internet", null, JOptionPane.INFORMATION_MESSAGE);
+                            lblImageLoading.setVisible(false);
+                        } else {
+                            MemberDTO member = new MemberDTO(UUID.randomUUID().toString(),
+                                    username,
+                                    firstName,
+                                    lastName, gender.equalsIgnoreCase("Nam"), birthday, new MD5().getHashString(password));
+                            SuccessfullyRegisterNoticeForm form = new SuccessfullyRegisterNoticeForm();
+                            form.setArguments(responseModel.getData(), member);
+                            form.setVisible(true);
+                        }
                     }
 
                     @Override
@@ -443,10 +448,13 @@ public class RegisterForm extends javax.swing.JFrame {
                         try {
                             sendMessage(send, new Gson().toJson(new RequestModel(Request.SEND_OTP, username)));
                             receiveMessage(receive);
-                            ClientManager.getInstance().closeConnection();
                         } catch (IOException ex) {
-                            Logger.getLogger(RegisterForm.class.getName()).log(Level.SEVERE, null, ex);
+                            System.out.println("Unknown");
+                        } catch (NullPointerException e) {
+                            // do nothing with error
+                        } catch (UnknownError e) {
                         }
+                        lblImageLoading.setVisible(false);
                     }
                 });
             }).start();

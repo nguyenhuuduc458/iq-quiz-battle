@@ -5,11 +5,13 @@
  */
 package client.GUI;
 
+import client.Socket.ClientManager;
 import java.awt.Color;
 import java.awt.event.KeyEvent;
 import java.lang.reflect.Member;
 import javax.swing.JOptionPane;
 import javax.swing.SwingConstants;
+import javax.swing.WindowConstants;
 import utils.Common.InputChecker;
 import utils.DTO.MemberDTO;
 
@@ -127,6 +129,8 @@ public class SuccessfullyRegisterNoticeForm extends javax.swing.JFrame {
         lblTitle.setText("<html><p>Chỉ còn một bước nữa để hoàn tất đăng kí.<br/>Vui lòng kích xác thực "
                 + "tài khoản bằng mã OTP.<br/>Mã OTP đã được gửi kèm tên email của bạn.</p></html>");
         lblTitle.setHorizontalAlignment(SwingConstants.CENTER);
+        
+        this.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
     }
 
     private void btnContinueActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnContinueActionPerformed
@@ -139,6 +143,7 @@ public class SuccessfullyRegisterNoticeForm extends javax.swing.JFrame {
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
         this.dispose();
         JOptionPane.showMessageDialog(null, "Bạn chưa xác thực OTP đăng kí thất bại");
+        ClientManager.getInstance().closeConnection();
     }//GEN-LAST:event_btnCancelActionPerformed
 
     public void setArguments(String otp, MemberDTO member) {

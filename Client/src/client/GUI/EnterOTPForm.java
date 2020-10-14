@@ -281,9 +281,10 @@ public class EnterOTPForm extends javax.swing.JFrame {
         this.dispose();
         timer.cancel();
         JOptionPane.showMessageDialog(null, "Xác thực otp thất bại", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+        ClientManager.getInstance().closeConnection();
     }//GEN-LAST:event_btnCancelActionPerformed
 
-    // requests server to send OTP code to client's email once again
+    // requests server to resend OTP code to client's email once again
     private void btnSendOTPActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSendOTPActionPerformed
 
         //1. stop count down timer
@@ -311,22 +312,24 @@ public class EnterOTPForm extends javax.swing.JFrame {
                     public void receiveMessage(BufferedReader receive) throws IOException {
                         String decryptData = new TripleDES().decrypt(receive.readLine());
                         ResponseModel responseModel = new Gson().fromJson(decryptData, ResponseModel.class);
-                        if (responseModel.isStatus()) {
-                            isSendedOtp = true;
+                        isSendedOtp = true;
+                        if (!responseModel.isStatus()) {
+                            JOptionPane.showMessageDialog(null, "Có lỗi sảy ra khi gửi email vui lòng kiểm tra lại internet");
+                        } else {
+                            //4. update otp code to verify
+                            setOTP(responseModel.getData());
+
+                            //5. start countdown timer
+                            countDownTimer();
+
+                            // 6. hide loading
+                            SwingUtilities.invokeLater(() -> {
+                                JOptionPane.showMessageDialog(null, "OTP được gửi vui lòng kiểm tra email");
+                                if (isSendedOtp) {
+                                    hideLoading();
+                                }
+                            });
                         }
-                        //3. set new of otp code to verify
-                        setOTP(responseModel.getData());
-
-                        //4. start countdown timer
-                        countDownTimer();
-
-                        // 5. hide loading
-                        SwingUtilities.invokeLater(() -> {
-                            JOptionPane.showMessageDialog(null, "OTP được gửi vui lòng kiểm tra email");
-                            if (isSendedOtp) {
-                                hideLoading();
-                            }
-                        });
                     }
 
                     @Override
@@ -336,8 +339,13 @@ public class EnterOTPForm extends javax.swing.JFrame {
                             receiveMessage(receive);
                             ClientManager.getInstance().closeConnection();
                         } catch (IOException ex) {
-                            Logger.getLogger(RegisterForm.class.getName()).log(Level.SEVERE, null, ex);
+                            System.out.println("Unknown");
+                        } catch (NullPointerException e) {
+                            // do nothing with error
+                        } catch (UnknownError e) {
+                            // unknown error
                         }
+                        hideLoading();
                     }
                 });
             }
