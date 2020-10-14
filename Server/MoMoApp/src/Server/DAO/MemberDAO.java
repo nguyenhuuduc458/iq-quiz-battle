@@ -1,11 +1,13 @@
 package Server.DAO;
 
-import Server.DTO.MemberDTO;
+import utils.DTO.MemberDTO;
 
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class MemberDAO {
     private DatabaseManager database = new DatabaseManager();
@@ -34,8 +36,36 @@ public class MemberDAO {
                 members.put(member.getId(),member);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            System.out.println("Error when loading member list in database: " + e.getMessage());
         }
         return members;
+    }
+    
+    public boolean addItem(MemberDTO member) {
+        try {
+            String query = "INSERT INTO tblMember VALUES(";
+            query += "'" + member.getId() + "',";
+            query += "'" + member.getUsername() + "',";
+            query += "'" + member.getFirstname() + "',";
+            query += "'" + member.getLastname() + "',";
+            query += "'" + member.isSex() + "',";
+            query += "'" + member.getBirthday()+ "',";
+            query += "'" + member.getPassword() + "',";
+            query += "'" + member.getIdRole() + "',";
+            query += "'" + member.getIQpoint() + "',";
+            query += "'" + member.isActive() + "',";
+            query += "'" + member.getAccumulatePoint() + "',";
+            database.executeQuery(query);
+            return true;
+        } catch(Exception e) {
+            System.out.println("Error when add new member in database: " + e.getMessage());
+        } finally {
+            try {
+                database.close();
+            } catch (Exception ex) {
+                Logger.getLogger(MemberDAO.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
+        return false;
     }
 }
