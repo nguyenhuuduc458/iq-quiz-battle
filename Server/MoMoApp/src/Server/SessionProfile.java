@@ -1,10 +1,10 @@
 package Server;
 
-import Server.DTO.MemberDTO;
-import Server.Interface.Request;
-import Server.Models.RequestModel;
-import Server.Models.ResponseModel;
-import Utils.Encrypt.TripleDES;
+import utils.DTO.MemberDTO;
+import utils.Interfaces.Request;
+import utils.Models.RequestModel;
+import utils.Models.ResponseModel;
+import utils.Encrypt.TripleDES;
 import com.google.gson.Gson;
 
 import java.io.*;
@@ -16,7 +16,6 @@ public class SessionProfile extends Thread {
     private BufferedReader receive;
     private BufferedWriter send;
     private ServerMsgProcessor serverProcessor;
-    private ResponseModel responseModel;
     private int point = 0;
     private boolean exit = false;
 
@@ -36,8 +35,7 @@ public class SessionProfile extends Thread {
             send = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
             // encrypt data receive from client
             String encryptData = receive.readLine();
-            System.out.println(encryptData);
-            // decryt data 
+            // decrypt data 
             String decryptData = new TripleDES().decrypt(encryptData);
             dispatcher(decryptData);
         } catch (IOException e) {
@@ -52,11 +50,22 @@ public class SessionProfile extends Thread {
         new Thread(() -> {
             Gson gson = new Gson();
             RequestModel requestModel = gson.fromJson(request, RequestModel.class);
+            ResponseModel responseModel;
             if (requestModel.getType().equals(Request.LOGIN)) {
-                responseModel = serverProcessor.handleLogin(requestModel.getData());
+                responseModel= serverProcessor.handleLogin(requestModel.getData());
                 updateInfo(responseModel);
                 serverProcessor.broadcast(responseModel, getSessionProfile());
-                serverProcessor.transitUndefineToOnlineUser(getMember() == null ? null : getMember().getId(), getSessionProfile());
+                serverProcessor.transitUndefineUser(getMember() == null ? null : getMember().getId(), getSessionProfile());
+            } 
+            else if (requestModel.getType().equals(Request.SEND_OTP)) {
+                responseModel = serverProcessor.handleSendOTP(requestModel.getData());
+                serverProcessor.broadcast(responseModel, getSessionProfile()); 
+                serverProcessor.transitUndefineUser(null,getSessionProfile());
+            }
+            else if (requestModel.getType().equals(Request.REGISTER)) {
+                responseModel = serverProcessor.handleRegister(requestModel.getData());
+                serverProcessor.broadcast(responseModel, getSessionProfile());
+                serverProcessor.transitUndefineUser(null, getSessionProfile());
             }
         }).start();
     }

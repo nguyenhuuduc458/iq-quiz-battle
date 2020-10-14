@@ -19,6 +19,6 @@ public class Server {
     private static final Logger logger = LoggerFactory.getLogger(Server.class);
 
     public static void main(String[] args) throws IOException {
-        new ServerMsgProcessor().run();
+        new ServerMsgProcessor().start();
     }
  }
