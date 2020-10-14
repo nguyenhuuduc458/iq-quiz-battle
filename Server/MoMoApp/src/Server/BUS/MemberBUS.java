@@ -1,7 +1,7 @@
 package Server.BUS;
 
 import Server.DAO.MemberDAO;
-import Server.DTO.MemberDTO;
+import utils.DTO.MemberDTO;
 
 import java.util.Date;
 import java.util.concurrent.ConcurrentHashMap;
@@ -42,10 +42,17 @@ public class MemberBUS {
 
     public MemberDTO loginCheck(String username, String password) {
         for (String id: members.keySet()) {
-            if (members.get(id).getUsername().equals(username) && members.get(id).getPassword().equals(password)) {
+            if (members.get(id).getUsername().equals(username) 
+                    && members.get(id).getPassword().equals(password)
+                    && members.get(id).isActive()) {
                 return members.get(id);
             }
         }
         return null;
+    }
+    
+    public boolean addItem(MemberDTO member) {
+//        return memberDAO.addItem(member);
+        return true;
     }
 }
