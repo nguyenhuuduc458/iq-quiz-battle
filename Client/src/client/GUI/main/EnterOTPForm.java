@@ -3,7 +3,7 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package client.GUI;
+package client.GUI.main;
 
 import java.awt.Color;
 import java.awt.Font;
@@ -164,7 +164,7 @@ public class EnterOTPForm extends javax.swing.JFrame {
         lblOtpSend.setText(" ");
 
         lblImageLoading.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblImageLoading.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/ajax-loader (1).gif"))); // NOI18N
+        lblImageLoading.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -184,8 +184,9 @@ public class EnterOTPForm extends javax.swing.JFrame {
                         .addComponent(lblImageLoading)
                         .addGap(12, 12, 12))
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblTitle, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGap(87, 87, 87)
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(lblTitle)
+                        .addGap(84, 84, 84)
                         .addComponent(lblCountDownTimer)))
                 .addGap(29, 29, 29))
         );
@@ -271,7 +272,7 @@ public class EnterOTPForm extends javax.swing.JFrame {
                 }).start();
             }
             else {
-                JOptionPane.showMessageDialog(null, "OTP không hợp lệ vui lòng kiểm tra lại");
+                JOptionPane.showMessageDialog(null, "OTP không hợp lệ vui lòng kiểm tra lại.");
                 txtOTP.requestFocus();
             }
         }
@@ -280,7 +281,7 @@ public class EnterOTPForm extends javax.swing.JFrame {
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
         this.dispose();
         timer.cancel();
-        JOptionPane.showMessageDialog(null, "Xác thực otp thất bại", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(null, "Xác thực otp thất bại.", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
         ClientManager.getInstance().closeConnection();
     }//GEN-LAST:event_btnCancelActionPerformed
 
@@ -314,7 +315,7 @@ public class EnterOTPForm extends javax.swing.JFrame {
                         ResponseModel responseModel = new Gson().fromJson(decryptData, ResponseModel.class);
                         isSendedOtp = true;
                         if (!responseModel.isStatus()) {
-                            JOptionPane.showMessageDialog(null, "Có lỗi sảy ra khi gửi email vui lòng kiểm tra lại internet");
+                            JOptionPane.showMessageDialog(null, "Có lỗi xảy ra khi gửi email vui lòng kiểm tra lại Internet.");
                         } else {
                             //4. update otp code to verify
                             setOTP(responseModel.getData());
@@ -324,7 +325,7 @@ public class EnterOTPForm extends javax.swing.JFrame {
 
                             // 6. hide loading
                             SwingUtilities.invokeLater(() -> {
-                                JOptionPane.showMessageDialog(null, "OTP được gửi vui lòng kiểm tra email");
+                                JOptionPane.showMessageDialog(null, "OTP đã được gửi vui lòng kiểm tra email.");
                                 if (isSendedOtp) {
                                     hideLoading();
                                 }
@@ -405,12 +406,12 @@ public class EnterOTPForm extends javax.swing.JFrame {
                 }
                 if (seconds == 0) {
                     lblCountDownTimer.setText("OTP hết hiệu lực trong " + String.valueOf(minutes) + ":" + String.valueOf(seconds) + " s");
-                    seconds = 60;
+                    seconds = 59;
                     minutes = minutes - 1;
                 }
                 if (minutes == 0) {
                     setOTP(null);
-                    timer.cancel();
+                    stopCountdownTimer();
                     JOptionPane.showMessageDialog(null, "Vui lòng tạo lại otp", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
                 }
             }

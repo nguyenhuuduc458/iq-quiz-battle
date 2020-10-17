@@ -14,7 +14,7 @@ public class Const {
 
     /*SERVER CONFIG*/
     public static final String HOSTNAME = "localhost";
-    public static final int PORT = 1234;
+    public static final int PORT = 10000;
 
     /*CIPHER PARAMETER*/
     public static final String SALT = "HG58YZ3CR9";

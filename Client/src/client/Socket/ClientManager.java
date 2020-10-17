@@ -55,7 +55,7 @@ public class ClientManager {
 
     public void openConnection() {
         try {
-            socket = new Socket(hostname, port);
+            socket = new Socket(Const.HOSTNAME, port);
             send = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
             receive = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             System.out.println("Client is listenning on port: " + socket.getLocalPort());
@@ -82,7 +82,7 @@ public class ClientManager {
             if (!socket.isClosed() && socket != null) {
                 socket.close();
             }
-            System.out.println("Client quited!");
+            System.out.println("Client quit!");
         } catch (IOException ex) {
             System.out.println("Error closing: " + ex.getMessage());
         } catch (NullPointerException e) {
