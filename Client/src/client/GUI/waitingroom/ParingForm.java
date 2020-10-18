@@ -107,33 +107,57 @@ public class ParingForm extends javax.swing.JFrame {
         this.setLocationRelativeTo(null);   // set the form in the screen center
 
         countDownTimer();
-        
-        this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        lblCountDownTimer.setText("1:00");
     }
     
     // count down timer 
     private void countDownTimer() {
         timer = new Timer();
         timer.scheduleAtFixedRate(new TimerTask() {
-            int seconds = 60;
-                    
+            int seconds = 61;        
+            String time;
+            
             @Override
             public void run() {
                 seconds--;
-                if (seconds >= 10) {
-                    lblCountDownTimer.setText("00:" + seconds + "s");
-                }
-                if (seconds >= 1 && seconds < 10) {
-                    lblCountDownTimer.setText("00:0" + seconds + "s");
-                }
+                time = String.format("%02d:%02d", seconds / 60, seconds % 60);
+                lblCountDownTimer.setText(time);
+                
                 if (seconds == 0) {
-                    lblCountDownTimer.setText("00:00s");
                     timer.cancel();
                     JOptionPane.showMessageDialog(null, "Đã hết thời gian tìm trận", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
-//                    lblLoadingImage.setVisible(false);
+                    lblLoadingImage.setVisible(false);
+                    showOptionsDialog();
                 }
             }
         }, 0, 1000);
+    }
+    
+    // show options dialog after the timer is 0s
+    private void showOptionsDialog() {
+        // custom options
+        Object[] options = {"Kiểm tra IQ", "Quay lại"};
+        
+        // get choice from user
+        int choice = JOptionPane.showOptionDialog(null, "Bạn có muốn "
+                + "thử kiểm tra IQ của bạn quay là bao nhiêu hay không hoặc "
+                + "quay lại phòng chờ ?",
+                "Thông báo", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
+        
+        if (choice == JOptionPane.YES_OPTION) {
+            JOptionPane.showMessageDialog(null, options[0]);
+            this.dispose();
+        }
+        else {
+            this.dispose();
+            new WaitingRoomForm().setVisible(true);
+        }
+    }
+    
+    // show opponent's info (full name) if an opponent is paired with you
+    private void showOpponentInfo(/*parameter???*/) {
+        String opponentName = "opponent's name";
+        JOptionPane.showMessageDialog(null, "Bạn được ghép cặp với" + opponentName);
     }
     
     /**
