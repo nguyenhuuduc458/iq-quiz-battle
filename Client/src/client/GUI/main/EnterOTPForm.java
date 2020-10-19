@@ -3,7 +3,7 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package client.GUI;
+package client.GUI.main;
 
 import java.awt.Color;
 import java.awt.Font;
@@ -48,7 +48,6 @@ public class EnterOTPForm extends javax.swing.JFrame {
         initComponents();
         customInitComponents();
         countDownTimer();
-        this.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
     }
 
     /**
@@ -64,7 +63,6 @@ public class EnterOTPForm extends javax.swing.JFrame {
         btnCancel = new javax.swing.JButton();
         btnSendOTP = new javax.swing.JButton();
         btnActive = new javax.swing.JButton();
-        lblTitle = new javax.swing.JLabel();
         txtOTP = new javax.swing.JTextField();
         lblCountDownTimer = new javax.swing.JLabel();
         lblOtpSend = new javax.swing.JLabel();
@@ -73,6 +71,11 @@ public class EnterOTPForm extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Nhập mã OTP");
         setAutoRequestFocus(false);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowClosing(java.awt.event.WindowEvent evt) {
+                formWindowClosing(evt);
+            }
+        });
 
         mainPanel.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
 
@@ -139,9 +142,6 @@ public class EnterOTPForm extends javax.swing.JFrame {
                 .addGap(50, 50, 50))
         );
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblTitle.setText("Nhập mã OTP:");
-
         txtOTP.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtOTP.setForeground(new java.awt.Color(204, 204, 204));
         txtOTP.setHorizontalAlignment(javax.swing.JTextField.CENTER);
@@ -164,38 +164,30 @@ public class EnterOTPForm extends javax.swing.JFrame {
         lblOtpSend.setText(" ");
 
         lblImageLoading.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblImageLoading.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/ajax-loader (1).gif"))); // NOI18N
+        lblImageLoading.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(mainPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(32, 32, 32)
+                .addComponent(lblOtpSend, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblImageLoading)
+                .addGap(41, 41, 41))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(txtOTP, javax.swing.GroupLayout.PREFERRED_SIZE, 280, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(79, 79, 79))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(32, 32, 32)
-                        .addComponent(lblOtpSend, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(lblImageLoading)
-                        .addGap(12, 12, 12))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblTitle, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGap(87, 87, 87)
-                        .addComponent(lblCountDownTimer)))
-                .addGap(29, 29, 29))
+            .addComponent(lblCountDownTimer, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblTitle)
-                    .addComponent(lblCountDownTimer))
+                .addComponent(lblCountDownTimer)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(txtOTP, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -224,8 +216,9 @@ public class EnterOTPForm extends javax.swing.JFrame {
 
         lblOtpSend.setText("");
         lblImageLoading.setVisible(false);
-        lblTitle.setHorizontalAlignment(SwingConstants.CENTER);
 
+        lblCountDownTimer.setText("Mã OTP hết hiệu lực trong 10:00s");
+        lblCountDownTimer.setHorizontalAlignment(SwingConstants.CENTER);
     }
 
     private void btnActiveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActiveActionPerformed
@@ -270,7 +263,7 @@ public class EnterOTPForm extends javax.swing.JFrame {
                     });
                 }).start();
             } else {
-                JOptionPane.showMessageDialog(null, "OTP không hợp lệ vui lòng kiểm tra lại");
+                JOptionPane.showMessageDialog(null, "OTP không hợp lệ vui lòng kiểm tra lại.");
                 txtOTP.requestFocus();
             }
         }
@@ -279,7 +272,7 @@ public class EnterOTPForm extends javax.swing.JFrame {
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
         this.dispose();
         timer.cancel();
-        JOptionPane.showMessageDialog(null, "Xác thực otp thất bại", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(null, "Xác thực otp thất bại.", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
         ClientManager.getInstance().closeConnection();
     }//GEN-LAST:event_btnCancelActionPerformed
 
@@ -313,7 +306,7 @@ public class EnterOTPForm extends javax.swing.JFrame {
                         ResponseModel responseModel = new Gson().fromJson(decryptData, ResponseModel.class);
                         isSendedOtp = true;
                         if (!responseModel.isStatus()) {
-                            JOptionPane.showMessageDialog(null, "Có lỗi sảy ra khi gửi email vui lòng kiểm tra lại internet");
+                            JOptionPane.showMessageDialog(null, "Có lỗi xảy ra khi gửi email vui lòng kiểm tra lại Internet.");
                         } else {
                             //4. update otp code to verify
                             setOTP(responseModel.getData());
@@ -323,7 +316,7 @@ public class EnterOTPForm extends javax.swing.JFrame {
 
                             // 6. hide loading
                             SwingUtilities.invokeLater(() -> {
-                                JOptionPane.showMessageDialog(null, "OTP được gửi vui lòng kiểm tra email");
+                                JOptionPane.showMessageDialog(null, "OTP đã được gửi vui lòng kiểm tra email.");
                                 if (isSendedOtp) {
                                     hideLoading();
                                 }
@@ -367,6 +360,10 @@ public class EnterOTPForm extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_txtOTPFocusLost
 
+    private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
+        btnCancel.doClick();
+    }//GEN-LAST:event_formWindowClosing
+
     private boolean validateInput() {
         if (txtOTP.getText().equals("Nhập mã OTP")) {
             JOptionPane.showMessageDialog(null, "Bạn chưa nhập mã OTP.");
@@ -393,24 +390,19 @@ public class EnterOTPForm extends javax.swing.JFrame {
     private void countDownTimer() {
         timer = new Timer();
         timer.scheduleAtFixedRate(new TimerTask() {
-            int minutes = 10;
-            int seconds = 00;
+            int seconds = 601;
+            String time;
 
             @Override
             public void run() {
-                lblCountDownTimer.setText("OTP hết hiệu lực trong " + String.valueOf(minutes) + ":" + String.valueOf(seconds) + " s");
-                if (seconds > 0) {
-                    seconds -= 1;
-                }
+                seconds--;
+                time = String.format("%02d:%02d", seconds / 60, seconds % 60);
+                lblCountDownTimer.setText("Mã OTP hết hiệu lực trong " + time);
+
                 if (seconds == 0) {
-                    lblCountDownTimer.setText("OTP hết hiệu lực trong " + String.valueOf(minutes) + ":" + String.valueOf(seconds) + " s");
-                    seconds = 60;
-                    minutes = minutes - 1;
-                }
-                if (minutes == 0) {
                     setOTP(null);
-                    timer.cancel();
-                    JOptionPane.showMessageDialog(null, "Vui lòng tạo lại otp", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+                    stopCountdownTimer();
+                    JOptionPane.showMessageDialog(null, "Vui lòng gửi lại mã OTP.", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
                 }
             }
         }, 0, 1000);
@@ -455,8 +447,6 @@ public class EnterOTPForm extends javax.swing.JFrame {
     }
 
     // custom variables
-    private int mouseX;
-    private int mouseY;
     private String OTPCode;
     private String OTPCodeFromServer;
     private MemberDTO member;
@@ -472,7 +462,6 @@ public class EnterOTPForm extends javax.swing.JFrame {
     private javax.swing.JLabel lblCountDownTimer;
     private javax.swing.JLabel lblImageLoading;
     private javax.swing.JLabel lblOtpSend;
-    private javax.swing.JLabel lblTitle;
     private javax.swing.JPanel mainPanel;
     private javax.swing.JTextField txtOTP;
     // End of variables declaration//GEN-END:variables

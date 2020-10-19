@@ -3,7 +3,7 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package client.GUI;
+package client.GUI.main;
 
 import Server.BUS.MemberBUS;
 import utils.Env.Const;
@@ -76,7 +76,7 @@ public class RegisterForm extends javax.swing.JFrame {
         txtLastName = new javax.swing.JTextField();
         lblLastname = new javax.swing.JLabel();
         lblGender = new javax.swing.JLabel();
-        cbGender = new javax.swing.JComboBox<String>();
+        cbGender = new javax.swing.JComboBox<>();
         lblBirthday = new javax.swing.JLabel();
         dcBirthday = new com.toedter.calendar.JDateChooser();
         lblUsername = new javax.swing.JLabel();
@@ -221,7 +221,7 @@ public class RegisterForm extends javax.swing.JFrame {
         lblGender.setText("Giới tính");
 
         cbGender.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        cbGender.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Chọn giới tính", "Nam", "Nữ" }));
+        cbGender.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Chọn giới tính", "Nam", "Nữ" }));
         cbGender.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
 
         lblBirthday.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
@@ -248,7 +248,7 @@ public class RegisterForm extends javax.swing.JFrame {
         });
 
         btnBackToLogin.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        btnBackToLogin.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/back_32px.png"))); // NOI18N
+        btnBackToLogin.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\back_32px.png")); // NOI18N
         btnBackToLogin.setText("Quay lại");
         btnBackToLogin.setBorder(null);
         btnBackToLogin.addActionListener(new java.awt.event.ActionListener() {
@@ -258,7 +258,7 @@ public class RegisterForm extends javax.swing.JFrame {
         });
 
         lblImageLoading.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblImageLoading.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/ajax-loader (1).gif"))); // NOI18N
+        lblImageLoading.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
 
         javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(mainPanel);
         mainPanel.setLayout(mainPanelLayout);
@@ -291,7 +291,7 @@ public class RegisterForm extends javax.swing.JFrame {
                                 .addComponent(cbGender, 0, 200, Short.MAX_VALUE)
                                 .addComponent(dcBirthday, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
                     .addComponent(btnBackToLogin))
-                .addGap(0, 0, Short.MAX_VALUE))
+                .addGap(0, 142, Short.MAX_VALUE))
         );
         mainPanelLayout.setVerticalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -436,22 +436,22 @@ public class RegisterForm extends javax.swing.JFrame {
                             JOptionPane.showMessageDialog(null, "Có lỗi xảy ra khi gửi email vui lòng kiểm tra lại internet", null, JOptionPane.INFORMATION_MESSAGE);
                             lblImageLoading.setVisible(false);
                         } else {
-                                String dateSQL = new SimpleDateFormat("yyyy-MM-dd").format(birthday);
-                                MemberDTO member = new MemberDTO(UUID.randomUUID().toString(),
-                                        username,
-                                        firstName,
-                                        lastName, gender,dateSQL, new MD5().getHashString(password));
-                                System.out.println(member.toString());
-                                SuccessfullyRegisterNoticeForm form = new SuccessfullyRegisterNoticeForm();
-                                form.setArguments(responseModel.getData(), member);
-                                form.setVisible(true);                         
+                            String dateSQL = new SimpleDateFormat("yyyy-MM-dd").format(birthday);
+                            MemberDTO member = new MemberDTO(UUID.randomUUID().toString(),
+                                    username,
+                                    firstName,
+                                    lastName, gender, dateSQL, new MD5().getHashString(password));
+                            System.out.println(member.toString());
+                            SuccessfullyRegisterNoticeForm form = new SuccessfullyRegisterNoticeForm();
+                            form.setArguments(responseModel.getData(), member);
+                            form.setVisible(true);
                         }
                     }
 
                     @Override
                     public void executeAction(BufferedWriter send, BufferedReader receive) {
                         try {
-                            
+
                             sendMessage(send, new Gson().toJson(new RequestModel(Request.SEND_OTP, username)));
                             receiveMessage(receive);
                         } catch (IOException ex) {
@@ -459,7 +459,7 @@ public class RegisterForm extends javax.swing.JFrame {
                         } catch (NullPointerException e) {
                             // do nothing with error
                         } catch (UnknownError e) {
-                            
+
                         }
                         lblImageLoading.setVisible(false);
                     }
@@ -571,7 +571,7 @@ public class RegisterForm extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(null, "Email không hợp lệ.");
             txtUsername.requestFocus();
             return false;
-        } else if(isExistUsername(username)) {
+        } else if (isExistUsername(username)) {
             JOptionPane.showMessageDialog(null, "Email đã được đăng kí cho một tài khoản khác.");
             txtUsername.requestFocus();
             return false;
@@ -583,7 +583,7 @@ public class RegisterForm extends javax.swing.JFrame {
             return true;
         }
     }
-    
+
     // check exit username 
     public boolean isExistUsername(String username) {
         MemberBUS service = new MemberBUS();

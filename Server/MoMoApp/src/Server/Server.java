@@ -13,6 +13,7 @@ import java.io.IOException;
  * @author nguyen huu duc
  */
 public class Server {
+
     public static void main(String[] args) throws IOException {
         new ServerMsgProcessor().start();
     }

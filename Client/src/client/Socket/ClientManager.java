@@ -57,6 +57,7 @@ public class ClientManager {
         try {
             socket = new Socket(hostname, port);
             socket.setKeepAlive(true);
+
             send = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
             receive = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             System.out.println("Client is listenning on port: " + socket.getLocalPort());

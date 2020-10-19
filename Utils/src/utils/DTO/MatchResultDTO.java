@@ -7,15 +7,56 @@ public class MatchResultDTO {
     private boolean result;
     private String matchId;
 
-    @Override
-    public String toString() {
-        return "MatchResultDTO{" +
-                "resultId=" + resultId +
-                ", memberId=" + memberId +
-                ", totalPoint=" + totalPoint +
-                ", result=" + result +
-                ", matchId=" + matchId +
-                '}';
+    public MatchResultDTO() {
     }
 
+    public MatchResultDTO(String resultId, String memberId, double totalPoint, boolean result, String matchId) {
+        this.resultId = resultId;
+        this.memberId = memberId;
+        this.totalPoint = totalPoint;
+        this.result = result;
+        this.matchId = matchId;
+    }
+
+    public String getResultId() {
+        return resultId;
+    }
+
+    public void setResultId(String resultId) {
+        this.resultId = resultId;
+    }
+
+    public String getMemberId() {
+        return memberId;
+    }
+
+    public void setMemberId(String memberId) {
+        this.memberId = memberId;
+    }
+
+    public double getTotalPoint() {
+        return totalPoint;
+    }
+
+    public void setTotalPoint(double totalPoint) {
+        this.totalPoint = totalPoint;
+    }
+
+    public boolean isResult() {
+        return result;
+    }
+
+    public void setResult(boolean result) {
+        this.result = result;
+    }
+
+    public String getMatchId() {
+        return matchId;
+    }
+
+    public void setMatchId(String matchId) {
+        this.matchId = matchId;
+    }
+
+    
 }

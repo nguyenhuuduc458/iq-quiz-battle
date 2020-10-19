@@ -3,7 +3,7 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package client.GUI;
+package client.GUI.main;
 
 import utils.DTO.MemberDTO;
 import utils.Interfaces.HandleMessage;
