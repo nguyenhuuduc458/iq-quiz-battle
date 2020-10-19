@@ -402,7 +402,8 @@ public class LoginForm extends javax.swing.JFrame {
     private RequestModel requestLogin() {
         // using md5 library to hash password
         Gson gson = new Gson();
-        Account account = new Account(txtUsername.getText(), new MD5().getHashString(txtPassword.getText()));
+        Account account = new Account(txtUsername.getText(), new MD5().getHashString(password));
+        System.out.println(account.toString());
         return new RequestModel(Request.LOGIN, gson.toJson(account));
     }
 

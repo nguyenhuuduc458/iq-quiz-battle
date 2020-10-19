@@ -11,10 +11,10 @@ public class MemberBUS {
     private MemberDAO memberDAO = new MemberDAO();
 
     public MemberBUS() {
-        getAllMembers();
+        loadData();
     }
 
-    public void getAllMembers() {
+    public void loadData() {
 //        if (members == null) {
 //            members = new ConcurrentHashMap<>();
 //            members.putAll(memberDAO.getItems());
@@ -28,19 +28,20 @@ public class MemberBUS {
                 "nguyenhuuduc458@gmail.com",
                 "Nguyễn",
                 "Hữu Đức",
-                true,
-                new Date(),
+                "Nam",
+                "00000",
                 "e10adc3949ba59abbe56e057f20f883e".toLowerCase()));
         members.put("d6bc63e7-80a4-4a4f-a321-78c6b79f89ff", new MemberDTO("d6bc63e7-80a4-4a4f-a321-78c6b79f89ff",
                 "nguyenhuuduc225@gmail.com",
                 "Lê ",
                 "Việt Hoàng",
-                true,
-                new Date(),
+                "Nam",
+                "00000",
                 "e10adc3949ba59abbe56e057f20f883e".toLowerCase()));
     }
 
     public MemberDTO loginCheck(String username, String password) {
+        System.out.println(members);
         for (String id: members.keySet()) {
             if (members.get(id).getUsername().equals(username) 
                     && members.get(id).getPassword().equals(password)
@@ -52,7 +53,10 @@ public class MemberBUS {
     }
     
     public boolean addItem(MemberDTO member) {
-//        return memberDAO.addItem(member);
-        return true;
+        return memberDAO.addItem(member);
+    }
+    
+    public ConcurrentHashMap<String, MemberDTO> getAll(){
+        return members;
     }
 }

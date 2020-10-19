@@ -5,6 +5,7 @@
  */
 package client.GUI;
 
+import Server.BUS.MemberBUS;
 import utils.Env.Const;
 import client.Socket.ClientManager;
 import java.awt.Color;
@@ -13,7 +14,6 @@ import java.awt.event.MouseEvent;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.format.DateTimeFormatter;
-import java.util.Date;
 import java.util.Locale;
 import javax.swing.JOptionPane;
 import javax.swing.SwingConstants;
@@ -32,7 +32,10 @@ import com.google.gson.internal.bind.TypeAdapters;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.text.ParseException;
+import java.util.Date;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -395,7 +398,6 @@ public class RegisterForm extends javax.swing.JFrame {
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
         btnBackToLogin.doClick();
-        ClientManager.getInstance().closeConnection();
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnRegisterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegisterActionPerformed
@@ -404,6 +406,7 @@ public class RegisterForm extends javax.swing.JFrame {
         lastName = txtLastName.getText();
         gender = cbGender.getSelectedItem().toString();
         birthday = dcBirthday.getDate();
+
         username = txtUsername.getText();
         password = String.valueOf(txtPassword.getPassword());
 
@@ -433,19 +436,22 @@ public class RegisterForm extends javax.swing.JFrame {
                             JOptionPane.showMessageDialog(null, "Có lỗi xảy ra khi gửi email vui lòng kiểm tra lại internet", null, JOptionPane.INFORMATION_MESSAGE);
                             lblImageLoading.setVisible(false);
                         } else {
-                            MemberDTO member = new MemberDTO(UUID.randomUUID().toString(),
-                                    username,
-                                    firstName,
-                                    lastName, gender.equalsIgnoreCase("Nam"), birthday, new MD5().getHashString(password));
-                            SuccessfullyRegisterNoticeForm form = new SuccessfullyRegisterNoticeForm();
-                            form.setArguments(responseModel.getData(), member);
-                            form.setVisible(true);
+                                String dateSQL = new SimpleDateFormat("yyyy-MM-dd").format(birthday);
+                                MemberDTO member = new MemberDTO(UUID.randomUUID().toString(),
+                                        username,
+                                        firstName,
+                                        lastName, gender,dateSQL, new MD5().getHashString(password));
+                                System.out.println(member.toString());
+                                SuccessfullyRegisterNoticeForm form = new SuccessfullyRegisterNoticeForm();
+                                form.setArguments(responseModel.getData(), member);
+                                form.setVisible(true);                         
                         }
                     }
 
                     @Override
                     public void executeAction(BufferedWriter send, BufferedReader receive) {
                         try {
+                            
                             sendMessage(send, new Gson().toJson(new RequestModel(Request.SEND_OTP, username)));
                             receiveMessage(receive);
                         } catch (IOException ex) {
@@ -453,12 +459,12 @@ public class RegisterForm extends javax.swing.JFrame {
                         } catch (NullPointerException e) {
                             // do nothing with error
                         } catch (UnknownError e) {
+                            
                         }
                         lblImageLoading.setVisible(false);
                     }
                 });
             }).start();
-
         }
     }//GEN-LAST:event_btnRegisterActionPerformed
 
@@ -565,6 +571,10 @@ public class RegisterForm extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(null, "Email không hợp lệ.");
             txtUsername.requestFocus();
             return false;
+        } else if(isExistUsername(username)) {
+            JOptionPane.showMessageDialog(null, "Email đã được đăng kí cho một tài khoản khác.");
+            txtUsername.requestFocus();
+            return false;
         } else if (password.length() < 6) {
             JOptionPane.showMessageDialog(null, "Độ dài mật khẩu phải từ 6 ký tự.");
             txtPassword.requestFocus();
@@ -572,6 +582,18 @@ public class RegisterForm extends javax.swing.JFrame {
         } else {
             return true;
         }
+    }
+    
+    // check exit username 
+    public boolean isExistUsername(String username) {
+        MemberBUS service = new MemberBUS();
+        ConcurrentHashMap<String, MemberDTO> members = service.getAll();
+        for (String key : members.keySet()) {
+            if (members.get(key).getUsername().equals(username)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

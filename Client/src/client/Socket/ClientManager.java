@@ -56,6 +56,7 @@ public class ClientManager {
     public void openConnection() {
         try {
             socket = new Socket(hostname, port);
+            socket.setKeepAlive(true);
             send = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
             receive = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             System.out.println("Client is listenning on port: " + socket.getLocalPort());
@@ -67,7 +68,7 @@ public class ClientManager {
             System.out.println("Server đang offline vui lòng truy cập lại sau: " + e.getMessage());
             JOptionPane.showMessageDialog(null, "Server đang offline vui lòng truy cập lại sau");
         } catch(NullPointerException e) {
-            
+            // do nothing 
         }
     }
 
@@ -82,7 +83,7 @@ public class ClientManager {
             if (!socket.isClosed() && socket != null) {
                 socket.close();
             }
-            System.out.println("Client quited!");
+            System.out.println("Client quit!");
         } catch (IOException ex) {
             System.out.println("Error closing: " + ex.getMessage());
         } catch (NullPointerException e) {

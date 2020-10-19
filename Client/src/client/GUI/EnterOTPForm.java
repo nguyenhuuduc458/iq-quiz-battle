@@ -233,7 +233,7 @@ public class EnterOTPForm extends javax.swing.JFrame {
         OTPCode = txtOTP.getText();
 
         if (validateInput()) {
-            if (OTPCodeFromServer.equals(OTPCode)){
+            if (OTPCodeFromServer.equals(OTPCode)) {
                 new Thread(() -> {
                     ClientManager.getInstance().runClient(new HandleMessage() {
                         @Override
@@ -248,7 +248,7 @@ public class EnterOTPForm extends javax.swing.JFrame {
                         public void receiveMessage(BufferedReader receive) throws IOException {
                             String decryptData = new TripleDES().decrypt(receive.readLine());
                             ResponseModel responseModel = new Gson().fromJson(decryptData, ResponseModel.class);
-                            JOptionPane.showMessageDialog(null,responseModel.toString());
+                            JOptionPane.showMessageDialog(null, responseModel.toString());
                             if (responseModel.isStatus()) {
                                 JOptionPane.showMessageDialog(null, responseModel.getData());
                                 ClientManager.getInstance().closeConnection();
@@ -269,8 +269,7 @@ public class EnterOTPForm extends javax.swing.JFrame {
                         }
                     });
                 }).start();
-            }
-            else {
+            } else {
                 JOptionPane.showMessageDialog(null, "OTP không hợp lệ vui lòng kiểm tra lại");
                 txtOTP.requestFocus();
             }
@@ -418,7 +417,9 @@ public class EnterOTPForm extends javax.swing.JFrame {
     }
 
     private void stopCountdownTimer() {
-        timer.cancel();
+        if (timer != null) {
+            timer.cancel();
+        }
     }
 
     // reset or update otp 

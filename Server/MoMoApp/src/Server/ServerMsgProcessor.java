@@ -9,11 +9,13 @@ import utils.Common.Email;
 import utils.Common.StringExtension;
 import utils.Env.Const;
 import com.google.gson.Gson;
+import com.sun.jmx.defaults.JmxProperties;
 
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,13 +26,21 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.joda.time.DateTime;
+import utils.Common.CountDownTimer;
+import utils.Interfaces.Job;
 
 public class ServerMsgProcessor extends Thread {
 
-    private ConcurrentHashMap<String, SessionProfile> SESSION_POOL = new ConcurrentHashMap<>();
-    private ConcurrentHashMap<String, String> PAIR_MATCH = new ConcurrentHashMap<>();
-    private static ConcurrentLinkedQueue<String> PENDING_QUEUE = new ConcurrentLinkedQueue<>();
-    private static ConcurrentLinkedQueue<SessionProfile> UNDEFINED_QUEUE = new ConcurrentLinkedQueue<>();
+    private static volatile ConcurrentHashMap<String, SessionProfile> SESSION_POOL = new ConcurrentHashMap<>();
+    private static volatile ConcurrentHashMap<String, String> PAIR_MATCH = new ConcurrentHashMap<>();
+    private static volatile ConcurrentLinkedQueue<String> PENDING_QUEUE = new ConcurrentLinkedQueue<>();
+    private static volatile ConcurrentLinkedQueue<SessionProfile> UNDEFINED_QUEUE = new ConcurrentLinkedQueue<>();
+
+    public ServerMsgProcessor() {
+        MemberBUS service = new MemberBUS();
+
+    }
 
     /**
      * @Main listening and accept client when connect to server Create thread
@@ -62,6 +72,8 @@ public class ServerMsgProcessor extends Thread {
     }
 
     /**
+     * get state of pending list
+     *
      * @return state of pending list
      */
     static boolean isPendingEmpty() {
@@ -69,22 +81,8 @@ public class ServerMsgProcessor extends Thread {
     }
 
     /**
-     * @param account : model account to contain username and password
-     * @return ResponseModel with status is true if the user is logged in
-     * successfully and false otherwise
-     */
-    public ResponseModel handleLogin(String account) {
-        Account user = new Gson().fromJson(account, Account.class);
-        MemberBUS service = new MemberBUS();
-        MemberDTO member = service.loginCheck(user.getUsername(), user.getPassword());
-        if (member != null) {
-            return new ResponseModel(Request.LOGIN, true, new Gson().toJson(member));
-        }
-        return new ResponseModel(Request.LOGIN, false, null);
-    }
-
-    /**
-     * send message to user
+     * send message to user in undefine queue
+     *
      * @param data to send for specific user
      * @param sessionProfile thread of this user
      */
@@ -97,9 +95,28 @@ public class ServerMsgProcessor extends Thread {
     }
 
     /**
+     * Broadcast message to online user
+     *
+     * @param data
+     * @param sessionProfile
+     */
+    public void broadcastMessageToOnlineUser(ResponseModel data, SessionProfile sessionProfile) {
+        new Thread(() -> {
+            for (String session : SESSION_POOL.keySet()) {
+                if (SESSION_POOL.get(session).equals(sessionProfile)) {
+                    sessionProfile.sendMessage(data);
+                    System.out.println("Send successfull");
+                }
+            }
+        }).start();
+    }
+
+    /**
+     * Transit user from undefine to online user if userId != null and remove
+     * otherwise
+     *
      * @param memberId id of member
-     * @param sessionProfile thread of this user 
-     * Transit user from undefine to online user if userId != null and remove otherwise
+     * @param sessionProfile thread of this user
      */
     public void transitUndefineUser(String memberId, SessionProfile sessionProfile) {
         UNDEFINED_QUEUE.forEach(userThread -> {
@@ -113,9 +130,69 @@ public class ServerMsgProcessor extends Thread {
     }
 
     /**
+     * Transit user from online list to pending list before pairing
+     *
+     * @param data
+     */
+    public void transitOnlineUserToPending(String data) {
+        new Thread(() -> {
+            MemberDTO member = new Gson().fromJson(data, MemberDTO.class);
+            System.out.println(member);
+            for (String ssid : SESSION_POOL.keySet()) {
+                if (SESSION_POOL.get(ssid).getMember().getId().equals(member.getId())) {
+                    PENDING_QUEUE.add(ssid);
+                    System.out.println("add xong");
+                }
+            }
+        }).start();
+    }
+
+    public void pairing() {
+        System.out.println(SESSION_POOL.size());
+        System.out.println(PENDING_QUEUE.size());
+        CountDownTimer timer = new CountDownTimer();
+        DateTime now = timer.getAutomicTime();
+        DateTime deadline = timer.setStartCountDownAfter(2);
+
+        // wait after 2 second in automic time before start timer to paring
+        System.out.println("Waiting client to start count down");
+        while (now.isBefore(deadline)) {
+            now = timer.getAutomicTime();
+        }
+
+        System.out.println("Start count down");
+
+        //auto paring
+        timer.startWithAction(Const.WAIT_JOIN_INTERVAL, new Job() {
+
+            @Override
+            public void doFirst() {
+                while (PENDING_QUEUE.size() >= 2) {
+                    String player1 = PENDING_QUEUE.poll();
+                    String player2 = PENDING_QUEUE.poll();
+                    PAIR_MATCH.put(player1, player2);
+                    broadcastMessageToOnlineUser(new ResponseModel(Request.PAIRING, true, "Đối thủ của bạn là" + SESSION_POOL.get(player2).getMember().getFullName()), SESSION_POOL.get(player1));
+                    broadcastMessageToOnlineUser(new ResponseModel(Request.PAIRING, true, "Đối thủ của bạn là" + SESSION_POOL.get(player1).getMember().getFullName()), SESSION_POOL.get(player2));
+                }
+            }
+
+            @Override
+            public void doAfter() {
+                System.out.println("Stop count down");
+                while (!isPendingEmpty()) {
+                    String playerId = PENDING_QUEUE.poll();
+                    ResponseModel responseModel = new ResponseModel(Request.PAIRING, false, "Không tìm được cặp chơi quay lại sau");
+                    broadcastMessageToOnlineUser(responseModel, SESSION_POOL.get(playerId));
+                }
+            }
+        });
+    }
+
+    /**
      * create OTP and send to client
+     *
      * @param username
-     * @return 
+     * @return
      */
     public ResponseModel handleSendOTP(String username) {
         ResponseModel responseModel;
@@ -138,20 +215,38 @@ public class ServerMsgProcessor extends Thread {
         } catch (InterruptedException | ExecutionException ex) {
             System.out.println("Email không được gửi thành công vui lòng kiểm tra lại internet");
             return null;
-        } 
+        }
     }
 
     /**
-     * add user in database 
+     * successfully and false otherwise
+     *
+     * @param account : model account to contain username and password
+     * @return ResponseModel with status is true if the user is logged in
+     */
+    public ResponseModel handleLogin(String account) {
+        Account user = new Gson().fromJson(account, Account.class);
+        MemberBUS service = new MemberBUS();
+        MemberDTO member = service.loginCheck(user.getUsername(), user.getPassword());
+        if (member != null) {
+            return new ResponseModel(Request.LOGIN, true, new Gson().toJson(member));
+        }
+        return new ResponseModel(Request.LOGIN, false, null);
+    }
+
+    /**
+     * add user in database
+     *
      * @param data
-     * @return 
+     * @return
      */
     public ResponseModel handleRegister(String data) {
         Gson gson = new Gson();
         MemberDTO memberDTO = gson.fromJson(data, MemberDTO.class);
         MemberBUS service = new MemberBUS();
+
         if (memberDTO != null) {
-            if( service.addItem(memberDTO) ) {
+            if (service.addItem(memberDTO)) {
                 return new ResponseModel(Request.REGISTER, true, "Chúc mừng bạn đã đăng kí tài khoản thành công");
             } else {
                 return new ResponseModel(Request.REGISTER, false, "Đăng kí tài khoản thất bại");

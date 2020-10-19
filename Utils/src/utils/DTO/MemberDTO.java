@@ -3,12 +3,13 @@ package utils.DTO;
 import java.util.Date;
 
 public class MemberDTO {
+
     private String id;
     private String username;
     private String firstname;
     private String lastname;
-    private boolean sex; // false nữ , true nam
-    private Date birthday;
+    private String sex; 
+    private String birthday;
     private String password;
     private int idRole = 2; // 1 là admin 2 là thành viên
     private int IQpoint = 0;
@@ -16,16 +17,9 @@ public class MemberDTO {
     private boolean isActive = true;
 
     public MemberDTO() {
-        new MemberDTO("3298d825-f99c-44fc-860a-f58d8a7ff841",
-                "nguyenhuuduc458@gmail.com",
-                "Nguyễn",
-                "Hữu Đức",
-                true,
-                new Date(),
-                "202CB962AC59075B964B07152D234B70");
     }
 
-    public MemberDTO(String id, String username, String firstname, String lastname, boolean sex, Date birthday, String password) {
+    public MemberDTO(String id, String username, String firstname, String lastname, String sex, String birthday, String password) {
         this.id = id;
         this.username = username;
         this.firstname = firstname;
@@ -67,19 +61,19 @@ public class MemberDTO {
         this.lastname = lastname;
     }
 
-    public boolean isSex() {
+    public String getSex() {
         return sex;
     }
 
-    public void setSex(boolean sex) {
+    public void setSex(String sex) {
         this.sex = sex;
     }
 
-    public Date getBirthday() {
+    public String getBirthday() {
         return birthday;
     }
 
-    public void setBirthday(Date birthday) {
+    public void setBirthday(String birthday) {
         this.birthday = birthday;
     }
 
@@ -123,20 +117,23 @@ public class MemberDTO {
         isActive = active;
     }
 
+    public String getFullName() {
+        return this.firstname + " " + this.lastname;
+    }
     @Override
     public String toString() {
-        return "MemberDTO{" +
-                "id='" + id + '\'' +
-                ", username='" + username + '\'' +
-                ", firstname='" + firstname + '\'' +
-                ", lastname='" + lastname + '\'' +
-                ", sex=" + sex +
-                ", birthday=" + birthday +
-                ", password='" + password + '\'' +
-                ", idRole=" + idRole +
-                ", IQpoint=" + IQpoint +
-                ", accumulatePoint=" + accumulatePoint +
-                ", isActive=" + isActive +
-                '}';
+        return "MemberDTO{"
+                + "id='" + id + '\''
+                + ", username='" + username + '\''
+                + ", firstname='" + firstname + '\''
+                + ", lastname='" + lastname + '\''
+                + ", sex=" + sex
+                + ", birthday=" + birthday
+                + ", password='" + password + '\''
+                + ", idRole=" + idRole
+                + ", IQpoint=" + IQpoint
+                + ", accumulatePoint=" + accumulatePoint
+                + ", isActive=" + isActive
+                + '}';
     }
 }

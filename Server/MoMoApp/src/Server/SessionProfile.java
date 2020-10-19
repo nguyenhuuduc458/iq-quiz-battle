@@ -6,19 +6,28 @@ import utils.Models.RequestModel;
 import utils.Models.ResponseModel;
 import utils.Encrypt.TripleDES;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 
 import java.io.*;
 import java.net.Socket;
+import org.joda.time.DateTime;
+import utils.Common.CountDownTimer;
+import utils.Models.Account;
 
 public class SessionProfile extends Thread {
+
     private MemberDTO member;
     private Socket socket;
     private BufferedReader receive;
     private BufferedWriter send;
     private ServerMsgProcessor serverProcessor;
+
     private int point = 0;
     private boolean exit = false;
+    private boolean timeUpWaiting = false;
+    private String competitor = "";
 
+    
     public SessionProfile(Socket socket, ServerMsgProcessor serverProcessor) {
         this.socket = socket;
         this.serverProcessor = serverProcessor;
@@ -52,21 +61,36 @@ public class SessionProfile extends Thread {
             RequestModel requestModel = gson.fromJson(request, RequestModel.class);
             ResponseModel responseModel;
             if (requestModel.getType().equals(Request.LOGIN)) {
-                responseModel= serverProcessor.handleLogin(requestModel.getData());
+                System.out.println(requestModel.getData());
+                responseModel = serverProcessor.handleLogin(requestModel.getData());
                 updateInfo(responseModel);
                 serverProcessor.broadcast(responseModel, getSessionProfile());
                 serverProcessor.transitUndefineUser(getMember() == null ? null : getMember().getId(), getSessionProfile());
-            } 
-            else if (requestModel.getType().equals(Request.SEND_OTP)) {
+            } else if (requestModel.getType().equals(Request.SEND_OTP)) {
                 responseModel = serverProcessor.handleSendOTP(requestModel.getData());
-                serverProcessor.broadcast(responseModel, getSessionProfile()); 
-                serverProcessor.transitUndefineUser(null,getSessionProfile());
-            }
-            else if (requestModel.getType().equals(Request.REGISTER)) {
+                serverProcessor.broadcast(responseModel, getSessionProfile());
+                serverProcessor.transitUndefineUser(null, getSessionProfile());
+            } else if (requestModel.getType().equals(Request.REGISTER)) {
                 responseModel = serverProcessor.handleRegister(requestModel.getData());
                 serverProcessor.broadcast(responseModel, getSessionProfile());
                 serverProcessor.transitUndefineUser(null, getSessionProfile());
+            } else if (requestModel.getType().equals(Request.PAIRING)) {
+                MemberDTO member  = new Gson().fromJson(requestModel.getData(),MemberDTO.class);
+                RequestModel requestModel2 =  new RequestModel(null, new Gson().toJson(new Account(member.getUsername(), member.getPassword())));
+                responseModel = serverProcessor.handleLogin(requestModel.getData());
+                updateInfo(responseModel);
+                serverProcessor.transitUndefineUser(getMember() == null ? null : getMember().getId(), getSessionProfile());
+                
+                serverProcessor.transitOnlineUserToPending(requestModel.getData()); // data: memberDTO;
+                System.out.println("SS:" + requestModel.getData());
+                Gson gsonSerialize = new CountDownTimer().getGsonSerializeDateTime();
+                ResponseModel response = new ResponseModel(Request.DEADLINE_TIME, 
+                        true, 
+                        gsonSerialize.toJson(new CountDownTimer().setStartCountDownAfter(2)));
+                serverProcessor.broadcastMessageToOnlineUser(response, getSessionProfile());
+                serverProcessor.pairing();
             }
+                
         }).start();
     }
 
@@ -124,15 +148,20 @@ public class SessionProfile extends Thread {
 
     public void closeConnection() {
         try {
-            if (send != null)
+            if (send != null) {
                 send.close();
-            if (receive != null)
+            }
+            if (receive != null) {
                 receive.close();
-            if (!socket.isClosed())
+            }
+            if (!socket.isClosed()) {
                 socket.close();
+            }
             System.out.println("Client " + socket.getRemoteSocketAddress() + " disconnect from server...");
         } catch (IOException ex) {
             System.out.println("Error closing: " + ex.getMessage());
+        } catch(NullPointerException e) {
+            // do nothing
         }
     }
 }

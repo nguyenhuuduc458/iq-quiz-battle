@@ -27,7 +27,7 @@ public class DatabaseManager {
     	this.host = "localhost";
     	this.username = "root";
     	this.password = "";
-    	this.database = "MoMoDB";
+    	this.database = "momotest";
     }
     
     public DatabaseManager(String host, String username, String password, String database){
