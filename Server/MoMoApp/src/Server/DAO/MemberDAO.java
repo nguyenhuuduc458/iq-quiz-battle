@@ -18,7 +18,7 @@ public class MemberDAO {
         ConcurrentHashMap<String, MemberDTO> members = new ConcurrentHashMap<>();
         DatabaseManager database = new DatabaseManager();
         try {
-            String query = "SELECT * FROM MEMBER";
+            String query = "SELECT * FROM tblMEMBER";
             ResultSet resultSet = database.executeQuery(query);
             while (resultSet.next()) {
                 MemberDTO member = new MemberDTO();
@@ -44,7 +44,7 @@ public class MemberDAO {
     public boolean addItem(MemberDTO member) {
         DatabaseManager database = new DatabaseManager();
         try {
-            String query = "INSERT INTO member VALUES(";
+            String query = "INSERT INTO tblmember VALUES(";
             query += "'" + member.getId() + "',";
             query += "'" + member.getUsername() + "',";
             query += "'" + member.getFirstname() + "',";

@@ -6,13 +6,29 @@
 package client.GUI.waitingroom;
 
 import client.GUI.main.LoginForm;
+import client.Socket.ClientManager;
+import com.google.gson.Gson;
 import java.awt.Component;
 import java.awt.Point;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
 import javax.swing.SwingConstants;
-
+import org.joda.time.DateTime;
+import utils.Common.CountDownTimer;
+import utils.DTO.MemberDTO;
+import utils.Encrypt.TripleDES;
+import utils.Interfaces.HandleMessage;
+import utils.Interfaces.Request;
+import utils.Models.RequestModel;
+import utils.Models.ResponseModel;
 
 /**
  *
@@ -20,12 +36,18 @@ import javax.swing.SwingConstants;
  */
 public class WaitingRoomForm extends javax.swing.JFrame {
 
+    public static MemberDTO member;
+    public static volatile BufferedReader receive;
+    public static volatile BufferedWriter send;
+//    public static volatile boolean isLoop = true;
+
     /**
      * Creates new form Demo
      */
     public WaitingRoomForm() {
         initComponents();
         customInitComponents();
+//        System.out.println(isLoop);
     }
 
     /**
@@ -48,6 +70,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         btnRankLookUp = new javax.swing.JButton();
         btnTestIQ = new javax.swing.JButton();
         lblTitle = new javax.swing.JLabel();
+        lblImageLoading = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Đăng ký thành viên");
@@ -125,7 +148,6 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         });
 
         btnOptions.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        btnOptions.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\down_button_20px.png")); // NOI18N
         btnOptions.setToolTipText("Tùy chọn");
         btnOptions.setBorder(null);
         btnOptions.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
@@ -136,7 +158,6 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         });
 
         lblUserFullName.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblUserFullName.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\user_20px.png")); // NOI18N
         lblUserFullName.setText("userfullname");
 
         btnRankLookUp.setBackground(new java.awt.Color(204, 204, 204));
@@ -164,13 +185,16 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         lblTitle.setText("TITLE");
 
+        lblImageLoading.setText("Loading.....");
+        lblImageLoading.setToolTipText("");
+
         javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(mainPanel);
         mainPanel.setLayout(mainPanelLayout);
         mainPanelLayout.setHorizontalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(lblTitle, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
-                .addContainerGap(163, Short.MAX_VALUE)
+                .addContainerGap(165, Short.MAX_VALUE)
                 .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
                         .addComponent(lblUserFullName)
@@ -182,7 +206,10 @@ public class WaitingRoomForm extends javax.swing.JFrame {
                             .addComponent(btnFindAMatch, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(btnRankLookUp, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(btnTestIQ, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(148, 148, 148))))
+                        .addGap(146, 146, 146))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
+                        .addComponent(lblImageLoading)
+                        .addGap(250, 250, 250))))
         );
         mainPanelLayout.setVerticalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -199,7 +226,9 @@ public class WaitingRoomForm extends javax.swing.JFrame {
                 .addComponent(btnRankLookUp, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(50, 50, 50)
                 .addComponent(btnTestIQ, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(80, Short.MAX_VALUE))
+                .addGap(28, 28, 28)
+                .addComponent(lblImageLoading)
+                .addContainerGap(38, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -248,28 +277,33 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         lblTitle.setText("<html><p style=\"text-align: center;\">CHÀO MỪNG BẠN ĐẾN VỚI <br/>"
                 + "<i>\"TRANH TÀI KIẾN THỨC\"</i></p></html>");
         lblTitle.setHorizontalAlignment(SwingConstants.CENTER);
-        
+
         // a popup menu shows options
         menu = new JPopupMenu();
         optUpdateProfile = new JMenuItem("Thay đổi thông tin");
         optLogout = new JMenuItem("Đăng xuất");
-        
+
         // add menu item into popup menu
         menu.add(optUpdateProfile);
         menu.add(optLogout);
-        
+
         // add event listener to menu items
         optUpdateProfile.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 optUpdateProfileActionPerformed(evt);
             }
         });
-        
+
         optLogout.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 optLogoutActionPerformed(evt);
             }
         });
+
+        //loading icon 
+        lblImageLoading.setVisible(false);
+
+        lblUserFullName.setText(member == null ? "Unknown user" : member.getFullName());
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -278,12 +312,12 @@ public class WaitingRoomForm extends javax.swing.JFrame {
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
         // custom option buttons
-        Object []options = {"Thoát" , "Không"};
-        
+        Object[] options = {"Thoát", "Không"};
+
         // get choice from user
-        int choice = JOptionPane.showOptionDialog(null, "Bạn có chắc muốn thoát hay không ?", "Thông báo", 
+        int choice = JOptionPane.showOptionDialog(null, "Bạn có chắc muốn thoát hay không ?", "Thông báo",
                 JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
-        
+
         if (choice == JOptionPane.OK_OPTION) {
             this.dispose();
             new LoginForm().setVisible(true);
@@ -291,10 +325,61 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnFindAMatchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFindAMatchActionPerformed
-        this.dispose();
-        new ParingForm().setVisible(true);
+        doInBackground(this.send, this.receive);
     }//GEN-LAST:event_btnFindAMatchActionPerformed
 
+    public void sendMessage(BufferedWriter send, String message) throws IOException {
+        System.out.println("vo send");
+        RequestModel rq = new RequestModel(Request.PAIRING, new Gson().toJson(member));
+        String encryptData = new TripleDES().encrypt(new Gson().toJson(rq));
+        send.write(encryptData);
+        send.newLine();
+        send.flush();
+
+    }
+
+    public void receiveMessage(BufferedReader receive) throws IOException {
+        String decryptData = new TripleDES().decrypt(receive.readLine());
+        ResponseModel response = new Gson().fromJson(decryptData, ResponseModel.class);
+        if (decryptData != null) {
+            System.out.println("Vo receive");
+            if (response.getType().equals(Request.DEADLINE_TIME)) {
+                Gson gsonDeserialize = new CountDownTimer().getGsonSerializeDateTime();
+                DateTime deadline = gsonDeserialize.fromJson(response.getData(), DateTime.class);
+                DateTime now = new CountDownTimer().getAutomicTime();
+                System.out.println("Waiting countdown");
+
+                while (now.isBefore(deadline)) {
+                    now = new CountDownTimer().getAutomicTime();
+                    if (now.isAfter(deadline)) {
+//                        isLoop = false;
+                        break;
+                    }
+                }
+
+                System.out.println("Start countdown");
+                switchForm();
+            }
+        } else {
+            System.out.println("Chưa nhận được phản hồi từ client: ");
+        }
+    }
+
+    public void doInBackground(BufferedWriter send, BufferedReader receive) {
+        new Thread(() -> {
+            try {
+                sendMessage(send, null);
+            } catch (IOException ex) {
+            }
+        }).start();
+        new Thread(() -> {
+            try {
+                receiveMessage(receive);
+            } catch (IOException ex) {
+            }
+        }).start();
+
+    }
     private void topPanelMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_topPanelMousePressed
         mouseX = evt.getX();
         mouseY = evt.getY();
@@ -307,14 +392,14 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     private void btnOptionsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnOptionsActionPerformed
         // get the event source from the button
         component = (Component) evt.getSource();
-        
+
         // get the location of the pointed button on the screen
         point = component.getLocationOnScreen();
-        
+
         // show popup menu
         menu.show(this, 0, 0);  // 0, 0 is the co-ordinate of the popup menu
-                                // this is relative to the screen
-        
+        // this is relative to the screen
+
         // set the location of the popup menu
         menu.setLocation(point.x - 100, point.y + component.getHeight());
     }//GEN-LAST:event_btnOptionsActionPerformed
@@ -331,12 +416,38 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         this.dispose();
         new UpdateUserInfoForm().setVisible(true);
     }
-    
+
     private void optLogoutActionPerformed(java.awt.event.ActionEvent evt) {
         this.dispose();
         new LoginForm().setVisible(true);
     }
-    
+
+    private void showLoading() {
+        lblImageLoading.setVisible(true);
+    }
+
+    private void exitForm() {
+        this.dispose();
+    }
+
+    // handle logic
+    public void setArguments(MemberDTO member, BufferedReader receive, BufferedWriter send) {
+        this.member = member;
+        lblUserFullName.setText(this.member == null ? "Unknown user" : member.getFullName());
+        this.receive = receive;
+        this.send = send;
+    }
+
+    private void saveStream(BufferedReader receive, BufferedWriter send) {
+        this.receive = receive;
+        this.send = send;
+    }
+
+    public void switchForm() {
+        exitForm();
+        new ParingForm().setVisible(true);
+    }
+
     /**
      * @param args the command line arguments
      */
@@ -359,6 +470,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     private Point point;
     // end of custom variables
 
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnClose;
     private javax.swing.JButton btnFindAMatch;
@@ -367,6 +479,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     private javax.swing.JButton btnRankLookUp;
     private javax.swing.JButton btnTestIQ;
     private javax.swing.JLabel lblForm;
+    private javax.swing.JLabel lblImageLoading;
     private javax.swing.JLabel lblTitle;
     private javax.swing.JLabel lblUserFullName;
     private javax.swing.JPanel mainPanel;

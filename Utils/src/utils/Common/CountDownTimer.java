@@ -58,36 +58,83 @@ public class CountDownTimer {
         return null;
     }
 
-    public DateTime setStartCountDownAfter(int second) {
-        DateTime start = getAutomicTime().plusSeconds(second);
+    public DateTime setStartCountDownAfter(int millisecond) {
+        DateTime start = getAutomicTime().plusMillis(millisecond);
         return start;
     }
 
-    public void startWithAction(int second, Job job) {
-            timer = new Timer();
-            timer.scheduleAtFixedRate(new TimerTask() {
-                int seconds = second;
-
-                @Override
-                public void run() {
-                    if (seconds > 0) {
-                        seconds -= 1;
-                    }
-                    if (seconds == 0) {
-                        isStop = true;
-                        stop();
-                        job.doAfter();
-                        return;
-                    }
-                    job.doFirst();
+    public void startWithAction(final int second, Job job) {
+//        stop();
+//        timer = new Timer();
+//        timer.scheduleAtFixedRate(new TimerTask() {
+//            int seconds = second;
+//            @Override
+//            public void run() {
+//                seconds--;
+//                if (seconds == 0) {
+//                    isStop = true;
+//                    job.doAfterCountdown();
+//                    stop();
+//                }
+//                job.doDuringCountdown();
+//            }
+//        }, 0, 1000);
+        ExecutorService executor = Executors.newFixedThreadPool(4);
+        Future<Integer> result = executor.submit(() -> {
+            int s = second;
+            while (s > 0) {
+                s--;
+                System.out.println(s);
+                Thread.sleep(1000);
+                job.doDuringCountdown();
+                if (s == 0) {
+                    break;
                 }
-            }, 0, 1000);
+            }
+            job.doAfterCountdown();
+            return 1;
+        });
+        try {
+            int r = result.get();
+        } catch (InterruptedException ex) {
+            Logger.getLogger(CountDownTimer.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (ExecutionException ex) {
+            Logger.getLogger(CountDownTimer.class.getName()).log(Level.SEVERE, null, ex);
+        }
+
+    }
+
+    public void startWithActionForClient(final int second, Job job) {
+         ExecutorService executor = Executors.newFixedThreadPool(4);
+        Future<Integer> result = executor.submit(() -> {
+            int s = second;
+            while (s > 0) {
+                s--;
+                System.out.println(s);
+                Thread.sleep(1000);
+                boolean isRunning = job.doDuringCountdown();
+                if (!isRunning){
+                    break;
+                }
+                if (s == 0) {
+                    break;
+                }
+            }
+            job.doAfterCountdown();
+            return 1;
+        });
+        try {
+            int r = result.get();
+        } catch (InterruptedException ex) {
+            Logger.getLogger(CountDownTimer.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (ExecutionException ex) {
+            Logger.getLogger(CountDownTimer.class.getName()).log(Level.SEVERE, null, ex);
+        }
     }
 
     public void stop() {
         if (timer != null) {
             timer.cancel();
-            isStop = false;
         }
     }
 
@@ -99,4 +146,3 @@ public class CountDownTimer {
         return Converters.registerDateTime(new GsonBuilder()).create();
     }
 }
-

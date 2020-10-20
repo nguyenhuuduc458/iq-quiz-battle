@@ -66,7 +66,7 @@ public class TripleDES {
 
             return new String(plainText, "UTF-8");
         } catch (Exception e) {
-            System.out.println("Error when decrypt data: " + e.getMessage());
+//            System.out.println("Error when decrypt data: " + e.getMessage());
         }
         return null;
     }

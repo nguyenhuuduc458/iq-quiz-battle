@@ -5,6 +5,7 @@
  */
 package client.GUI.main;
 
+import client.GUI.waitingroom.WaitingRoomForm;
 import utils.DTO.MemberDTO;
 import utils.Interfaces.HandleMessage;
 import utils.Interfaces.Request;
@@ -32,7 +33,9 @@ import utils.Common.InputChecker;
  */
 public class LoginForm extends javax.swing.JFrame {
 
-    Scanner scanner = new Scanner(System.in);
+    private Scanner scanner = new Scanner(System.in);
+    private BufferedReader receive;
+    private BufferedWriter send;
 
     /**
      * Creates new form Demo
@@ -274,6 +277,10 @@ public class LoginForm extends javax.swing.JFrame {
         passwordChar = txtPassword.getEchoChar();
         txtPassword.setEchoChar((char) 0);
         txtPassword.setText("Nhập mật khẩu");
+
+        // test data
+        txtUsername.setText("nguyenhuuduc458@gmail.com");
+        txtPassword.setText("123456");
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -291,7 +298,6 @@ public class LoginForm extends javax.swing.JFrame {
         password = String.valueOf(txtPassword.getPassword());
 
         if (validateInput()) {
-            new Thread(() -> {
                 ClientManager.getInstance().runClient(new HandleMessage() {
                     @Override
                     public void sendMessage(BufferedWriter send, String message) throws IOException {
@@ -308,7 +314,11 @@ public class LoginForm extends javax.swing.JFrame {
                         if (responseModel.getType().equals(Request.LOGIN)) {
                             MemberDTO member = new Gson().fromJson(responseModel.getData(), MemberDTO.class);
                             if (member != null) {
-                                JOptionPane.showMessageDialog(null, "Đăng nhập thành công");
+//                                JOptionPane.showMessageDialog(null, "Đăng nhập thành công");
+                                WaitingRoomForm form = new WaitingRoomForm();
+                                form.setArguments(member, getReceive(), getSend());
+                                form.setVisible(true);
+                                exitForm();
                             } else {
                                 JOptionPane.showMessageDialog(null, "Đăng nhập thất bại thông tin tài khoản không đúng hoặc tài khoản bị khóa");
                             }
@@ -318,14 +328,17 @@ public class LoginForm extends javax.swing.JFrame {
                     @Override
                     public void executeAction(BufferedWriter send, BufferedReader receive) {
                         try {
+                            // save bufferedReader and bufferedWriter 
+                            saveStream(receive, send);
                             sendMessage(send, new Gson().toJson(requestLogin()));
                             receiveMessage(receive);
                         } catch (IOException e) {
                             JOptionPane.showMessageDialog(null, "Error when connect to server: " + e.getMessage());
+                        } catch (NullPointerException ex) {
+                            // do nothing with error
                         }
                     }
                 });
-            }).start();
         }
     }//GEN-LAST:event_btnLoginActionPerformed
 
@@ -399,12 +412,30 @@ public class LoginForm extends javax.swing.JFrame {
         }
     }
 
+    // handle logic 
     private RequestModel requestLogin() {
         // using md5 library to hash password
         Gson gson = new Gson();
         Account account = new Account(txtUsername.getText(), new MD5().getHashString(password));
         System.out.println(account.toString());
         return new RequestModel(Request.LOGIN, gson.toJson(account));
+    }
+
+    private void exitForm() {
+        this.dispose();
+    }
+
+    private void saveStream(BufferedReader receive, BufferedWriter send) {
+        this.receive = receive;
+        this.send = send;
+    }
+
+    public BufferedReader getReceive() {
+        return receive;
+    }
+
+    public BufferedWriter getSend() {
+        return send;
     }
 
     /**

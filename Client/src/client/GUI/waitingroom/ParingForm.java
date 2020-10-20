@@ -5,23 +5,31 @@
  */
 package client.GUI.waitingroom;
 
-import client.GUI.*;
-import client.Socket.ClientManager;
-import java.awt.Color;
-import java.awt.event.KeyEvent;
-import java.lang.reflect.Member;
+import client.GUI.matchingroom.MatchingRoomForm;
+import com.google.gson.Gson;
+import java.io.BufferedReader;
+import java.io.IOException;
 import java.util.Timer;
-import java.util.TimerTask;
+
 import javax.swing.JOptionPane;
-import javax.swing.SwingConstants;
-import javax.swing.WindowConstants;
+
+import utils.Common.CountDownTimer;
 import utils.DTO.MemberDTO;
+import utils.Encrypt.TripleDES;
+import utils.Env.Const;
+import utils.Interfaces.Job;
+import utils.Interfaces.Request;
+import utils.Models.ResponseModel;
 
 /**
  *
  * @author mvhix
  */
 public class ParingForm extends javax.swing.JFrame {
+
+    volatile boolean isPaired = false;
+    volatile boolean timeUp = false;
+
 
     /**
      * Creates new form Demo
@@ -30,7 +38,7 @@ public class ParingForm extends javax.swing.JFrame {
         initComponents();
         customInitComponents();
     }
-    
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -98,9 +106,8 @@ public class ParingForm extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
-        timer.cancel();
-        this.dispose();
-        new WaitingRoomForm().setVisible(true);
+            this.dispose();
+            new WaitingRoomForm().setVisible(true);
     }//GEN-LAST:event_formWindowClosing
 
     private void customInitComponents() {
@@ -109,57 +116,100 @@ public class ParingForm extends javax.swing.JFrame {
         countDownTimer();
         lblCountDownTimer.setText("1:00");
     }
-    
+
     // count down timer 
     private void countDownTimer() {
-        timer = new Timer();
-        timer.scheduleAtFixedRate(new TimerTask() {
-            int seconds = 61;        
-            String time;
-            
-            @Override
-            public void run() {
-                seconds--;
-                time = String.format("%02d:%02d", seconds / 60, seconds % 60);
-                lblCountDownTimer.setText(time);
-                
-                if (seconds == 0) {
-                    timer.cancel();
-                    JOptionPane.showMessageDialog(null, "Đã hết thời gian tìm trận", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
-                    lblLoadingImage.setVisible(false);
-                    showOptionsDialog();
+        new Thread(() -> {
+            CountDownTimer timer = new CountDownTimer();
+            timer.startWithActionForClient(Const.WAIT_JOIN_INTERVAL, new Job() {
+                int seconds = Const.WAIT_JOIN_INTERVAL;
+                String time;
+                @Override
+                public boolean doDuringCountdown() {
+                    seconds--;
+                    System.out.println(seconds);
+                    time = String.format("%02d:%02d", seconds / 60, seconds % 60);
+                    lblCountDownTimer.setText(time);
+                    if (isPaired == true) {
+//                        timer.stop();
+                        return false;
+                    }
+                    
+                    return true;
+                     // waitResponseFromServer(seconds, timer);
                 }
-            }
-        }, 0, 1000);
+
+                @Override
+                public void doAfterCountdown() {
+                    if (seconds == 0) {
+                        lblLoadingImage.setVisible(false);
+                        JOptionPane.showMessageDialog(null, "Không tìm được đối thủ", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+                        showOptionsDialog();
+                        timeUp = true;
+                    }
+                    System.out.println("Het gio");
+                }
+            });
+        }).start();
+        new Thread(() -> {
+            waitResponseFromServer();
+        }).start();
+
     }
-    
+
+    public void receiveMessage(BufferedReader receive) throws IOException {
+        String decryptData = new TripleDES().decrypt(receive.readLine());
+        ResponseModel response = new Gson().fromJson(decryptData, ResponseModel.class);
+        if (response.getType().equals(Request.PAIRING)) {
+            if (response.isStatus()) {
+                isPaired = true;
+                MemberDTO competior = new Gson().fromJson(response.getData(), MemberDTO.class);
+                showOpponentInfo(competior);
+                new MatchingRoomForm().setVisible(true);
+            } else {
+                System.out.println("HEt gio receive");
+            }
+        }
+    }
+
+    public void waitResponseFromServer() {
+        try {
+//            while (time >= 0 || isPairingSuccess == false) {
+                receiveMessage(WaitingRoomForm.receive);
+//            }
+        } catch (IOException e) {
+            
+        }
+//        } catch (NullPointerException e) {
+//        }
+    }
+
     // show options dialog after the timer is 0s
     private void showOptionsDialog() {
         // custom options
         Object[] options = {"Kiểm tra IQ", "Quay lại"};
-        
+
         // get choice from user
         int choice = JOptionPane.showOptionDialog(null, "Bạn có muốn "
                 + "thử kiểm tra IQ của bạn quay là bao nhiêu hay không hoặc "
                 + "quay lại phòng chờ ?",
                 "Thông báo", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
-        
+
         if (choice == JOptionPane.YES_OPTION) {
             JOptionPane.showMessageDialog(null, options[0]);
             this.dispose();
-        }
-        else {
+        } else {
             this.dispose();
             new WaitingRoomForm().setVisible(true);
         }
     }
-    
+
     // show opponent's info (full name) if an opponent is paired with you
-    private void showOpponentInfo(/*parameter???*/) {
-        String opponentName = "opponent's name";
-        JOptionPane.showMessageDialog(null, "Bạn được ghép cặp với" + opponentName);
+    private void showOpponentInfo(MemberDTO member) {
+        String opponentName = member.getFullName();
+        JOptionPane.showMessageDialog(null, "Bạn được ghép cặp với: " + opponentName);
     }
-    
+
     /**
      * @param args the command line arguments
      */
@@ -176,7 +226,6 @@ public class ParingForm extends javax.swing.JFrame {
     // custom variables
     private int mouseX;
     private int mouseY;
-    private Timer timer;
     private MemberDTO member;
     // end of custom variables
 

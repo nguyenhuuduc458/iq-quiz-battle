@@ -10,6 +10,6 @@ package utils.Interfaces;
  * @author nguyen huu duc
  */
 public interface Job {
-    void doFirst();
-    void doAfter();
+    boolean doDuringCountdown();
+    void doAfterCountdown();
 }

@@ -27,7 +27,7 @@ public class Const {
     public static final String PASSWORD = "Noname1999@";
 
     /*GAME RULE*/
-    public static int WAIT_JOIN_INTERVAL = 5;
+    public static int WAIT_JOIN_INTERVAL = 10;
     public static int TIME_ANSWER = 10;
     public static int POINT_PLUS = 80;
     

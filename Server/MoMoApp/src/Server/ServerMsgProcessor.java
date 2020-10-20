@@ -101,14 +101,12 @@ public class ServerMsgProcessor extends Thread {
      * @param sessionProfile
      */
     public void broadcastMessageToOnlineUser(ResponseModel data, SessionProfile sessionProfile) {
-        new Thread(() -> {
-            for (String session : SESSION_POOL.keySet()) {
-                if (SESSION_POOL.get(session).equals(sessionProfile)) {
-                    sessionProfile.sendMessage(data);
-                    System.out.println("Send successfull");
-                }
+        for (String session : SESSION_POOL.keySet()) {
+            if (SESSION_POOL.get(session).equals(sessionProfile)) {
+                sessionProfile.sendMessage(data);
+                System.out.println("Send message to online user: " + SESSION_POOL.get(session).getMember().getFullName());
             }
-        }).start();
+        }
     }
 
     /**
@@ -152,7 +150,7 @@ public class ServerMsgProcessor extends Thread {
         System.out.println(PENDING_QUEUE.size());
         CountDownTimer timer = new CountDownTimer();
         DateTime now = timer.getAutomicTime();
-        DateTime deadline = timer.setStartCountDownAfter(2);
+        DateTime deadline = timer.setStartCountDownAfter(1500);
 
         // wait after 2 second in automic time before start timer to paring
         System.out.println("Waiting client to start count down");
@@ -166,18 +164,25 @@ public class ServerMsgProcessor extends Thread {
         timer.startWithAction(Const.WAIT_JOIN_INTERVAL, new Job() {
 
             @Override
-            public void doFirst() {
+            public boolean doDuringCountdown() {
                 while (PENDING_QUEUE.size() >= 2) {
                     String player1 = PENDING_QUEUE.poll();
                     String player2 = PENDING_QUEUE.poll();
                     PAIR_MATCH.put(player1, player2);
-                    broadcastMessageToOnlineUser(new ResponseModel(Request.PAIRING, true, "Đối thủ của bạn là" + SESSION_POOL.get(player2).getMember().getFullName()), SESSION_POOL.get(player1));
-                    broadcastMessageToOnlineUser(new ResponseModel(Request.PAIRING, true, "Đối thủ của bạn là" + SESSION_POOL.get(player1).getMember().getFullName()), SESSION_POOL.get(player2));
+                    broadcastMessageToOnlineUser(new ResponseModel(Request.PAIRING,
+                            true,
+                            new Gson().toJson(SESSION_POOL.get(player2).getMember())),
+                            SESSION_POOL.get(player1));
+                    broadcastMessageToOnlineUser(new ResponseModel(Request.PAIRING,
+                            true,
+                            new Gson().toJson(SESSION_POOL.get(player1).getMember())),
+                            SESSION_POOL.get(player2));
                 }
+               return true;
             }
 
             @Override
-            public void doAfter() {
+            public void doAfterCountdown() {
                 System.out.println("Stop count down");
                 while (!isPendingEmpty()) {
                     String playerId = PENDING_QUEUE.poll();
