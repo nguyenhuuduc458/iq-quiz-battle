@@ -7,6 +7,7 @@ package client.GUI.matchingroom;
 
 import client.GUI.waitingroom.*;
 import client.GUI.main.LoginForm;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;
 import java.awt.Point;
@@ -51,7 +52,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         btnClose = new javax.swing.JButton();
         btnMinimize = new javax.swing.JButton();
         mainPanel = new javax.swing.JPanel();
-        btnConfirm = new javax.swing.JButton();
+        btnConfirmAnswer = new javax.swing.JButton();
         panelUserInfo = new javax.swing.JPanel();
         lblUserImage = new javax.swing.JLabel();
         lblUserFullName = new javax.swing.JLabel();
@@ -62,8 +63,20 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         lblOpponentScore = new javax.swing.JLabel();
         lblVersus = new javax.swing.JLabel();
         lblCountDownTimer = new javax.swing.JLabel();
+        panelQuestion = new javax.swing.JPanel();
         lblQuestion = new javax.swing.JLabel();
         panelAnswers = new javax.swing.JPanel();
+        panelUserSelection = new javax.swing.JPanel();
+        lblUserImageFirstAnswerSelected = new javax.swing.JLabel();
+        lblUserImageSecondAnswerSelected = new javax.swing.JLabel();
+        lblUserImageThirdAnswerSelected = new javax.swing.JLabel();
+        lblUserImageFourthAnswerSelected = new javax.swing.JLabel();
+        panelOpponentSelection = new javax.swing.JPanel();
+        lblOpponentImageFirstAnswerSelected = new javax.swing.JLabel();
+        lblOpponentImageSecondAnswerSelected = new javax.swing.JLabel();
+        lblOpponentImageThirdAnswerSelected = new javax.swing.JLabel();
+        lblOpponentImageFourthAnswerSelected = new javax.swing.JLabel();
+        panelAnswerOptions = new javax.swing.JPanel();
         rdbtnFirstAnswer = new javax.swing.JRadioButton();
         rdbtnSecondAnswer = new javax.swing.JRadioButton();
         rdbtnThirdAnswer = new javax.swing.JRadioButton();
@@ -133,14 +146,14 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
         mainPanel.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
 
-        btnConfirm.setBackground(new java.awt.Color(204, 204, 204));
-        btnConfirm.setFont(new java.awt.Font("Segoe UI", 0, 22)); // NOI18N
-        btnConfirm.setText("Xác nhận chọn đáp án");
-        btnConfirm.setToolTipText("");
-        btnConfirm.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnConfirm.addActionListener(new java.awt.event.ActionListener() {
+        btnConfirmAnswer.setBackground(new java.awt.Color(204, 204, 204));
+        btnConfirmAnswer.setFont(new java.awt.Font("Segoe UI", 0, 22)); // NOI18N
+        btnConfirmAnswer.setText("Xác nhận chọn đáp án");
+        btnConfirmAnswer.setToolTipText("");
+        btnConfirmAnswer.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnConfirmAnswer.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnConfirmActionPerformed(evt);
+                btnConfirmAnswerActionPerformed(evt);
             }
         });
 
@@ -148,7 +161,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         lblUserImage.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\user_50px.png")); // NOI18N
 
         lblUserFullName.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        lblUserFullName.setText("userfullname");
+        lblUserFullName.setText("Bạn");
 
         lblUserScore.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         lblUserScore.setText("userscore");
@@ -180,7 +193,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         );
 
         lblOpponentImage.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblOpponentImage.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\user_50px.png")); // NOI18N
+        lblOpponentImage.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\opponent_50px.png")); // NOI18N
 
         lblOpponentFullName.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         lblOpponentFullName.setText("opponentfullname");
@@ -222,46 +235,105 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         lblQuestion.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\questions_40px.png")); // NOI18N
         lblQuestion.setText("lblQuestion");
 
-        panelAnswers.setLayout(new java.awt.GridLayout(4, 1, 0, 10));
+        javax.swing.GroupLayout panelQuestionLayout = new javax.swing.GroupLayout(panelQuestion);
+        panelQuestion.setLayout(panelQuestionLayout);
+        panelQuestionLayout.setHorizontalGroup(
+            panelQuestionLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelQuestionLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblQuestion, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+        panelQuestionLayout.setVerticalGroup(
+            panelQuestionLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelQuestionLayout.createSequentialGroup()
+                .addComponent(lblQuestion)
+                .addGap(0, 1, Short.MAX_VALUE))
+        );
+
+        panelAnswers.setLayout(new java.awt.BorderLayout());
+
+        panelUserSelection.setPreferredSize(new java.awt.Dimension(130, 247));
+        panelUserSelection.setLayout(new java.awt.GridLayout(4, 1));
+
+        lblUserImageFirstAnswerSelected.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\user_40px.png")); // NOI18N
+        lblUserImageFirstAnswerSelected.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        panelUserSelection.add(lblUserImageFirstAnswerSelected);
+
+        lblUserImageSecondAnswerSelected.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\user_40px.png")); // NOI18N
+        lblUserImageSecondAnswerSelected.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        panelUserSelection.add(lblUserImageSecondAnswerSelected);
+
+        lblUserImageThirdAnswerSelected.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\user_40px.png")); // NOI18N
+        lblUserImageThirdAnswerSelected.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        panelUserSelection.add(lblUserImageThirdAnswerSelected);
+
+        lblUserImageFourthAnswerSelected.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\user_40px.png")); // NOI18N
+        lblUserImageFourthAnswerSelected.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        panelUserSelection.add(lblUserImageFourthAnswerSelected);
+
+        panelAnswers.add(panelUserSelection, java.awt.BorderLayout.WEST);
+
+        panelOpponentSelection.setPreferredSize(new java.awt.Dimension(130, 247));
+        panelOpponentSelection.setLayout(new java.awt.GridLayout(4, 1));
+
+        lblOpponentImageFirstAnswerSelected.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\opponent_40px.png")); // NOI18N
+        lblOpponentImageFirstAnswerSelected.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        panelOpponentSelection.add(lblOpponentImageFirstAnswerSelected);
+
+        lblOpponentImageSecondAnswerSelected.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\opponent_40px.png")); // NOI18N
+        lblOpponentImageSecondAnswerSelected.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        panelOpponentSelection.add(lblOpponentImageSecondAnswerSelected);
+
+        lblOpponentImageThirdAnswerSelected.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\opponent_40px.png")); // NOI18N
+        lblOpponentImageThirdAnswerSelected.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        panelOpponentSelection.add(lblOpponentImageThirdAnswerSelected);
+
+        lblOpponentImageFourthAnswerSelected.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\opponent_40px.png")); // NOI18N
+        lblOpponentImageFourthAnswerSelected.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        panelOpponentSelection.add(lblOpponentImageFourthAnswerSelected);
+
+        panelAnswers.add(panelOpponentSelection, java.awt.BorderLayout.EAST);
+
+        panelAnswerOptions.setLayout(new java.awt.GridLayout(4, 1, 0, 10));
 
         rdbtnFirstAnswer.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         rdbtnFirstAnswer.setText("rdbtnFirstAnswer");
-        panelAnswers.add(rdbtnFirstAnswer);
+        panelAnswerOptions.add(rdbtnFirstAnswer);
 
         rdbtnSecondAnswer.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         rdbtnSecondAnswer.setText("rdbtnSecondAnswer");
-        panelAnswers.add(rdbtnSecondAnswer);
+        panelAnswerOptions.add(rdbtnSecondAnswer);
 
         rdbtnThirdAnswer.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         rdbtnThirdAnswer.setText("rdbtnThirdAnswer");
-        panelAnswers.add(rdbtnThirdAnswer);
+        panelAnswerOptions.add(rdbtnThirdAnswer);
 
         rdbtnFourthAnswer.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         rdbtnFourthAnswer.setText("rdbtnFourthAnswer");
-        panelAnswers.add(rdbtnFourthAnswer);
+        panelAnswerOptions.add(rdbtnFourthAnswer);
+
+        panelAnswers.add(panelAnswerOptions, java.awt.BorderLayout.CENTER);
 
         javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(mainPanel);
         mainPanel.setLayout(mainPanelLayout);
         mainPanelLayout.setHorizontalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(panelQuestion, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(mainPanelLayout.createSequentialGroup()
                 .addComponent(panelUserInfo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblCountDownTimer, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(lblVersus, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(18, 18, 18)
+                    .addComponent(lblVersus, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(lblCountDownTimer, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(panelOpponentInfo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
-            .addComponent(lblQuestion, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
-                .addGap(120, 120, 120)
-                .addComponent(panelAnswers, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(120, 120, 120))
+            .addComponent(panelAnswers, javax.swing.GroupLayout.DEFAULT_SIZE, 602, Short.MAX_VALUE)
             .addGroup(mainPanelLayout.createSequentialGroup()
-                .addGap(180, 180, 180)
-                .addComponent(btnConfirm)
-                .addContainerGap(180, Short.MAX_VALUE))
+                .addGap(177, 177, 177)
+                .addComponent(btnConfirmAnswer)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         mainPanelLayout.setVerticalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -276,12 +348,12 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                             .addComponent(lblCountDownTimer, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addComponent(panelUserInfo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(18, 18, 18)
-                .addComponent(lblQuestion)
+                .addComponent(panelQuestion, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(panelAnswers, javax.swing.GroupLayout.PREFERRED_SIZE, 188, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(btnConfirm, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(65, Short.MAX_VALUE))
+                .addComponent(panelAnswers, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnConfirmAnswer, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -313,14 +385,14 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         btnClose.setFocusPainted(false);
         btnClose.setContentAreaFilled(false);
 
-        btnConfirm.setBorderPainted(false);
-        btnConfirm.setFocusPainted(false);
+        btnConfirmAnswer.setBorderPainted(false);
+        btnConfirmAnswer.setFocusPainted(false);
         
         String html = "<html><p style=\"width: %1spx; text-align: center;\">%1s</p></html>";
         
         // user info
-        userFullName =  "Nguyễn Hữu Đức";   // test
-        lblUserFullName.setText(String.format(html, 100, userFullName));
+        userFullName =  "Bạn";   // test
+        lblUserFullName.setText(String.format(html, 50, userFullName));
         lblUserScore.setText("1000");       // test
         lblUserScore.setHorizontalAlignment(SwingConstants.CENTER);
         
@@ -345,10 +417,10 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         rdbtnThirdAnswer.setText("This is the third answer");
         rdbtnFourthAnswer.setText("This is the fourth answer");
         
-        rdbtnFirstAnswer.setActionCommand("firstAnswer");
-        rdbtnSecondAnswer.setActionCommand("secondAnswer");
-        rdbtnThirdAnswer.setActionCommand("thirdAnswer");
-        rdbtnFourthAnswer.setActionCommand("fourthAnswer");
+        rdbtnFirstAnswer.setActionCommand("1");
+        rdbtnSecondAnswer.setActionCommand("2");
+        rdbtnThirdAnswer.setActionCommand("3");
+        rdbtnFourthAnswer.setActionCommand("4");
         
         ActionListener actionListener = new AnswerItemListener();
         rdbtnFirstAnswer.addActionListener(actionListener);
@@ -363,6 +435,22 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         rdBtnGroup.add(rdbtnThirdAnswer);
         rdBtnGroup.add(rdbtnFourthAnswer);
         
+        // user's selection
+        lblUserImageFirstAnswerSelected.setHorizontalAlignment(SwingConstants.RIGHT);
+        lblUserImageSecondAnswerSelected.setHorizontalAlignment(SwingConstants.RIGHT);
+        lblUserImageThirdAnswerSelected.setHorizontalAlignment(SwingConstants.RIGHT);
+        lblUserImageFourthAnswerSelected.setHorizontalAlignment(SwingConstants.RIGHT);
+        
+        lblUserImageFirstAnswerSelected.setVisible(false);
+        lblUserImageSecondAnswerSelected.setVisible(false);
+        lblUserImageThirdAnswerSelected.setVisible(false);
+        lblUserImageFourthAnswerSelected.setVisible(false);
+        
+        // opponent's selection
+        lblOpponentImageFirstAnswerSelected.setVisible(false);
+        lblOpponentImageSecondAnswerSelected.setVisible(false);
+        lblOpponentImageThirdAnswerSelected.setVisible(false);
+        lblOpponentImageFourthAnswerSelected.setVisible(false);
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -384,10 +472,9 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnCloseActionPerformed
 
-    private void btnConfirmActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConfirmActionPerformed
-        this.dispose();
-        new ParingForm().setVisible(true);
-    }//GEN-LAST:event_btnConfirmActionPerformed
+    private void btnConfirmAnswerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConfirmAnswerActionPerformed
+        
+    }//GEN-LAST:event_btnConfirmAnswerActionPerformed
 
     private void topPanelMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_topPanelMousePressed
         mouseX = evt.getX();
@@ -422,10 +509,14 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     class AnswerItemListener implements ActionListener {
         @Override
         public void actionPerformed(ActionEvent e) {
-            String choice = rdBtnGroup.getSelection().getActionCommand();
-            System.out.println("You have choosen " + choice);
+            String actionCommand = rdBtnGroup.getSelection().getActionCommand();
+            int number = Integer.parseInt(actionCommand);
+            System.out.println("You have choosen " + actionCommand);
+            
         }
     }
+    
+    
     
     /**
      * @param args the command line arguments
@@ -454,22 +545,34 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnClose;
-    private javax.swing.JButton btnConfirm;
+    private javax.swing.JButton btnConfirmAnswer;
     private javax.swing.JButton btnMinimize;
     private javax.swing.JLabel lblCountDownTimer;
     private javax.swing.JLabel lblForm;
     private javax.swing.JLabel lblOpponentFullName;
     private javax.swing.JLabel lblOpponentImage;
+    private javax.swing.JLabel lblOpponentImageFirstAnswerSelected;
+    private javax.swing.JLabel lblOpponentImageFourthAnswerSelected;
+    private javax.swing.JLabel lblOpponentImageSecondAnswerSelected;
+    private javax.swing.JLabel lblOpponentImageThirdAnswerSelected;
     private javax.swing.JLabel lblOpponentScore;
     private javax.swing.JLabel lblQuestion;
     private javax.swing.JLabel lblUserFullName;
     private javax.swing.JLabel lblUserImage;
+    private javax.swing.JLabel lblUserImageFirstAnswerSelected;
+    private javax.swing.JLabel lblUserImageFourthAnswerSelected;
+    private javax.swing.JLabel lblUserImageSecondAnswerSelected;
+    private javax.swing.JLabel lblUserImageThirdAnswerSelected;
     private javax.swing.JLabel lblUserScore;
     private javax.swing.JLabel lblVersus;
     private javax.swing.JPanel mainPanel;
+    private javax.swing.JPanel panelAnswerOptions;
     private javax.swing.JPanel panelAnswers;
     private javax.swing.JPanel panelOpponentInfo;
+    private javax.swing.JPanel panelOpponentSelection;
+    private javax.swing.JPanel panelQuestion;
     private javax.swing.JPanel panelUserInfo;
+    private javax.swing.JPanel panelUserSelection;
     private javax.swing.JRadioButton rdbtnFirstAnswer;
     private javax.swing.JRadioButton rdbtnFourthAnswer;
     private javax.swing.JRadioButton rdbtnSecondAnswer;

@@ -191,7 +191,7 @@ public class ParingForm extends javax.swing.JFrame {
 
         // get choice from user
         int choice = JOptionPane.showOptionDialog(null, "Bạn có muốn "
-                + "thử kiểm tra IQ của bạn quay là bao nhiêu hay không hoặc "
+                + "thử kiểm tra IQ hay không hoặc "
                 + "quay lại phòng chờ ?",
                 "Thông báo", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
 
