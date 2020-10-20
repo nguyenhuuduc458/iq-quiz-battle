@@ -27,7 +27,7 @@ public class MemberDAO {
                 member.setFirstname(resultSet.getString(3));
                 member.setLastname(resultSet.getString(4));
                 member.setSex(resultSet.getString(5));
-                member.setBirthday(resultSet.getString(6));
+                member.setBirthdate(resultSet.getString(6));
                 member.setPassword(resultSet.getString(7));
                 member.setIdRole(resultSet.getInt(8));
                 member.setIQpoint(resultSet.getInt(9));
@@ -50,7 +50,7 @@ public class MemberDAO {
             query += "'" + member.getFirstname() + "',";
             query += "'" + member.getLastname() + "',";
             query += "'" + member.getSex() + "',";
-            query += "'" + member.getBirthday() + "',";
+            query += "'" + member.getBirthdate() + "',";
             query += "'" + member.getPassword() + "',";
             query += "'" + member.getIdRole() + "',";
             query += "'" + member.getIQpoint() + "',";

@@ -3,29 +3,28 @@ package utils.DTO;
 import java.util.Date;
 
 public class MemberDTO {
-
     private String id;
     private String username;
     private String firstname;
     private String lastname;
     private String sex; 
-    private String birthday;
+    private String birthdate;
     private String password;
     private int idRole = 2; // 1 là admin 2 là thành viên
-    private int IQpoint = 0;
-    private int accumulatePoint = 0;
+    private int iqPoint = 0;
     private boolean isActive = true;
+    private int accumulate_point = 0;
 
     public MemberDTO() {
     }
 
-    public MemberDTO(String id, String username, String firstname, String lastname, String sex, String birthday, String password) {
+    public MemberDTO(String id, String username, String firstname, String lastname, String sex, String birthdate, String password) {
         this.id = id;
         this.username = username;
         this.firstname = firstname;
         this.lastname = lastname;
         this.sex = sex;
-        this.birthday = birthday;
+        this.birthdate = birthdate;
         this.password = password;
     }
 
@@ -69,12 +68,12 @@ public class MemberDTO {
         this.sex = sex;
     }
 
-    public String getBirthday() {
-        return birthday;
+    public String getBirthdate() {
+        return birthdate;
     }
 
-    public void setBirthday(String birthday) {
-        this.birthday = birthday;
+    public void setBirthdate(String birthdate) {
+        this.birthdate = birthdate;
     }
 
     public String getPassword() {
@@ -94,21 +93,21 @@ public class MemberDTO {
     }
 
     public int getIQpoint() {
-        return IQpoint;
+        return iqPoint;
     }
 
-    public void setIQpoint(int IQpoint) {
-        this.IQpoint = IQpoint;
+    public void setIQpoint(int iqPoint) {
+        this.iqPoint = iqPoint;
     }
 
     public int getAccumulatePoint() {
-        return accumulatePoint;
+        return accumulate_point;
     }
 
-    public void setAccumulatePoint(int accumulatePoint) {
-        this.accumulatePoint = accumulatePoint;
+    public void setAccumulatePoint(int accumulate_point) {
+        this.accumulate_point = accumulate_point;
     }
-
+   
     public boolean isActive() {
         return isActive;
     }
@@ -128,11 +127,11 @@ public class MemberDTO {
                 + ", firstname='" + firstname + '\''
                 + ", lastname='" + lastname + '\''
                 + ", sex=" + sex
-                + ", birthday=" + birthday
+                + ", birthdate=" + birthdate
                 + ", password='" + password + '\''
                 + ", idRole=" + idRole
-                + ", IQpoint=" + IQpoint
-                + ", accumulatePoint=" + accumulatePoint
+                + ", iqPoint=" + iqPoint
+                + ", accumulate_point=" + accumulate_point
                 + ", isActive=" + isActive
                 + '}';
     }
