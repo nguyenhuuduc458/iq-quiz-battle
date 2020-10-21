@@ -13,7 +13,7 @@ import utils.Interfaces.Request;
 public class Const {
 
     /*SERVER CONFIG*/
-    public static String HOSTNAME = "localhost";
+    public static String HOSTNAME = "192.168.43.194";
     public static int PORT = 10000;
 
     /*CIPHER PARAMETER*/

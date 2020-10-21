@@ -148,6 +148,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         });
 
         btnOptions.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        btnOptions.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\down_button_20px.png")); // NOI18N
         btnOptions.setToolTipText("Tùy chọn");
         btnOptions.setBorder(null);
         btnOptions.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
@@ -158,6 +159,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         });
 
         lblUserFullName.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        lblUserFullName.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\user_20px.png")); // NOI18N
         lblUserFullName.setText("userfullname");
 
         btnRankLookUp.setBackground(new java.awt.Color(204, 204, 204));
@@ -359,6 +361,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
 
                 System.out.println("Start countdown");
                 switchForm();
+                
             }
         } else {
             System.out.println("Chưa nhận được phản hồi từ client: ");

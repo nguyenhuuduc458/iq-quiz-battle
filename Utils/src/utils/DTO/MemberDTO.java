@@ -11,7 +11,7 @@ public class MemberDTO {
     private String sex; 
     private String birthday;
     private int iq_point = 0;
-    private boolean is_active = false;
+    private boolean is_active = true;
     private int accumulate_point = 0;
 
     public MemberDTO() {

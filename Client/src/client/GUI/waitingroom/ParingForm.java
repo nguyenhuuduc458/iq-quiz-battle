@@ -208,6 +208,7 @@ public class ParingForm extends javax.swing.JFrame {
     private void showOpponentInfo(MemberDTO member) {
         String opponentName = member.getFullName();
         JOptionPane.showMessageDialog(null, "Bạn được ghép cặp với: " + opponentName);
+        this.dispose();
     }
 
     /**
