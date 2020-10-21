@@ -43,7 +43,7 @@ public abstract class BaseDAO<T> {
                     dto = clazz.getConstructor().newInstance();
                     for (Field field : fields) {
                         String name = field.getName();
-
+                        
                         try {
                             if (int.class.isAssignableFrom(field.getType())) {
                                 int value = resultSet.getInt(name);
@@ -52,21 +52,16 @@ public abstract class BaseDAO<T> {
                                 String value = resultSet.getString(name);
                                 field.set(dto, value);
                             }
-                            map.put(fields.get(0).toString(), dto);
                         } catch (Exception e) {
                             e.printStackTrace();
                         }
-
                     }
+                    map.put(resultSet.getString(fields.get(0).getName().toString()), dto);
                   
                 } catch (InstantiationException e) {
-                    e.printStackTrace();
                 } catch (IllegalAccessException e) {
-                    e.printStackTrace();
                 } catch (InvocationTargetException e) {
-                    e.printStackTrace();
                 } catch (NoSuchMethodException e) {
-                    e.printStackTrace();
                 }
             }
             return map;
@@ -77,10 +72,8 @@ public abstract class BaseDAO<T> {
     }
 
     public static void main(String[] args) {
-        BaseDAO<MemberDTO> dAO = new BaseDAO<MemberDTO>("tblmember", MemberDTO.class) {
-        };
+        BaseDAO<MemberDTO> dAO = new BaseDAO<MemberDTO>("tblmember", MemberDTO.class){};
         System.out.println(dAO.getAll().toString());
-
     }
 
 }
