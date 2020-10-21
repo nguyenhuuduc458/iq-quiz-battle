@@ -88,6 +88,8 @@ public class SessionProfile extends Thread {
                                 gsonSerialize.toJson(new CountDownTimer().setStartCountDownAfter(2000)));
                         serverProcessor.broadcastMessageToOnlineUser(response, getSessionProfile());
                         serverProcessor.pairing();
+                    } else if (rq.getType().equals(Request.PLAY)) {
+                        
                     }
 
                 } catch (IOException e) {

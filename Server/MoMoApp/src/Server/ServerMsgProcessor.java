@@ -193,6 +193,9 @@ public class ServerMsgProcessor extends Thread {
         });
     }
 
+    public void playing(){
+        
+    }
     /**
      * create OTP and send to client
      *

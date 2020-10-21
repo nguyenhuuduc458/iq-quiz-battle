@@ -24,14 +24,14 @@ public class MemberDAO {
                 MemberDTO member = new MemberDTO();
                 member.setId(resultSet.getString(1));
                 member.setUsername(resultSet.getString(2));
-                member.setFirstname(resultSet.getString(3));
-                member.setLastname(resultSet.getString(4));
-                member.setSex(resultSet.getString(5));
-                member.setBirthday(resultSet.getString(6));
-                member.setPassword(resultSet.getString(7));
+                member.setPassword(resultSet.getString(3));
+                member.setFirstname(resultSet.getString(4));
+                member.setLastname(resultSet.getString(5));
+                member.setSex(resultSet.getString(6));
+                member.setBirthday(resultSet.getString(7));
                 member.setIQpoint(resultSet.getInt(8));
-                member.setActive((Boolean.parseBoolean(resultSet.getString(9))));
-                member.setAccumulatePoint(resultSet.getInt(10));
+                member.setAccumulatePoint(resultSet.getInt(9));
+                member.setActive((Boolean.parseBoolean(resultSet.getString(10))));
                 members.put(member.getId(), member);
             }
         } catch (Exception e) {
@@ -46,14 +46,14 @@ public class MemberDAO {
             String query = "INSERT INTO tblmember VALUES(";
             query += "'" + member.getId() + "',";
             query += "'" + member.getUsername() + "',";
+            query += "'" + member.getPassword()+ "',";
             query += "'" + member.getFirstname() + "',";
             query += "'" + member.getLastname() + "',";
             query += "'" + member.getSex() + "',";
-            query += "'" + member.getBirthdaty()+ "',";
-            query += "'" + member.getPassword() + "',";
+            query += "'" + member.getBirthday()+ "',";
             query += "'" + member.getIQPoint()+ "',";
-            query += "'" + member.isActive() + "',";
-            query += "'" + member.getAccumulatePoint() + "')";
+            query += "'" + member.getAccumulatePoint() + "',";
+            query += "'" + member.isActive() + "')";
             database.executeUpdate(query);
             return true;
         } catch (Exception e) {

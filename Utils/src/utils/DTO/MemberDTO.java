@@ -67,7 +67,7 @@ public class MemberDTO {
         this.sex = sex;
     }
 
-    public String getBirthdaty() {
+    public String getBirthday() {
         return birthday;
     }
 
