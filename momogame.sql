@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Oct 20, 2020 at 02:47 PM
+-- Generation Time: Oct 21, 2020 at 04:48 AM
 -- Server version: 10.4.14-MariaDB
 -- PHP Version: 7.2.33
 
@@ -107,8 +107,6 @@ CREATE TABLE `tbliqquestion` (
 
 -- --------------------------------------------------------
 
-
-
 --
 -- Table structure for table `tblmatch`
 --
@@ -139,22 +137,24 @@ CREATE TABLE `tblmatchresult` (
 --
 
 CREATE TABLE `tblmember` (
- `id` varchar(255) NOT NULL,
-  `username` varchar(50) NOT NULL,
-  `firstname` varchar(50) NOT NULL,
-  `lastname` varchar(50) NOT NULL,
-  `sex` varchar(11) NOT NULL,
-  `birthdate` varchar(25) DEFAULT NULL,
-  `password` varchar(50) NOT NULL,
-  `idrole` int(11) DEFAULT NULL,
-  `iqpoint` int(11) DEFAULT NULL,
-  `isactive` varchar(4) DEFAULT NULL,
-  `accumulate_point` int(11) NOT NULL
+  `id` varchar(255) NOT NULL,
+  `username` varchar(255) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `firstname` varchar(30) NOT NULL,
+  `lastname` varchar(30) NOT NULL,
+  `sex` varchar(10) NOT NULL,
+  `birthday` date NOT NULL,
+  `iq_point` smallint(5) UNSIGNED NOT NULL DEFAULT 0,
+  `accumulate_point` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `is_active` varchar(5) NOT NULL DEFAULT 'false'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT INTO `tblmember` (`id`, `username`, `firstname`, `lastname`, `sex`, `birthdate`, `password`, `idrole`, `iqpoint`, `isactive`, `accumulate_point`) VALUES
-('b552c2b0-8933-478a-a1f3-0958644af4b4', 'nguyenhuuduc458@gmail.com', 'Nguyễn', 'Hữu Đức', 'Nam', '2020-10-18', 'e10adc3949ba59abbe56e057f20f883e', 2, 0, 'true', 0);
+--
+-- Dumping data for table `tblmember`
+--
 
+INSERT INTO `tblmember` (`id`, `username`, `password`, `firstname`, `lastname`, `sex`, `birthday`, `iq_point`, `accumulate_point`, `is_active`) VALUES
+('b552c2b0-8933-478a-a1f3-0958644af4b4', 'nguyenhuuduc458@gmail.com', 'e10adc3949ba59abbe56e057f20f883e', 'Nguyễn', 'Hữu Đức', 'Nam', '2020-10-18', 0, 0, 'true');
 
 -- --------------------------------------------------------
 
@@ -206,7 +206,6 @@ INSERT INTO `tblrule` (`id`, `content`, `value`) VALUES
 --
 -- Indexes for dumped tables
 --
-
 
 --
 -- Indexes for table `tblanswer`

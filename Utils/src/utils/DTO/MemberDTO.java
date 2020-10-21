@@ -5,26 +5,25 @@ import java.util.Date;
 public class MemberDTO {
     private String id;
     private String username;
+    private String password;
     private String firstname;
     private String lastname;
     private String sex; 
-    private String birthdate;
-    private String password;
-    private int idRole = 2; // 1 là admin 2 là thành viên
-    private int iqPoint = 0;
-    private boolean isActive = true;
+    private String birthday;
+    private int iq_point = 0;
+    private boolean is_active = false;
     private int accumulate_point = 0;
 
     public MemberDTO() {
     }
 
-    public MemberDTO(String id, String username, String firstname, String lastname, String sex, String birthdate, String password) {
+    public MemberDTO(String id, String username, String firstname, String lastname, String sex, String birthday, String password) {
         this.id = id;
         this.username = username;
         this.firstname = firstname;
         this.lastname = lastname;
         this.sex = sex;
-        this.birthdate = birthdate;
+        this.birthday = birthday;
         this.password = password;
     }
 
@@ -68,12 +67,12 @@ public class MemberDTO {
         this.sex = sex;
     }
 
-    public String getBirthdate() {
-        return birthdate;
+    public String getBirthdaty() {
+        return birthday;
     }
 
-    public void setBirthdate(String birthdate) {
-        this.birthdate = birthdate;
+    public void setBirthday(String birthday) {
+        this.birthday = birthday;
     }
 
     public String getPassword() {
@@ -84,20 +83,13 @@ public class MemberDTO {
         this.password = password;
     }
 
-    public int getIdRole() {
-        return idRole;
+
+    public int getIQPoint() {
+        return iq_point;
     }
 
-    public void setIdRole(int idRole) {
-        this.idRole = idRole;
-    }
-
-    public int getIQpoint() {
-        return iqPoint;
-    }
-
-    public void setIQpoint(int iqPoint) {
-        this.iqPoint = iqPoint;
+    public void setIQpoint(int iq_point) {
+        this.iq_point = iq_point;
     }
 
     public int getAccumulatePoint() {
@@ -109,30 +101,15 @@ public class MemberDTO {
     }
    
     public boolean isActive() {
-        return isActive;
+        return is_active;
     }
 
-    public void setActive(boolean active) {
-        isActive = active;
+    public void setActive(boolean is_active) {
+        this.is_active = is_active;
     }
 
     public String getFullName() {
         return this.firstname + " " + this.lastname;
     }
-    @Override
-    public String toString() {
-        return "MemberDTO{"
-                + "id='" + id + '\''
-                + ", username='" + username + '\''
-                + ", firstname='" + firstname + '\''
-                + ", lastname='" + lastname + '\''
-                + ", sex=" + sex
-                + ", birthdate=" + birthdate
-                + ", password='" + password + '\''
-                + ", idRole=" + idRole
-                + ", iqPoint=" + iqPoint
-                + ", accumulate_point=" + accumulate_point
-                + ", isActive=" + isActive
-                + '}';
-    }
+
 }

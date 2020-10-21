@@ -23,11 +23,12 @@ public class DatabaseManager {
     private Connection connect = null;
     private Statement statement = null;
     private ResultSet result = null;
-     public DatabaseManager() {
+    
+    public DatabaseManager() {
     	this.host = "localhost";
     	this.username = "root";
     	this.password = "";
-    	this.database = "momogame_201020";
+    	this.database = "momogame";
     }
     
     public DatabaseManager(String host, String username, String password, String database){
