@@ -27,12 +27,11 @@ public class MemberDAO {
                 member.setFirstname(resultSet.getString(3));
                 member.setLastname(resultSet.getString(4));
                 member.setSex(resultSet.getString(5));
-                member.setBirthdate(resultSet.getString(6));
+                member.setBirthday(resultSet.getString(6));
                 member.setPassword(resultSet.getString(7));
-                member.setIdRole(resultSet.getInt(8));
-                member.setIQpoint(resultSet.getInt(9));
-                member.setActive((Boolean.parseBoolean(resultSet.getString(10))));
-                member.setAccumulatePoint(resultSet.getInt(11));
+                member.setIQpoint(resultSet.getInt(8));
+                member.setActive((Boolean.parseBoolean(resultSet.getString(9))));
+                member.setAccumulatePoint(resultSet.getInt(10));
                 members.put(member.getId(), member);
             }
         } catch (Exception e) {
@@ -50,10 +49,9 @@ public class MemberDAO {
             query += "'" + member.getFirstname() + "',";
             query += "'" + member.getLastname() + "',";
             query += "'" + member.getSex() + "',";
-            query += "'" + member.getBirthdate() + "',";
+            query += "'" + member.getBirthdaty()+ "',";
             query += "'" + member.getPassword() + "',";
-            query += "'" + member.getIdRole() + "',";
-            query += "'" + member.getIQpoint() + "',";
+            query += "'" + member.getIQPoint()+ "',";
             query += "'" + member.isActive() + "',";
             query += "'" + member.getAccumulatePoint() + "')";
             database.executeUpdate(query);

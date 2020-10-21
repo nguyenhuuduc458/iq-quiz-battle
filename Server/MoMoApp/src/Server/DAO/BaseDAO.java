@@ -30,7 +30,6 @@ public abstract class BaseDAO<T> {
             try {
                 resultSet = databaseManager.executeQuery(query);
             } catch (Exception e) {
-                e.printStackTrace();
             }
             List<Field> fields = Arrays.asList(clazz.getDeclaredFields());
             for (Field field : fields) {
@@ -52,21 +51,16 @@ public abstract class BaseDAO<T> {
                                 String value = resultSet.getString(name);
                                 field.set(dto, value);
                             }
-                        } catch (Exception e) {
-                            e.printStackTrace();
+                        } catch (SQLException | IllegalArgumentException | IllegalAccessException e) {
                         }
                     }
-                    map.put(resultSet.getString(fields.get(0).getName().toString()), dto);
+                    map.put(resultSet.getString(fields.get(0).getName()), dto);
                   
-                } catch (InstantiationException e) {
-                } catch (IllegalAccessException e) {
-                } catch (InvocationTargetException e) {
-                } catch (NoSuchMethodException e) {
+                } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
                 }
             }
             return map;
         } catch (SQLException ex) {
-            Logger.getLogger(BaseDAO.class.getName()).log(Level.SEVERE, null, ex);
         }
         return null;
     }
