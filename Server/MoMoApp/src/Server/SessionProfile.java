@@ -6,15 +6,17 @@ import utils.Models.RequestModel;
 import utils.Models.ResponseModel;
 import utils.Encrypt.TripleDES;
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 
 import java.io.*;
 import java.net.Socket;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import org.joda.time.DateTime;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import utils.Common.CountDownTimer;
-import utils.Models.Account;
+import utils.DTO.AnswerDTO;
+import utils.DTO.MatchResultDTO;
+import utils.DTO.QuestionDTO;
+import utils.Models.QuestionModel;
 
 public class SessionProfile extends Thread {
 
@@ -24,10 +26,12 @@ public class SessionProfile extends Thread {
     private BufferedWriter send;
     private ServerMsgProcessor serverProcessor;
 
-    private int point = 0;
     private boolean exit = false;
-    private boolean timeUpWaiting = false;
-    private String competitor = "";
+    public static volatile ConcurrentHashMap<QuestionDTO, List<AnswerDTO>> setOfQuestions;// bộ câu hỏi cho một lượt chơi
+    private String competitor; // id của đối thủ
+
+    // khởi tạo kết quả trận đấu cho user
+    private MatchResultDTO resultDTO;
 
     public SessionProfile(Socket socket, ServerMsgProcessor serverProcessor) {
         this.socket = socket;
@@ -69,27 +73,37 @@ public class SessionProfile extends Thread {
             updateInfo(responseModel);
             serverProcessor.broadcast(responseModel, getSessionProfile());
             serverProcessor.transitUndefineUser(getMember() == null ? null : getMember().getId(), getSessionProfile());
+            // khởi tạo trước kết quả trận đấu cho user
             while (true) {
                 try {
-                    System.out.println("Before receive");
                     // encrypt data receive from client
                     String encryptData = receive.readLine();
 
-                    System.out.println("after receive");
                     // decrypt data 
                     String decryptData = new TripleDES().decrypt(encryptData);
-                    Gson parser = new Gson();
                     RequestModel rq = gson.fromJson(decryptData, RequestModel.class);
+
                     if (rq.getType().equals(Request.PAIRING)) {
                         serverProcessor.transitOnlineUserToPending(rq.getData()); // data: memberDTO;
                         Gson gsonSerialize = new CountDownTimer().getGsonSerializeDateTime();
-                        ResponseModel response = new ResponseModel(Request.DEADLINE_TIME,
+                        ResponseModel data = new ResponseModel(Request.DEADLINE_TIME,
                                 true,
                                 gsonSerialize.toJson(new CountDownTimer().setStartCountDownAfter(2000)));
-                        serverProcessor.broadcastMessageToOnlineUser(response, getSessionProfile());
+                        serverProcessor.broadcastMessageToOnlineUser(data, getSessionProfile());
                         serverProcessor.pairing();
-                    } else if (rq.getType().equals(Request.PLAY)) {
-                        
+                    } else if (rq.getType().equals(Request.LOAD_QUESTION)) {
+                        serverProcessor.loadSetOfQuestion(resultDTO.getMatchId());
+                        sendMessage(new ResponseModel(Request.LOAD_QUESTION, 
+                                true, 
+                                new Gson().toJson(loadNewQuestion())));
+                        handleMatch();
+                    } else if (rq.getType().equals(Request.UPDATE_INFO)) {
+                        setNewInfo(rq.getData());
+                        ResponseModel data = serverProcessor.handleUpdateInfo(rq.getData());
+                        serverProcessor.broadcastMessageToOnlineUser(data, getSessionProfile());
+                    } else if (rq.getType().equals(Request.LOGOUT)) {
+//                        removeOnlineUser();
+                        break;
                     }
 
                 } catch (IOException e) {
@@ -118,7 +132,7 @@ public class SessionProfile extends Thread {
         // encypt data to send to client
         String data = new TripleDES().encrypt(gson.toJson(responseModel));
         try {
-            if(socket.isConnected()) {
+            if (socket.isConnected()) {
                 send.write(data);
                 send.newLine();
                 send.flush();
@@ -142,22 +156,63 @@ public class SessionProfile extends Thread {
         return member;
     }
 
-    public void exit() {
-        if (exit) {
-            closeConnection();
-        }
-    }
-
-    public boolean isExit() {
-        return exit;
-    }
-
-    public void setExit(boolean exit) {
-        this.exit = exit;
-    }
-
     public SessionProfile getSessionProfile() {
         return this;
+    }
+
+    public MatchResultDTO getResultDTO() {
+        return resultDTO;
+    }
+
+    // cập nhật mã cho trận đấu
+    public void setMatchId(String id) {
+        if (resultDTO == null) {
+            resultDTO = new MatchResultDTO(UUID.randomUUID().toString(), member.getId());
+        }
+        resultDTO.setMatchId(id);
+    }
+
+    // lưu giữ lại id của đối thủ
+    public void setCompetitor(String id) {
+        this.competitor = id;
+    }
+
+    // tải từng câu hỏi lên cho người chơi
+    public QuestionModel loadNewQuestion() {
+        try {
+            QuestionModel model = new QuestionModel();
+
+            // lấy câu hỏi ở vị trí đầu tiên
+            QuestionDTO question = setOfQuestions.keySet().stream().findFirst().get();
+            List<AnswerDTO> answers = (List<AnswerDTO>) setOfQuestions.values().toArray()[0];
+
+            model.setQuestion(question);
+            model.setAnswer(answers);
+            model.findRighAnswer();
+
+            //remove câu hỏi ở trị vị đầu tiên
+            setOfQuestions.remove(question);
+            return model;
+        } catch (NullPointerException e) {
+
+        } catch (Exception e) {
+
+        }
+        return null;
+    }
+
+    // nhận câu trả lời của người chơi và chuyển cho đối thủ
+    public void handleMatch() throws IOException {
+        while (true) {
+            // encrypt data receive from client
+            String encryptData = receive.readLine();
+
+            // decrypt data 
+            String decryptData = new TripleDES().decrypt(encryptData);
+            Gson parser = new Gson();
+            RequestModel rq = parser.fromJson(decryptData, RequestModel.class);
+
+        }
     }
 
     /**
@@ -166,6 +221,14 @@ public class SessionProfile extends Thread {
     public void updateInfo(ResponseModel responseModel) {
         if (responseModel.getData() != null) {
             setMember(new Gson().fromJson(responseModel.getData(), MemberDTO.class));
+        }
+    }
+
+    public void setNewInfo(String data) {
+        MemberDTO member = new Gson().fromJson(data, MemberDTO.class);
+        if (this.member != null) {
+            this.member = null;
+            this.member = member;
         }
     }
 

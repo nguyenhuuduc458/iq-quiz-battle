@@ -1,6 +1,7 @@
 package Server;
 
 import Server.BUS.MemberBUS;
+import Server.BUS.QuestionAndAnswerBUS;
 import utils.DTO.MemberDTO;
 import utils.Interfaces.Request;
 import utils.Models.Account;
@@ -17,6 +18,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -101,12 +103,16 @@ public class ServerMsgProcessor extends Thread {
      * @param sessionProfile
      */
     public void broadcastMessageToOnlineUser(ResponseModel data, SessionProfile sessionProfile) {
-        for (String session : SESSION_POOL.keySet()) {
-            if (SESSION_POOL.get(session).equals(sessionProfile)) {
-                sessionProfile.sendMessage(data);
-                System.out.println("Send message to online user: " + SESSION_POOL.get(session).getMember().getFullName());
+        ExecutorService service = Executors.newCachedThreadPool();
+        service.execute(() -> {
+            for (String session : SESSION_POOL.keySet()) {
+                if (SESSION_POOL.get(session).equals(sessionProfile)) {
+                    sessionProfile.sendMessage(data);
+                    System.out.println("Send message to online user: " + SESSION_POOL.get(session).getMember().getFullName());
+                }
             }
-        }
+        });
+        service.shutdown();
     }
 
     /**
@@ -145,6 +151,9 @@ public class ServerMsgProcessor extends Thread {
         }).start();
     }
 
+    /**
+     * pairing for player to join game
+     */
     public void pairing() {
         System.out.println(SESSION_POOL.size());
         System.out.println(PENDING_QUEUE.size());
@@ -177,8 +186,13 @@ public class ServerMsgProcessor extends Thread {
                             true,
                             new Gson().toJson(SESSION_POOL.get(player1).getMember())),
                             SESSION_POOL.get(player2));
+                    String matchId = UUID.randomUUID().toString();
+
+                    //set match id for player
+                    setMatchId(player1, matchId);
+                    setMatchId(player2, matchId);
                 }
-               return true;
+                return true;
             }
 
             @Override
@@ -193,9 +207,19 @@ public class ServerMsgProcessor extends Thread {
         });
     }
 
-    public void playing(){
-        
+    public void updateCompetitorInfo(String userId, String competitorId) {
+        ExecutorService service = Executors.newFixedThreadPool(2);
+        service.execute(() -> {
+            SESSION_POOL.get(userId)
+                    .setCompetitor(competitorId);
+        });
+        service.shutdown();
     }
+
+    public void playing() {
+
+    }
+
     /**
      * create OTP and send to client
      *
@@ -261,5 +285,66 @@ public class ServerMsgProcessor extends Thread {
             }
         }
         return new ResponseModel(Request.REGISTER, false, "Tài khoản không chứa nội dung hợp lệ vui lòng đăng kí lại");
+    }
+
+    /**
+     * update info of user
+     *
+     * @param data
+     * @return
+     */
+    public ResponseModel handleUpdateInfo(String data) {
+        MemberDTO member = new Gson().fromJson(data, MemberDTO.class);
+        MemberBUS service = new MemberBUS();
+        if (service.updateItem(member)) {
+            return new ResponseModel(Request.UPDATE_INFO, true, "Cập nhật thông tin thành công");
+        } else {
+            return new ResponseModel(Request.UPDATE_INFO, false, "Cập nhật thông tin thất bại");
+        }
+    }
+
+    // set match id for player
+    public void setMatchId(String userId, String matchId) {
+        ExecutorService service = Executors.newCachedThreadPool();
+        service.execute(() -> {
+            SESSION_POOL.get(userId)
+                    .getSessionProfile()
+                    .setMatchId(matchId);
+        });
+        service.shutdown();
+    }
+
+    // broadcast message to competitor
+    public void broadcastMessageToCompetitor(String userId, ResponseModel responseModel) {
+        ExecutorService service = Executors.newCachedThreadPool();
+        service.execute(() -> {
+            SESSION_POOL.get(userId)
+                    .getSessionProfile()
+                    .sendMessage(responseModel);
+        });
+        service.shutdown();
+    }
+
+    // tải một bộ câu hỏi cho một trận đấu và cập nhật vào ss profile của user
+    public void loadSetOfQuestion(String matchId) {
+        ExecutorService executor = Executors.newCachedThreadPool();
+        executor.execute(() -> {
+            for (String key : SESSION_POOL.keySet()) {
+                if (SESSION_POOL.get(key).getResultDTO().getMatchId().equals(matchId)) {
+                    QuestionAndAnswerBUS service = new QuestionAndAnswerBUS();
+                    service.createSetOfQuestions();
+                    SessionProfile profile = SESSION_POOL.get(key).getSessionProfile();
+                    if (profile.setOfQuestions == null) {
+                        profile.setOfQuestions = new ConcurrentHashMap<>();
+                        profile.setOfQuestions.putAll(service.getSetOfQuestions());
+                    } else {
+                        profile.setOfQuestions.clear();
+                        profile.setOfQuestions.putAll(service.getSetOfQuestions());
+                    }
+                }
+            }
+        });
+        executor.shutdown();
+
     }
 }

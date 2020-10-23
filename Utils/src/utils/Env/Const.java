@@ -13,7 +13,7 @@ import utils.Interfaces.Request;
 public class Const {
 
     /*SERVER CONFIG*/
-    public static String HOSTNAME = "192.168.43.194";
+    public static String HOSTNAME = "localhost";
     public static int PORT = 10000;
 
     /*CIPHER PARAMETER*/
@@ -29,6 +29,7 @@ public class Const {
     /*GAME RULE*/
     public static int WAIT_JOIN_INTERVAL = 10;
     public static int TIME_ANSWER = 10;
+    public static int QUESTION_NUMBER = 5;
     public static int POINT_PLUS = 80;
     
 

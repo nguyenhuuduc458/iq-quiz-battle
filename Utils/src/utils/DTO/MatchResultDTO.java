@@ -10,6 +10,12 @@ public class MatchResultDTO {
     public MatchResultDTO() {
     }
 
+    public MatchResultDTO(String resultId, String memberId) {
+        this.resultId = resultId;
+        this.memberId = memberId;
+    }
+
+    
     public MatchResultDTO(String resultId, String memberId, double totalPoint, boolean result, String matchId) {
         this.resultId = resultId;
         this.memberId = memberId;

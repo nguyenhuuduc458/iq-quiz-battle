@@ -219,6 +219,7 @@ public class EnterOTPForm extends javax.swing.JFrame {
 
         lblCountDownTimer.setText("Mã OTP hết hiệu lực trong 10:00s");
         lblCountDownTimer.setHorizontalAlignment(SwingConstants.CENTER);
+        this.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
     }
 
     private void btnActiveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActiveActionPerformed
@@ -241,10 +242,10 @@ public class EnterOTPForm extends javax.swing.JFrame {
                         public void receiveMessage(BufferedReader receive) throws IOException {
                             String decryptData = new TripleDES().decrypt(receive.readLine());
                             ResponseModel responseModel = new Gson().fromJson(decryptData, ResponseModel.class);
-                            JOptionPane.showMessageDialog(null, responseModel.toString());
                             if (responseModel.isStatus()) {
                                 JOptionPane.showMessageDialog(null, responseModel.getData());
                                 ClientManager.getInstance().closeConnection();
+                                exitForm();
                             } else {
                                 JOptionPane.showMessageDialog(null, responseModel.getData());
                                 txtOTP.requestFocus();
@@ -431,6 +432,10 @@ public class EnterOTPForm extends javax.swing.JFrame {
         String user = gson.toJson(memberDTO);
         String pack = gson.toJson(new RequestModel(Request.REGISTER, user));
         return pack;
+    }
+    
+    public void exitForm(){
+        this.dispose();
     }
 
     /**

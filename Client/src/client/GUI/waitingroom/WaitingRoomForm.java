@@ -36,7 +36,7 @@ import utils.Models.ResponseModel;
  */
 public class WaitingRoomForm extends javax.swing.JFrame {
 
-    public static MemberDTO member;
+    public static volatile MemberDTO member;
     public static volatile BufferedReader receive;
     public static volatile BufferedWriter send;
 //    public static volatile boolean isLoop = true;
@@ -47,7 +47,6 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     public WaitingRoomForm() {
         initComponents();
         customInitComponents();
-//        System.out.println(isLoop);
     }
 
     /**
@@ -148,7 +147,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         });
 
         btnOptions.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        btnOptions.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\down_button_20px.png")); // NOI18N
+        btnOptions.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\down_button_20px.png")); // NOI18N
         btnOptions.setToolTipText("Tùy chọn");
         btnOptions.setBorder(null);
         btnOptions.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
@@ -159,7 +158,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         });
 
         lblUserFullName.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblUserFullName.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\user_20px.png")); // NOI18N
+        lblUserFullName.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\user_20px.png")); // NOI18N
         lblUserFullName.setText("userfullname");
 
         btnRankLookUp.setBackground(new java.awt.Color(204, 204, 204));
@@ -187,7 +186,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         lblTitle.setText("TITLE");
 
-        lblImageLoading.setText("Loading.....");
+        lblImageLoading.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
         lblImageLoading.setToolTipText("");
 
         javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(mainPanel);
@@ -207,11 +206,9 @@ public class WaitingRoomForm extends javax.swing.JFrame {
                         .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
                             .addComponent(btnFindAMatch, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(btnRankLookUp, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnTestIQ, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(146, 146, 146))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
-                        .addComponent(lblImageLoading)
-                        .addGap(250, 250, 250))))
+                            .addComponent(btnTestIQ, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblImageLoading))
+                        .addGap(146, 146, 146))))
         );
         mainPanelLayout.setVerticalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -228,9 +225,9 @@ public class WaitingRoomForm extends javax.swing.JFrame {
                 .addComponent(btnRankLookUp, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(50, 50, 50)
                 .addComponent(btnTestIQ, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(28, 28, 28)
+                .addGap(18, 18, 18)
                 .addComponent(lblImageLoading)
-                .addContainerGap(38, Short.MAX_VALUE))
+                .addContainerGap(40, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -327,6 +324,8 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnFindAMatchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFindAMatchActionPerformed
+        // start loading icon
+        lblImageLoading.setVisible(true);
         doInBackground(this.send, this.receive);
     }//GEN-LAST:event_btnFindAMatchActionPerformed
 
@@ -359,6 +358,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
                     }
                 }
 
+                lblImageLoading.setVisible(false);
                 System.out.println("Start countdown");
                 switchForm();
                 
@@ -369,18 +369,43 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     }
 
     public void doInBackground(BufferedWriter send, BufferedReader receive) {
-        new Thread(() -> {
-            try {
-                sendMessage(send, null);
-            } catch (IOException ex) {
+        ExecutorService service = Executors.newFixedThreadPool(2);
+        service.execute(new Runnable() {
+
+            @Override
+            public void run() {
+                 try {
+                    sendMessage(send, null);
+                } catch (IOException ex) {
+                } catch(NullPointerException e){
+                    
+                }
             }
-        }).start();
-        new Thread(() -> {
-            try {
-                receiveMessage(receive);
-            } catch (IOException ex) {
+        });
+         service.execute(new Runnable() {
+
+            @Override
+            public void run() {
+                 try {
+                    receiveMessage(receive);
+                } catch (IOException ex) {
+                } catch(NullPointerException e){
+                    
+                }
             }
-        }).start();
+        });
+//        new Thread(() -> {
+//            try {
+//                sendMessage(send, null);
+//            } catch (IOException ex) {
+//            }
+//        }).start();
+//        new Thread(() -> {
+//            try {
+//                receiveMessage(receive);
+//            } catch (IOException ex) {
+//            }
+//        }).start();
 
     }
     private void topPanelMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_topPanelMousePressed

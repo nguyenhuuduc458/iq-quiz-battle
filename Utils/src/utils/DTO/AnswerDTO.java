@@ -3,8 +3,8 @@ package utils.DTO;
 public class AnswerDTO {
     private String id;
     private String content;
-    private boolean isTrue;
-    private String questionId;
+    private boolean is_true;
+    private String question_id;
 
     public AnswerDTO() {
     }
@@ -12,8 +12,8 @@ public class AnswerDTO {
     public AnswerDTO(String id, String content, boolean isTrue, String questionId) {
         this.id = id;
         this.content = content;
-        this.isTrue = isTrue;
-        this.questionId = questionId;
+        this.is_true = isTrue;
+        this.question_id = questionId;
     }
 
     public String getId() {
@@ -33,19 +33,19 @@ public class AnswerDTO {
     }
 
     public boolean isIsTrue() {
-        return isTrue;
+        return is_true;
     }
 
     public void setIsTrue(boolean isTrue) {
-        this.isTrue = isTrue;
+        this.is_true = isTrue;
     }
 
     public String getQuestionId() {
-        return questionId;
+        return question_id;
     }
 
     public void setQuestionId(String questionId) {
-        this.questionId = questionId;
+        this.question_id = questionId;
     }
     
     

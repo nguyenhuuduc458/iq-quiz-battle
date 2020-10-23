@@ -5,6 +5,7 @@
  */
 package Server;
 
+import Server.BUS.RuleBUS;
 import java.io.IOException;
 
 
@@ -15,6 +16,11 @@ import java.io.IOException;
 public class Server {
 
     public static void main(String[] args) throws IOException {
+        new Server().init();
         new ServerMsgProcessor().start();
+    }
+    
+    public void init() {
+        new RuleBUS().updateRuleInFile();
     }
  }

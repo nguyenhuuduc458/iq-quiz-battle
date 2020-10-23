@@ -2,8 +2,8 @@
 
 <Form version="1.9" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
   <Properties>
-    <Property name="defaultCloseOperation" type="int" value="3"/>
-    <Property name="title" type="java.lang.String" value="&#x110;&#x103;ng k&#xfd; th&#xe0;nh vi&#xea;n"/>
+    <Property name="defaultCloseOperation" type="int" value="2"/>
+    <Property name="title" type="java.lang.String" value="Tr&#x1ead;n &#x111;&#x1ea5;u"/>
     <Property name="undecorated" type="boolean" value="true"/>
   </Properties>
   <SyntheticProperties>
@@ -236,7 +236,7 @@
                   <Font name="Segoe UI" size="18" style="0"/>
                 </Property>
                 <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                  <Image iconType="2" name="D:\IT\LTM\momogame\Client\img\user_50px.png"/>
+                  <Image iconType="2" name="D:\HKII_4\Network programming\MoMoGame\Client\img\user_50px.png"/>
                 </Property>
               </Properties>
             </Component>
@@ -296,7 +296,7 @@
                   <Font name="Segoe UI" size="18" style="0"/>
                 </Property>
                 <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                  <Image iconType="2" name="D:\IT\LTM\momogame\Client\img\opponent_50px.png"/>
+                  <Image iconType="2" name="D:\HKII_4\Network programming\MoMoGame\Client\img\opponent_50px.png"/>
                 </Property>
               </Properties>
             </Component>
@@ -350,7 +350,7 @@
               <Group type="103" groupAlignment="0" attributes="0">
                   <Group type="102" alignment="0" attributes="0">
                       <Component id="lblQuestion" min="-2" max="-2" attributes="0"/>
-                      <EmptySpace min="0" pref="1" max="32767" attributes="0"/>
+                      <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
                   </Group>
               </Group>
             </DimensionLayout>
@@ -362,7 +362,7 @@
                   <Font name="Segoe UI" size="18" style="1"/>
                 </Property>
                 <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                  <Image iconType="2" name="D:\IT\LTM\momogame\Client\img\questions_40px.png"/>
+                  <Image iconType="2" name="D:\HKII_4\Network programming\MoMoGame\Client\img\questions_40px.png"/>
                 </Property>
                 <Property name="text" type="java.lang.String" value="lblQuestion"/>
               </Properties>
@@ -393,7 +393,7 @@
                 <Component class="javax.swing.JLabel" name="lblUserImageFirstAnswerSelected">
                   <Properties>
                     <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                      <Image iconType="2" name="D:\IT\LTM\momogame\Client\img\user_40px.png"/>
+                      <Image iconType="2" name="D:\HKII_4\Network programming\MoMoGame\Client\img\user_40px.png"/>
                     </Property>
                     <Property name="horizontalTextPosition" type="int" value="2"/>
                   </Properties>
@@ -401,7 +401,7 @@
                 <Component class="javax.swing.JLabel" name="lblUserImageSecondAnswerSelected">
                   <Properties>
                     <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                      <Image iconType="2" name="D:\IT\LTM\momogame\Client\img\user_40px.png"/>
+                      <Image iconType="2" name="D:\HKII_4\Network programming\MoMoGame\Client\img\user_40px.png"/>
                     </Property>
                     <Property name="horizontalTextPosition" type="int" value="2"/>
                   </Properties>
@@ -409,7 +409,7 @@
                 <Component class="javax.swing.JLabel" name="lblUserImageThirdAnswerSelected">
                   <Properties>
                     <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                      <Image iconType="2" name="D:\IT\LTM\momogame\Client\img\user_40px.png"/>
+                      <Image iconType="2" name="D:\HKII_4\Network programming\MoMoGame\Client\img\user_40px.png"/>
                     </Property>
                     <Property name="horizontalTextPosition" type="int" value="2"/>
                   </Properties>
@@ -417,7 +417,7 @@
                 <Component class="javax.swing.JLabel" name="lblUserImageFourthAnswerSelected">
                   <Properties>
                     <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                      <Image iconType="2" name="D:\IT\LTM\momogame\Client\img\user_40px.png"/>
+                      <Image iconType="2" name="D:\HKII_4\Network programming\MoMoGame\Client\img\user_40px.png"/>
                     </Property>
                     <Property name="horizontalTextPosition" type="int" value="2"/>
                   </Properties>
@@ -444,7 +444,7 @@
                 <Component class="javax.swing.JLabel" name="lblOpponentImageFirstAnswerSelected">
                   <Properties>
                     <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                      <Image iconType="2" name="D:\IT\LTM\momogame\Client\img\opponent_40px.png"/>
+                      <Image iconType="2" name="D:\HKII_4\Network programming\MoMoGame\Client\img\opponent_40px.png"/>
                     </Property>
                     <Property name="horizontalTextPosition" type="int" value="4"/>
                   </Properties>
@@ -452,7 +452,7 @@
                 <Component class="javax.swing.JLabel" name="lblOpponentImageSecondAnswerSelected">
                   <Properties>
                     <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                      <Image iconType="2" name="D:\IT\LTM\momogame\Client\img\opponent_40px.png"/>
+                      <Image iconType="2" name="D:\HKII_4\Network programming\MoMoGame\Client\img\opponent_40px.png"/>
                     </Property>
                     <Property name="horizontalTextPosition" type="int" value="4"/>
                   </Properties>
@@ -460,7 +460,7 @@
                 <Component class="javax.swing.JLabel" name="lblOpponentImageThirdAnswerSelected">
                   <Properties>
                     <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                      <Image iconType="2" name="D:\IT\LTM\momogame\Client\img\opponent_40px.png"/>
+                      <Image iconType="2" name="D:\HKII_4\Network programming\MoMoGame\Client\img\opponent_40px.png"/>
                     </Property>
                     <Property name="horizontalTextPosition" type="int" value="4"/>
                   </Properties>
@@ -468,7 +468,7 @@
                 <Component class="javax.swing.JLabel" name="lblOpponentImageFourthAnswerSelected">
                   <Properties>
                     <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                      <Image iconType="2" name="D:\IT\LTM\momogame\Client\img\opponent_40px.png"/>
+                      <Image iconType="2" name="D:\HKII_4\Network programming\MoMoGame\Client\img\opponent_40px.png"/>
                     </Property>
                     <Property name="horizontalTextPosition" type="int" value="4"/>
                   </Properties>

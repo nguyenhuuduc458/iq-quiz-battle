@@ -1,14 +1,21 @@
 package utils.Interfaces;
 
+import utils.DTO.AnswerDTO;
+
 public enum Request {
+
     LOGIN,
+    UPDATE_INFO,
     SEND_OTP,
     REGISTER,
-
+    
     PAIRING,
     DEADLINE_TIME,
-    PLAY,
     
     TEST_IQ,
     SEARCH_RANK,
+    
+    LOGOUT, // KHI NGƯỜI DÙNG ĐĂNG XUẤT
+    ANSWER, // KHI NGƯỜI DÙNG TRẢ LỜI XONG MỘT CÂU 
+    LOAD_QUESTION, // KHI ĐỐI THỦ TRẢ LỜI XONG CÂU HỎI VÀ LOAD LÊN TIẾP CÂU MỚI
 }

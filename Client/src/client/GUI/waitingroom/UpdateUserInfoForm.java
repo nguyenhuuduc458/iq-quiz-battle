@@ -33,7 +33,11 @@ import com.google.gson.internal.bind.TypeAdapters;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.text.ParseException;
+import java.util.Calendar;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -73,7 +77,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         txtLastName = new javax.swing.JTextField();
         lblLastname = new javax.swing.JLabel();
         lblGender = new javax.swing.JLabel();
-        cbGender = new javax.swing.JComboBox<>();
+        cbGender = new javax.swing.JComboBox<String>();
         lblBirthday = new javax.swing.JLabel();
         dcBirthday = new com.toedter.calendar.JDateChooser();
         lblImageLoadingUpdateInfo = new javax.swing.JLabel();
@@ -154,7 +158,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         lblTitle.setText("THÔNG TIN NGƯỜI DÙNG");
 
         btnBackToWaitingRoom.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        btnBackToWaitingRoom.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\back_32px.png")); // NOI18N
+        btnBackToWaitingRoom.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\back_32px.png")); // NOI18N
         btnBackToWaitingRoom.setText("Quay lại");
         btnBackToWaitingRoom.setBorder(null);
         btnBackToWaitingRoom.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
@@ -164,7 +168,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
             }
         });
 
-        updateInfoPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Thông tin cá nhân", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14), new java.awt.Color(0, 0, 0))); // NOI18N
+        updateInfoPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Thông tin cá nhân", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
         updateInfoPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         lblFirstName.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
@@ -210,7 +214,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         updateInfoPanel.add(lblGender, new org.netbeans.lib.awtextra.AbsoluteConstraints(83, 193, -1, -1));
 
         cbGender.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        cbGender.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Chọn giới tính", "Nam", "Nữ" }));
+        cbGender.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Chọn giới tính", "Nam", "Nữ" }));
         cbGender.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         updateInfoPanel.add(cbGender, new org.netbeans.lib.awtextra.AbsoluteConstraints(83, 221, 200, 35));
 
@@ -223,7 +227,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         updateInfoPanel.add(dcBirthday, new org.netbeans.lib.awtextra.AbsoluteConstraints(83, 290, 200, 35));
 
         lblImageLoadingUpdateInfo.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblImageLoadingUpdateInfo.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
+        lblImageLoadingUpdateInfo.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
         updateInfoPanel.add(lblImageLoadingUpdateInfo, new org.netbeans.lib.awtextra.AbsoluteConstraints(245, 343, -1, -1));
 
         btnUpdateInfo.setBackground(new java.awt.Color(204, 204, 204));
@@ -238,7 +242,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         });
         updateInfoPanel.add(btnUpdateInfo, new org.netbeans.lib.awtextra.AbsoluteConstraints(121, 343, 118, -1));
 
-        updatePasswordInfoPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Thông tin mật khẩu", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14), new java.awt.Color(0, 0, 0))); // NOI18N
+        updatePasswordInfoPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Thông tin mật khẩu", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
 
         lblNewPassword.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         lblNewPassword.setText("Nhập mật khẩu mới");
@@ -289,7 +293,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         });
 
         lblImageLoadingUpdatePasswordInfo.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblImageLoadingUpdatePasswordInfo.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
+        lblImageLoadingUpdatePasswordInfo.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
 
         javax.swing.GroupLayout updatePasswordInfoPanelLayout = new javax.swing.GroupLayout(updatePasswordInfoPanel);
         updatePasswordInfoPanel.setLayout(updatePasswordInfoPanelLayout);
@@ -390,10 +394,10 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
 
         btnUpdatePasswordInfo.setBorderPainted(false);
         btnUpdatePasswordInfo.setFocusPainted(false);
-        
+
         btnUpdateInfo.setBorderPainted(false);
         btnUpdateInfo.setFocusPainted(false);
-        
+
         btnBackToWaitingRoom.setOpaque(false);
         btnBackToWaitingRoom.setContentAreaFilled(false);
         btnBackToWaitingRoom.setBorderPainted(false);
@@ -407,7 +411,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         txtNewPassword.setText("Nhập mật khẩu mới");
         txtConfirmNewPassword.setEchoChar((char) 0);
         txtConfirmNewPassword.setText("Nhập lại mật khẩu mới");
-        
+
         // birthday datechooser
         dcBirthday.setLocale(locale);
         dcBirthday.setDateFormatString("dd/MM/yyyy");
@@ -415,6 +419,16 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         // disable loading image
         lblImageLoadingUpdateInfo.setVisible(false);
         lblImageLoadingUpdatePasswordInfo.setVisible(false);
+
+        // set user info
+        try {
+            txtFirstName.setText(WaitingRoomForm.member.getFirstname() == null ? "null" : WaitingRoomForm.member.getFirstname());
+            txtLastName.setText(WaitingRoomForm.member.getLastname() == null ? "null" : WaitingRoomForm.member.getLastname());
+            cbGender.setSelectedItem(WaitingRoomForm.member.getSex() == null ? "null" : WaitingRoomForm.member.getSex());
+            dcBirthday.setDate(converter(WaitingRoomForm.member.getBirthday()));
+        } catch (NullPointerException e) {
+            e.printStackTrace();
+        }
 
     }
 
@@ -431,10 +445,14 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         // mapping input
         newPassword = String.valueOf(txtNewPassword.getPassword());
         confirmNewPassword = String.valueOf(txtConfirmNewPassword.getPassword());
-        
+
         if (validatePasswordInfo()) {
             lblImageLoadingUpdatePasswordInfo.setVisible(true);
-            // to-do
+            ExecutorService executor = Executors.newCachedThreadPool();
+            executor.execute(() -> {
+                doInbackgroundUpadatePassword();
+            });
+
         }
     }//GEN-LAST:event_btnUpdatePasswordInfoActionPerformed
 
@@ -524,35 +542,96 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         lastName = txtLastName.getText();
         gender = cbGender.getSelectedItem().toString();
         birthday = dcBirthday.getDate();
-        
+
         if (validateInfoInput()) {
             // to-do
             lblImageLoadingUpdateInfo.setVisible(true);
+            try {
+                Thread.sleep(1000);
+                ExecutorService executor = Executors.newCachedThreadPool();
+                executor.execute(() -> {
+                    doInbackgroundUpadateInfo();
+                });
+            } catch (InterruptedException ex) {
+                Logger.getLogger(UpdateUserInfoForm.class.getName()).log(Level.SEVERE, null, ex);
+            }
         }
     }//GEN-LAST:event_btnUpdateInfoActionPerformed
 
+    private void sendMessage(BufferedWriter send, String message) throws IOException {
+        String encryptData = new TripleDES().encrypt(message);
+        send.write(encryptData);
+        send.newLine();
+        send.flush();
+    }
+
+    private void receiveMessage(BufferedReader receive) throws IOException {
+        String response = new TripleDES().decrypt(receive.readLine());
+        ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
+        if (responseModel.getType().equals(Request.UPDATE_INFO)) {
+            lblImageLoadingUpdateInfo.setVisible(false);
+            lblImageLoadingUpdatePasswordInfo.setVisible(false);
+            JOptionPane.showMessageDialog(null, responseModel.getData(), null, JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+
+    private void doInbackgroundUpadateInfo() {
+        try {
+            WaitingRoomForm.member.setFirstname(firstName);
+            WaitingRoomForm.member.setLastname(lastName);
+            WaitingRoomForm.member.setSex(gender);
+            WaitingRoomForm.member.setBirthday(df.format(birthday));
+            sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.UPDATE_INFO, new Gson().toJson(WaitingRoomForm.member))));
+            receiveMessage(WaitingRoomForm.receive);
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(null, "Error when connect to server: " + e.getMessage());
+        } catch (NullPointerException ex) {
+            // do nothing with error
+        }
+    }
+
+    private void doInbackgroundUpadatePassword() {
+        try {
+            WaitingRoomForm.member.setPassword(new MD5().getHashString(newPassword));
+            sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.UPDATE_INFO, new Gson().toJson(WaitingRoomForm.member))));
+            receiveMessage(WaitingRoomForm.receive);
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(null, "Error when connect to server: " + e.getMessage());
+        } catch (NullPointerException ex) {
+            // do nothing with error
+        }
+    }
+
+    // convert string date to standard date 
+    private Date converter(String date) {
+        try {
+            SimpleDateFormat df2 = new SimpleDateFormat("dd/MM/yyyy");
+            return df2.parse(date);
+        } catch (ParseException ex) {
+            System.out.println("error when parse String to date: " + ex.getMessage());
+        }
+        return null;
+    }
+
     private boolean validatePasswordInfo() {
-        
-        if (txtNewPassword.getText().equals("Nhập mật khẩu mới") 
+
+        if (txtNewPassword.getText().equals("Nhập mật khẩu mới")
                 || txtConfirmNewPassword.getText().equals("Nhập lại mật khẩu mới")) {
             JOptionPane.showMessageDialog(null, "Bạn chưa nhập đầy đủ thông tin mật khẩu mới");
             return false;
-        }
-        else if (newPassword.length() < 6) {
+        } else if (newPassword.length() < 6) {
             JOptionPane.showMessageDialog(null, "Độ dài mật khẩu phải từ 6 ký tự.");
             txtNewPassword.requestFocus();
             return false;
-        }
-        else if (!confirmNewPassword.equals(newPassword)) {
+        } else if (!confirmNewPassword.equals(newPassword)) {
             JOptionPane.showMessageDialog(null, "Mật khẩu không trùng khớp với nhau.");
             txtConfirmNewPassword.requestFocus();
             return false;
-        }
-        else {
+        } else {
             return true;
         }
     }
-    
+
     private boolean validateInfoInput() {
 
         if (txtFirstName.getText().equals("Nhập họ của bạn") || txtLastName.getText().equals("Nhập tên của bạn")
@@ -567,8 +646,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(null, "Tên của bạn không hợp lệ.");
             txtLastName.requestFocus();
             return false;
-        }
-        else {
+        } else {
             return true;
         }
     }

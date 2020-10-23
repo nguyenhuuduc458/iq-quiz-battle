@@ -76,7 +76,7 @@ public class RegisterForm extends javax.swing.JFrame {
         txtLastName = new javax.swing.JTextField();
         lblLastname = new javax.swing.JLabel();
         lblGender = new javax.swing.JLabel();
-        cbGender = new javax.swing.JComboBox<>();
+        cbGender = new javax.swing.JComboBox<String>();
         lblBirthday = new javax.swing.JLabel();
         dcBirthday = new com.toedter.calendar.JDateChooser();
         lblUsername = new javax.swing.JLabel();
@@ -221,7 +221,7 @@ public class RegisterForm extends javax.swing.JFrame {
         lblGender.setText("Giới tính");
 
         cbGender.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        cbGender.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Chọn giới tính", "Nam", "Nữ" }));
+        cbGender.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Chọn giới tính", "Nam", "Nữ" }));
         cbGender.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
 
         lblBirthday.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
@@ -248,7 +248,7 @@ public class RegisterForm extends javax.swing.JFrame {
         });
 
         btnBackToLogin.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        btnBackToLogin.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\back_32px.png")); // NOI18N
+        btnBackToLogin.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\back_32px.png")); // NOI18N
         btnBackToLogin.setText("Quay lại");
         btnBackToLogin.setBorder(null);
         btnBackToLogin.addActionListener(new java.awt.event.ActionListener() {
@@ -258,7 +258,7 @@ public class RegisterForm extends javax.swing.JFrame {
         });
 
         lblImageLoading.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblImageLoading.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
+        lblImageLoading.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
 
         javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(mainPanel);
         mainPanel.setLayout(mainPanelLayout);
@@ -436,7 +436,7 @@ public class RegisterForm extends javax.swing.JFrame {
                             JOptionPane.showMessageDialog(null, "Có lỗi xảy ra khi gửi email vui lòng kiểm tra lại internet", null, JOptionPane.INFORMATION_MESSAGE);
                             lblImageLoading.setVisible(false);
                         } else {
-                            String dateSQL = new SimpleDateFormat("yyyy-MM-dd").format(birthday);
+                            String dateSQL = new SimpleDateFormat("dd/MM/yyyy").format(birthday);
                             MemberDTO member = new MemberDTO(UUID.randomUUID().toString(),
                                     username,
                                     firstName,

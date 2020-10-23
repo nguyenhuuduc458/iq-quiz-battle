@@ -7,11 +7,15 @@ package client.GUI.waitingroom;
 
 import client.GUI.matchingroom.MatchingRoomForm;
 import com.google.gson.Gson;
+import java.awt.event.ActionEvent;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.Timer;
+import javax.swing.AbstractAction;
+import javax.swing.JDialog;
 
 import javax.swing.JOptionPane;
+import javax.swing.WindowConstants;
 
 import utils.Common.CountDownTimer;
 import utils.DTO.MemberDTO;
@@ -28,13 +32,16 @@ import utils.Models.ResponseModel;
 public class ParingForm extends javax.swing.JFrame {
 
     volatile boolean isPaired = false;
-    volatile boolean timeUp = false;
-
+    volatile boolean timeUp = false;    
+    // Thông tin của đối thủ
+    private MemberDTO competitor;
+    
+// Thông tin của người chơi được lưu ở form Waiting for room
 
     /**
      * Creates new form Demo
      */
-    public ParingForm() {
+     public ParingForm() {
         initComponents();
         customInitComponents();
     }
@@ -64,7 +71,7 @@ public class ParingForm extends javax.swing.JFrame {
         lblLoading.setText("Đang ghép cặp, vui lòng chờ...");
 
         lblLoadingImage.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblLoadingImage.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
+        lblLoadingImage.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
 
         lblCountDownTimer.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         lblCountDownTimer.setText("1:00s");
@@ -99,15 +106,15 @@ public class ParingForm extends javax.swing.JFrame {
                     .addComponent(lblLoading)
                     .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                     .addComponent(lblLoadingImage)
-                    .addContainerGap(44, Short.MAX_VALUE)))
+                    .addContainerGap(49, Short.MAX_VALUE)))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
     private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
-            this.dispose();
-            new WaitingRoomForm().setVisible(true);
+        this.dispose();
+        new WaitingRoomForm().setVisible(true);
     }//GEN-LAST:event_formWindowClosing
 
     private void customInitComponents() {
@@ -115,6 +122,9 @@ public class ParingForm extends javax.swing.JFrame {
 
         countDownTimer();
         lblCountDownTimer.setText("1:00");
+        this.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+        
+        
     }
 
     // count down timer 
@@ -124,6 +134,7 @@ public class ParingForm extends javax.swing.JFrame {
             timer.startWithActionForClient(Const.WAIT_JOIN_INTERVAL, new Job() {
                 int seconds = Const.WAIT_JOIN_INTERVAL;
                 String time;
+
                 @Override
                 public boolean doDuringCountdown() {
                     seconds--;
@@ -134,9 +145,9 @@ public class ParingForm extends javax.swing.JFrame {
 //                        timer.stop();
                         return false;
                     }
-                    
+
                     return true;
-                     // waitResponseFromServer(seconds, timer);
+                    // waitResponseFromServer(seconds, timer);
                 }
 
                 @Override
@@ -163,8 +174,11 @@ public class ParingForm extends javax.swing.JFrame {
         if (response.getType().equals(Request.PAIRING)) {
             if (response.isStatus()) {
                 isPaired = true;
-                MemberDTO competior = new Gson().fromJson(response.getData(), MemberDTO.class);
-                showOpponentInfo(competior);
+                this.competitor = new Gson().fromJson(response.getData(), MemberDTO.class);
+                showOpponentInfo(competitor);
+                this.dispose();
+                MatchingRoomForm form  = new MatchingRoomForm();
+                form.setArguments(competitor);
                 new MatchingRoomForm().setVisible(true);
             } else {
                 System.out.println("HEt gio receive");
@@ -175,10 +189,10 @@ public class ParingForm extends javax.swing.JFrame {
     public void waitResponseFromServer() {
         try {
 //            while (time >= 0 || isPairingSuccess == false) {
-                receiveMessage(WaitingRoomForm.receive);
+            receiveMessage(WaitingRoomForm.receive);
 //            }
         } catch (IOException e) {
-            
+
         }
 //        } catch (NullPointerException e) {
 //        }
@@ -207,8 +221,29 @@ public class ParingForm extends javax.swing.JFrame {
     // show opponent's info (full name) if an opponent is paired with you
     private void showOpponentInfo(MemberDTO member) {
         String opponentName = member.getFullName();
-        JOptionPane.showMessageDialog(null, "Bạn được ghép cặp với: " + opponentName);
-        this.dispose();
+        final JOptionPane optionPane = new JOptionPane("Bạn được ghép cặp với: " + opponentName, JOptionPane.DEFAULT_OPTION, JOptionPane.DEFAULT_OPTION, null, new Object[]{}, null);
+
+        final JDialog dialog = new JDialog();
+        dialog.setTitle("Thông báo");
+        dialog.setModal(true);
+
+        dialog.setContentPane(optionPane);
+        dialog.setLocationRelativeTo(null);
+        dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+        dialog.pack();
+
+        //create timer to dispose of dialog after 2 seconds
+        javax.swing.Timer timer = new javax.swing.Timer(2000, new AbstractAction() {
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dialog.dispose();
+            }
+        });
+        timer.setRepeats(false);//the timer should only go off once
+        timer.start();
+        dialog.setVisible(true);
+
     }
 
     /**

@@ -32,7 +32,7 @@ import utils.Common.InputChecker;
  * @author mvhix
  */
 public class LoginForm extends javax.swing.JFrame {
-
+    
     private Scanner scanner = new Scanner(System.in);
     private BufferedReader receive;
     private BufferedWriter send;
@@ -66,6 +66,7 @@ public class LoginForm extends javax.swing.JFrame {
         btnLogin = new javax.swing.JButton();
         txtPassword = new javax.swing.JPasswordField();
         lblCreateAccount = new javax.swing.JLabel();
+        lblImageLoading = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Đăng nhập");
@@ -130,12 +131,15 @@ public class LoginForm extends javax.swing.JFrame {
         );
 
         mainPanel.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
+        mainPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         lblUsername.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         lblUsername.setText("Email");
+        mainPanel.add(lblUsername, new org.netbeans.lib.awtextra.AbsoluteConstraints(142, 75, -1, -1));
 
         lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         lblTitle.setText("THÔNG TIN ĐĂNG NHẬP");
+        mainPanel.add(lblTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 37, 473, -1));
 
         txtUsername.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtUsername.setForeground(new java.awt.Color(204, 204, 204));
@@ -150,9 +154,11 @@ public class LoginForm extends javax.swing.JFrame {
                 txtUsernameFocusLost(evt);
             }
         });
+        mainPanel.add(txtUsername, new org.netbeans.lib.awtextra.AbsoluteConstraints(142, 103, 200, 35));
 
         lblPassword.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         lblPassword.setText("Mật khẩu");
+        mainPanel.add(lblPassword, new org.netbeans.lib.awtextra.AbsoluteConstraints(142, 144, -1, -1));
 
         btnLogin.setBackground(new java.awt.Color(204, 204, 204));
         btnLogin.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
@@ -164,6 +170,7 @@ public class LoginForm extends javax.swing.JFrame {
                 btnLoginActionPerformed(evt);
             }
         });
+        mainPanel.add(btnLogin, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 218, -1, -1));
 
         txtPassword.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtPassword.setForeground(new java.awt.Color(204, 204, 204));
@@ -182,6 +189,7 @@ public class LoginForm extends javax.swing.JFrame {
                 txtPasswordKeyPressed(evt);
             }
         });
+        mainPanel.add(txtPassword, new org.netbeans.lib.awtextra.AbsoluteConstraints(142, 172, 200, 35));
 
         lblCreateAccount.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         lblCreateAccount.setText("Nhấn vào đây để đăng ký ngay");
@@ -191,53 +199,10 @@ public class LoginForm extends javax.swing.JFrame {
                 lblCreateAccountMouseClicked(evt);
             }
         });
+        mainPanel.add(lblCreateAccount, new org.netbeans.lib.awtextra.AbsoluteConstraints(132, 257, -1, -1));
 
-        javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(mainPanel);
-        mainPanel.setLayout(mainPanelLayout);
-        mainPanelLayout.setHorizontalGroup(
-            mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(mainPanelLayout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
-                    .addComponent(btnLogin)
-                    .addComponent(lblCreateAccount))
-                .addGap(122, 122, 122))
-            .addComponent(lblTitle, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addGroup(mainPanelLayout.createSequentialGroup()
-                .addGap(142, 142, 142)
-                .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(mainPanelLayout.createSequentialGroup()
-                        .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(lblPassword)
-                            .addGroup(mainPanelLayout.createSequentialGroup()
-                                .addComponent(lblUsername, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addGap(27, 27, 27)))
-                        .addGap(266, 266, 266))
-                    .addGroup(mainPanelLayout.createSequentialGroup()
-                        .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(txtPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(txtUsername, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
-        );
-        mainPanelLayout.setVerticalGroup(
-            mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(mainPanelLayout.createSequentialGroup()
-                .addGap(37, 37, 37)
-                .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblUsername)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtUsername, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblPassword)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnLogin)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblCreateAccount)
-                .addContainerGap(21, Short.MAX_VALUE))
-        );
+        lblImageLoading.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
+        mainPanel.add(lblImageLoading, new org.netbeans.lib.awtextra.AbsoluteConstraints(319, 219, -1, -1));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -251,7 +216,7 @@ public class LoginForm extends javax.swing.JFrame {
             .addComponent(topPanel, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
             .addGroup(layout.createSequentialGroup()
                 .addGap(50, 50, 50)
-                .addComponent(mainPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addComponent(mainPanel, javax.swing.GroupLayout.DEFAULT_SIZE, 306, Short.MAX_VALUE))
         );
 
         pack();
@@ -263,14 +228,14 @@ public class LoginForm extends javax.swing.JFrame {
         btnMinimize.setBorderPainted(false);
         btnMinimize.setFocusPainted(false);
         btnMinimize.setContentAreaFilled(false);
-
+        
         btnClose.setBorderPainted(false);
         btnClose.setFocusPainted(false);
         btnClose.setContentAreaFilled(false);
-
+        
         btnLogin.setBorderPainted(false);
         btnLogin.setFocusPainted(false);
-
+        
         lblTitle.setHorizontalAlignment(SwingConstants.CENTER);
 
         // password field
@@ -281,6 +246,9 @@ public class LoginForm extends javax.swing.JFrame {
         // test data
         txtUsername.setText("nguyenhuuduc458@gmail.com");
         txtPassword.setText("123456");
+
+        //disable loading
+        lblImageLoading.setVisible(false);
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -296,8 +264,11 @@ public class LoginForm extends javax.swing.JFrame {
         // mapping inputs
         username = txtUsername.getText();
         password = String.valueOf(txtPassword.getPassword());
-
+        
+        // start loading image
+        lblImageLoading.setVisible(true);
         if (validateInput()) {
+            new Thread(() -> {
                 ClientManager.getInstance().runClient(new HandleMessage() {
                     @Override
                     public void sendMessage(BufferedWriter send, String message) throws IOException {
@@ -312,9 +283,10 @@ public class LoginForm extends javax.swing.JFrame {
                         String response = new TripleDES().decrypt(receive.readLine());
                         ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
                         if (responseModel.getType().equals(Request.LOGIN)) {
+                            // stop loading 
+                            lblImageLoading.setVisible(false);
                             MemberDTO member = new Gson().fromJson(responseModel.getData(), MemberDTO.class);
                             if (member != null) {
-//                                JOptionPane.showMessageDialog(null, "Đăng nhập thành công");
                                 WaitingRoomForm form = new WaitingRoomForm();
                                 form.setArguments(member, getReceive(), getSend());
                                 form.setVisible(true);
@@ -322,6 +294,7 @@ public class LoginForm extends javax.swing.JFrame {
                             } else {
                                 JOptionPane.showMessageDialog(null, "Đăng nhập thất bại thông tin tài khoản không đúng hoặc tài khoản bị khóa");
                             }
+
                         }
                     }
 
@@ -339,6 +312,7 @@ public class LoginForm extends javax.swing.JFrame {
                         }
                     }
                 });
+            }).start();
         }
     }//GEN-LAST:event_btnLoginActionPerformed
 
@@ -394,18 +368,21 @@ public class LoginForm extends javax.swing.JFrame {
 
     // validate all inputs
     private boolean validateInput() {
-
+        
         if (txtUsername.getText().equals("Nhập email") || txtPassword.getText().equals("Nhập mật khẩu")) {
             JOptionPane.showMessageDialog(null, "Bạn chưa nhập đầy đủ thông tin.");
             txtUsername.requestFocus();
+            lblImageLoading.setVisible(false);
             return false;
         } else if (!InputChecker.isEmail(username)) {
             JOptionPane.showMessageDialog(null, "Email không hợp lệ.");
             txtUsername.requestFocus();
+            lblImageLoading.setVisible(false);
             return false;
         } else if (password.length() < 6) {
             JOptionPane.showMessageDialog(null, "Độ dài mật khẩu phải từ 6 ký tự.");
             txtPassword.requestFocus();
+            lblImageLoading.setVisible(false);
             return false;
         } else {
             return true;
@@ -420,20 +397,20 @@ public class LoginForm extends javax.swing.JFrame {
         System.out.println(account.toString());
         return new RequestModel(Request.LOGIN, gson.toJson(account));
     }
-
+    
     private void exitForm() {
         this.dispose();
     }
-
+    
     private void saveStream(BufferedReader receive, BufferedWriter send) {
         this.receive = receive;
         this.send = send;
     }
-
+    
     public BufferedReader getReceive() {
         return receive;
     }
-
+    
     public BufferedWriter getSend() {
         return send;
     }
@@ -465,6 +442,7 @@ public class LoginForm extends javax.swing.JFrame {
     private javax.swing.JButton btnMinimize;
     private javax.swing.JLabel lblCreateAccount;
     private javax.swing.JLabel lblForm;
+    private javax.swing.JLabel lblImageLoading;
     private javax.swing.JLabel lblPassword;
     private javax.swing.JLabel lblTitle;
     private javax.swing.JLabel lblUsername;

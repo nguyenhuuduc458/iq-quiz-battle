@@ -2,10 +2,10 @@
 -- version 5.0.2
 -- https://www.phpmyadmin.net/
 --
--- Host: 127.0.0.1
--- Generation Time: Oct 21, 2020 at 04:48 AM
--- Server version: 10.4.14-MariaDB
--- PHP Version: 7.2.33
+-- Máy chủ: 127.0.0.1
+-- Thời gian đã tạo: Th10 23, 2020 lúc 11:18 AM
+-- Phiên bản máy phục vụ: 10.4.14-MariaDB
+-- Phiên bản PHP: 7.3.22
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,13 +18,13 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `momogame`
+-- Cơ sở dữ liệu: `momogame`
 --
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `tblanswer`
+-- Cấu trúc bảng cho bảng `tblanswer`
 --
 
 CREATE TABLE `tblanswer` (
@@ -35,7 +35,7 @@ CREATE TABLE `tblanswer` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
--- Dumping data for table `tblanswer`
+-- Đang đổ dữ liệu cho bảng `tblanswer`
 --
 
 INSERT INTO `tblanswer` (`id`, `content`, `is_true`, `question_id`) VALUES
@@ -83,7 +83,7 @@ INSERT INTO `tblanswer` (`id`, `content`, `is_true`, `question_id`) VALUES
 -- --------------------------------------------------------
 
 --
--- Table structure for table `tbliqanswer`
+-- Cấu trúc bảng cho bảng `tbliqanswer`
 --
 
 CREATE TABLE `tbliqanswer` (
@@ -96,7 +96,7 @@ CREATE TABLE `tbliqanswer` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `tbliqquestion`
+-- Cấu trúc bảng cho bảng `tbliqquestion`
 --
 
 CREATE TABLE `tbliqquestion` (
@@ -108,7 +108,7 @@ CREATE TABLE `tbliqquestion` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `tblmatch`
+-- Cấu trúc bảng cho bảng `tblmatch`
 --
 
 CREATE TABLE `tblmatch` (
@@ -119,7 +119,7 @@ CREATE TABLE `tblmatch` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `tblmatchresult`
+-- Cấu trúc bảng cho bảng `tblmatchresult`
 --
 
 CREATE TABLE `tblmatchresult` (
@@ -133,7 +133,7 @@ CREATE TABLE `tblmatchresult` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `tblmember`
+-- Cấu trúc bảng cho bảng `tblmember`
 --
 
 CREATE TABLE `tblmember` (
@@ -143,23 +143,24 @@ CREATE TABLE `tblmember` (
   `firstname` varchar(30) NOT NULL,
   `lastname` varchar(30) NOT NULL,
   `sex` varchar(10) NOT NULL,
-  `birthday` date NOT NULL,
+  `birthday` varchar(255) NOT NULL,
   `iq_point` smallint(5) UNSIGNED NOT NULL DEFAULT 0,
   `accumulate_point` int(10) UNSIGNED NOT NULL DEFAULT 0,
-  `is_active` varchar(5) NOT NULL DEFAULT 'false'
+  `is_active` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
--- Dumping data for table `tblmember`
+-- Đang đổ dữ liệu cho bảng `tblmember`
 --
 
 INSERT INTO `tblmember` (`id`, `username`, `password`, `firstname`, `lastname`, `sex`, `birthday`, `iq_point`, `accumulate_point`, `is_active`) VALUES
-('b552c2b0-8933-478a-a1f3-0958644af4b4', 'nguyenhuuduc458@gmail.com', 'e10adc3949ba59abbe56e057f20f883e', 'Nguyễn', 'Hữu Đức', 'Nam', '2020-10-18', 0, 0, 'true');
+('23ab15a2-ebac-4ca4-b572-d484b7b8c08d', 'nguyenhuuduc458@gmail.com', 'e10adc3949ba59abbe56e057f20f883e', 'Nguyễn', 'Hữu Đức', 'Nam', '21/10/2020', 0, 0, 1),
+('f35734cf-0b30-4208-8a4a-dc3490a51d33', 'pmhien2703@gmail.com', 'e10adc3949ba59abbe56e057f20f883e', 'Phạm', 'Minh Hiển', 'Nam', '23/10/2020', 0, 0, 1);
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `tblquestion`
+-- Cấu trúc bảng cho bảng `tblquestion`
 --
 
 CREATE TABLE `tblquestion` (
@@ -168,7 +169,7 @@ CREATE TABLE `tblquestion` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
--- Dumping data for table `tblquestion`
+-- Đang đổ dữ liệu cho bảng `tblquestion`
 --
 
 INSERT INTO `tblquestion` (`id`, `content`) VALUES
@@ -186,29 +187,30 @@ INSERT INTO `tblquestion` (`id`, `content`) VALUES
 -- --------------------------------------------------------
 
 --
--- Table structure for table `tblrule`
+-- Cấu trúc bảng cho bảng `tblrule`
 --
 
 CREATE TABLE `tblrule` (
   `id` varchar(255) NOT NULL,
   `content` varchar(50) NOT NULL,
-  `value` varchar(255) NOT NULL
+  `value` int(11) UNSIGNED NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
--- Dumping data for table `tblrule`
+-- Đang đổ dữ liệu cho bảng `tblrule`
 --
 
 INSERT INTO `tblrule` (`id`, `content`, `value`) VALUES
-('1d242de8-7177-4dd0-a349-db84ee158e21', 'Số lượng câu hỏi', '5'),
-('b08e02e7-e9d0-493e-93d1-2193031d0d1b', 'Thời gian trả lời câu hỏi', '10');
+('1d242de8-7177-4dd0-a349-db84ee158e21', 'QUESTION_NUMBER', 5),
+('b08e02e7-e9d0-493e-93d1-2193031d0d1b', 'TIME_ANSWER', 10),
+('c1dfbe52-ef49-4841-9e16-130567472be5', 'POINT_PLUS', 80);
 
 --
--- Indexes for dumped tables
+-- Chỉ mục cho các bảng đã đổ
 --
 
 --
--- Indexes for table `tblanswer`
+-- Chỉ mục cho bảng `tblanswer`
 --
 ALTER TABLE `tblanswer`
   ADD PRIMARY KEY (`id`),
@@ -216,7 +218,7 @@ ALTER TABLE `tblanswer`
   ADD KEY `fk_answer_question` (`question_id`);
 
 --
--- Indexes for table `tbliqanswer`
+-- Chỉ mục cho bảng `tbliqanswer`
 --
 ALTER TABLE `tbliqanswer`
   ADD PRIMARY KEY (`id`),
@@ -224,20 +226,20 @@ ALTER TABLE `tbliqanswer`
   ADD KEY `fk_iqanswer_iqquestion` (`iq_question_id`);
 
 --
--- Indexes for table `tbliqquestion`
+-- Chỉ mục cho bảng `tbliqquestion`
 --
 ALTER TABLE `tbliqquestion`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `image` (`image`);
 
 --
--- Indexes for table `tblmatch`
+-- Chỉ mục cho bảng `tblmatch`
 --
 ALTER TABLE `tblmatch`
   ADD PRIMARY KEY (`id`);
 
 --
--- Indexes for table `tblmatchresult`
+-- Chỉ mục cho bảng `tblmatchresult`
 --
 ALTER TABLE `tblmatchresult`
   ADD PRIMARY KEY (`id`),
@@ -245,44 +247,44 @@ ALTER TABLE `tblmatchresult`
   ADD KEY `fk_matchresult_match` (`match_id`);
 
 --
--- Indexes for table `tblmember`
+-- Chỉ mục cho bảng `tblmember`
 --
 ALTER TABLE `tblmember`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `username` (`username`);
 
 --
--- Indexes for table `tblquestion`
+-- Chỉ mục cho bảng `tblquestion`
 --
 ALTER TABLE `tblquestion`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `content` (`content`);
 
 --
--- Indexes for table `tblrule`
+-- Chỉ mục cho bảng `tblrule`
 --
 ALTER TABLE `tblrule`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `content` (`content`);
 
 --
--- Constraints for dumped tables
+-- Các ràng buộc cho các bảng đã đổ
 --
 
 --
--- Constraints for table `tblanswer`
+-- Các ràng buộc cho bảng `tblanswer`
 --
 ALTER TABLE `tblanswer`
   ADD CONSTRAINT `fk_answer_question` FOREIGN KEY (`question_id`) REFERENCES `tblquestion` (`id`);
 
 --
--- Constraints for table `tbliqanswer`
+-- Các ràng buộc cho bảng `tbliqanswer`
 --
 ALTER TABLE `tbliqanswer`
   ADD CONSTRAINT `fk_iqanswer_iqquestion` FOREIGN KEY (`iq_question_id`) REFERENCES `tbliqquestion` (`id`);
 
 --
--- Constraints for table `tblmatchresult`
+-- Các ràng buộc cho bảng `tblmatchresult`
 --
 ALTER TABLE `tblmatchresult`
   ADD CONSTRAINT `fk_matchresult_match` FOREIGN KEY (`match_id`) REFERENCES `tblmatch` (`id`),
