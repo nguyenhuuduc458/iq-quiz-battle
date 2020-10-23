@@ -71,7 +71,7 @@ public class ParingForm extends javax.swing.JFrame {
         lblLoading.setText("Đang ghép cặp, vui lòng chờ...");
 
         lblLoadingImage.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblLoadingImage.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
+        lblLoadingImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/ajax-loader (1).gif"))); // NOI18N
 
         lblCountDownTimer.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         lblCountDownTimer.setText("1:00s");

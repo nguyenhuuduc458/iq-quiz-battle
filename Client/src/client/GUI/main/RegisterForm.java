@@ -248,7 +248,7 @@ public class RegisterForm extends javax.swing.JFrame {
         });
 
         btnBackToLogin.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        btnBackToLogin.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\back_32px.png")); // NOI18N
+        btnBackToLogin.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/back_32px.png"))); // NOI18N
         btnBackToLogin.setText("Quay lại");
         btnBackToLogin.setBorder(null);
         btnBackToLogin.addActionListener(new java.awt.event.ActionListener() {
@@ -258,7 +258,7 @@ public class RegisterForm extends javax.swing.JFrame {
         });
 
         lblImageLoading.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblImageLoading.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
+        lblImageLoading.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/ajax-loader (1).gif"))); // NOI18N
 
         javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(mainPanel);
         mainPanel.setLayout(mainPanelLayout);

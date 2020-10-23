@@ -201,7 +201,7 @@ public class LoginForm extends javax.swing.JFrame {
         });
         mainPanel.add(lblCreateAccount, new org.netbeans.lib.awtextra.AbsoluteConstraints(132, 257, -1, -1));
 
-        lblImageLoading.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
+        lblImageLoading.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/ajax-loader (1).gif"))); // NOI18N
         mainPanel.add(lblImageLoading, new org.netbeans.lib.awtextra.AbsoluteConstraints(319, 219, -1, -1));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());

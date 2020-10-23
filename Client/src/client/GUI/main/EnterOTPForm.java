@@ -164,7 +164,7 @@ public class EnterOTPForm extends javax.swing.JFrame {
         lblOtpSend.setText(" ");
 
         lblImageLoading.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblImageLoading.setIcon(new javax.swing.ImageIcon("D:\\IT\\LTM\\momogame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
+        lblImageLoading.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/ajax-loader (1).gif"))); // NOI18N
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);

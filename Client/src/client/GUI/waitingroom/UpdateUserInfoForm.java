@@ -158,7 +158,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         lblTitle.setText("THÔNG TIN NGƯỜI DÙNG");
 
         btnBackToWaitingRoom.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        btnBackToWaitingRoom.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\back_32px.png")); // NOI18N
+        btnBackToWaitingRoom.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/back_32px.png"))); // NOI18N
         btnBackToWaitingRoom.setText("Quay lại");
         btnBackToWaitingRoom.setBorder(null);
         btnBackToWaitingRoom.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
@@ -227,7 +227,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         updateInfoPanel.add(dcBirthday, new org.netbeans.lib.awtextra.AbsoluteConstraints(83, 290, 200, 35));
 
         lblImageLoadingUpdateInfo.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblImageLoadingUpdateInfo.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
+        lblImageLoadingUpdateInfo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/ajax-loader (1).gif"))); // NOI18N
         updateInfoPanel.add(lblImageLoadingUpdateInfo, new org.netbeans.lib.awtextra.AbsoluteConstraints(245, 343, -1, -1));
 
         btnUpdateInfo.setBackground(new java.awt.Color(204, 204, 204));
@@ -293,7 +293,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         });
 
         lblImageLoadingUpdatePasswordInfo.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblImageLoadingUpdatePasswordInfo.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
+        lblImageLoadingUpdatePasswordInfo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/ajax-loader (1).gif"))); // NOI18N
 
         javax.swing.GroupLayout updatePasswordInfoPanelLayout = new javax.swing.GroupLayout(updatePasswordInfoPanel);
         updatePasswordInfoPanel.setLayout(updatePasswordInfoPanelLayout);

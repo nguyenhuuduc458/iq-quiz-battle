@@ -181,7 +181,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         });
 
         lblUserImage.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblUserImage.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\user_50px.png")); // NOI18N
+        lblUserImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/user_50px.png"))); // NOI18N
 
         lblUserFullName.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         lblUserFullName.setText("Bạn");
@@ -216,7 +216,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         );
 
         lblOpponentImage.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblOpponentImage.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\opponent_50px.png")); // NOI18N
+        lblOpponentImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/opponent_50px.png"))); // NOI18N
 
         lblOpponentFullName.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         lblOpponentFullName.setText("opponentfullname");
@@ -255,7 +255,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         lblCountDownTimer.setText("countdowntimer");
 
         lblQuestion.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        lblQuestion.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\questions_40px.png")); // NOI18N
+        lblQuestion.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/questions_40px.png"))); // NOI18N
         lblQuestion.setText("lblQuestion");
 
         javax.swing.GroupLayout panelQuestionLayout = new javax.swing.GroupLayout(panelQuestion);
@@ -279,19 +279,19 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         panelUserSelection.setPreferredSize(new java.awt.Dimension(130, 247));
         panelUserSelection.setLayout(new java.awt.GridLayout(4, 1));
 
-        lblUserImageFirstAnswerSelected.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\user_40px.png")); // NOI18N
+        lblUserImageFirstAnswerSelected.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/user_40px.png"))); // NOI18N
         lblUserImageFirstAnswerSelected.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         panelUserSelection.add(lblUserImageFirstAnswerSelected);
 
-        lblUserImageSecondAnswerSelected.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\user_40px.png")); // NOI18N
+        lblUserImageSecondAnswerSelected.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/user_40px.png"))); // NOI18N
         lblUserImageSecondAnswerSelected.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         panelUserSelection.add(lblUserImageSecondAnswerSelected);
 
-        lblUserImageThirdAnswerSelected.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\user_40px.png")); // NOI18N
+        lblUserImageThirdAnswerSelected.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/user_40px.png"))); // NOI18N
         lblUserImageThirdAnswerSelected.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         panelUserSelection.add(lblUserImageThirdAnswerSelected);
 
-        lblUserImageFourthAnswerSelected.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\user_40px.png")); // NOI18N
+        lblUserImageFourthAnswerSelected.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/user_40px.png"))); // NOI18N
         lblUserImageFourthAnswerSelected.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         panelUserSelection.add(lblUserImageFourthAnswerSelected);
 
@@ -300,19 +300,19 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         panelOpponentSelection.setPreferredSize(new java.awt.Dimension(130, 247));
         panelOpponentSelection.setLayout(new java.awt.GridLayout(4, 1));
 
-        lblOpponentImageFirstAnswerSelected.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\opponent_40px.png")); // NOI18N
+        lblOpponentImageFirstAnswerSelected.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/opponent_40px.png"))); // NOI18N
         lblOpponentImageFirstAnswerSelected.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
         panelOpponentSelection.add(lblOpponentImageFirstAnswerSelected);
 
-        lblOpponentImageSecondAnswerSelected.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\opponent_40px.png")); // NOI18N
+        lblOpponentImageSecondAnswerSelected.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/opponent_40px.png"))); // NOI18N
         lblOpponentImageSecondAnswerSelected.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
         panelOpponentSelection.add(lblOpponentImageSecondAnswerSelected);
 
-        lblOpponentImageThirdAnswerSelected.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\opponent_40px.png")); // NOI18N
+        lblOpponentImageThirdAnswerSelected.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/opponent_40px.png"))); // NOI18N
         lblOpponentImageThirdAnswerSelected.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
         panelOpponentSelection.add(lblOpponentImageThirdAnswerSelected);
 
-        lblOpponentImageFourthAnswerSelected.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\opponent_40px.png")); // NOI18N
+        lblOpponentImageFourthAnswerSelected.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/opponent_40px.png"))); // NOI18N
         lblOpponentImageFourthAnswerSelected.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
         panelOpponentSelection.add(lblOpponentImageFourthAnswerSelected);
 
@@ -474,7 +474,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         lblOpponentImageThirdAnswerSelected.setVisible(false);
         lblOpponentImageFourthAnswerSelected.setVisible(false);
 
-        //countDownTimer();
+        countDownTimer();
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -563,42 +563,42 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     public void setArguments(MemberDTO member) {
         this.competitor = member;
     }
-
-    private void sendMessage(BufferedWriter send, String message) throws IOException {
-        String encryptData = new TripleDES().encrypt(message);
-        send.write(encryptData);
-        send.newLine();
-        send.flush();
-    }
-
-    private void receiveMessage(BufferedReader receive) throws IOException {
-        String response = new TripleDES().decrypt(receive.readLine());
-        ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
-        if (responseModel.getType().equals(Request.LOAD_QUESTION)) {
-            // 1. set visible for question and answer
-            show();
-            
-            // 2. set text for question and answer
-            setValueForQuestionAndAnswer(responseModel.getData());
-            
-            // 3. start count down
-            countDownTimer();
-            
-        } else if (responseModel.getType().equals(Request.ANSWER)) {
-
-        }
-    }
-
-    private void doInbackground() {
-        try {
-            sendMessage(WaitingRoomForm.send, null);
-            receiveMessage(WaitingRoomForm.receive);
-        } catch (IOException e) {
-            JOptionPane.showMessageDialog(null, "Error when connect to server: " + e.getMessage());
-        } catch (NullPointerException ex) {
-            // do nothing with error
-        }
-    }
+//
+//    private void sendMessage(BufferedWriter send, String message) throws IOException {
+//        String encryptData = new TripleDES().encrypt(message);
+//        send.write(encryptData);
+//        send.newLine();
+//        send.flush();
+//    }
+//
+//    private void receiveMessage(BufferedReader receive) throws IOException {
+//        String response = new TripleDES().decrypt(receive.readLine());
+//        ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
+//        if (responseModel.getType().equals(Request.LOAD_QUESTION)) {
+//            // 1. set visible for question and answer
+//            show();
+//            
+//            // 2. set text for question and answer
+//            setValueForQuestionAndAnswer(responseModel.getData());
+//            
+//            // 3. start count down
+//            countDownTimer();
+//            
+//        } else if (responseModel.getType().equals(Request.ANSWER)) {
+//
+//        }
+//    }
+//
+//    private void doInbackground() {
+//        try {
+//            sendMessage(WaitingRoomForm.send, null);
+//            receiveMessage(WaitingRoomForm.receive);
+//        } catch (IOException e) {
+//            JOptionPane.showMessageDialog(null, "Error when connect to server: " + e.getMessage());
+//        } catch (NullPointerException ex) {
+//            // do nothing with error
+//        }
+//    }
 
     class AnswerItemListener implements ActionListener {
 

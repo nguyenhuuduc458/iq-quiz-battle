@@ -147,7 +147,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         });
 
         btnOptions.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        btnOptions.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\down_button_20px.png")); // NOI18N
+        btnOptions.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/down_button_20px.png"))); // NOI18N
         btnOptions.setToolTipText("Tùy chọn");
         btnOptions.setBorder(null);
         btnOptions.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
@@ -158,7 +158,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         });
 
         lblUserFullName.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblUserFullName.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\user_20px.png")); // NOI18N
+        lblUserFullName.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/user_20px.png"))); // NOI18N
         lblUserFullName.setText("userfullname");
 
         btnRankLookUp.setBackground(new java.awt.Color(204, 204, 204));
@@ -186,7 +186,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         lblTitle.setText("TITLE");
 
-        lblImageLoading.setIcon(new javax.swing.ImageIcon("D:\\HKII_4\\Network programming\\MoMoGame\\Client\\img\\ajax-loader (1).gif")); // NOI18N
+        lblImageLoading.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/ajax-loader (1).gif"))); // NOI18N
         lblImageLoading.setToolTipText("");
 
         javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(mainPanel);
@@ -227,7 +227,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
                 .addComponent(btnTestIQ, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(lblImageLoading)
-                .addContainerGap(40, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
