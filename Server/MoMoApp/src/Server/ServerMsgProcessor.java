@@ -180,6 +180,7 @@ public class ServerMsgProcessor extends Thread {
 
             @Override
             public boolean doDuringCountdown() {
+                boolean isRunning = true;
                 while (PENDING_QUEUE.size() >= 2) {
                     String player1 = PENDING_QUEUE.poll();
                     String player2 = PENDING_QUEUE.poll();
@@ -198,6 +199,13 @@ public class ServerMsgProcessor extends Thread {
                     //tạo mã trận đấu cho 2 người chơi
                     setMatchId(player1, matchId);
                     setMatchId(player2, matchId);
+                    isRunning = false;
+                    if(!isRunning) {
+                        break;
+                    }
+                }
+                if(!isRunning) {
+                    return false;
                 }
                 return true;
             }
@@ -334,7 +342,7 @@ public class ServerMsgProcessor extends Thread {
 
     // tải một bộ câu hỏi cho một trận đấu và cập nhật vào ss profile của user
     public void loadSetOfQuestion(String matchId) {
-        ExecutorService executor = Executors.newCachedThreadPool();
+        ExecutorService executor = Executors.newFixedThreadPool(2);
         executor.execute(() -> {
             for (String key : SESSION_POOL.keySet()) {
                 if (SESSION_POOL.get(key).getResultDTO().getMatchId().equals(matchId)) {
@@ -351,7 +359,6 @@ public class ServerMsgProcessor extends Thread {
                 }
             }
         });
-        executor.shutdown();
     }
 
     //tạo trận đấu và quả của trận đấu và lưu xuống csdl 

@@ -124,7 +124,6 @@ public class ParingForm extends javax.swing.JFrame {
         lblCountDownTimer.setText("1:00");
         this.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         
-        
     }
 
     // count down timer 

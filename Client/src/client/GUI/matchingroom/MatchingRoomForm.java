@@ -573,10 +573,12 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
         if (responseModel.getType().equals(Request.LOAD_QUESTION)) {
 
-            // 1. set text for question and answer
+            // 1. reset form
+            resetAnswer();
+            // 2. set text for question and answer
             setValueForQuestionAndAnswer(responseModel.getData());
 
-            // 2. start count down
+            // 3. start count down
             countDownTimer();
 
         } else if (responseModel.getType().equals(Request.ANSWER)) {
@@ -766,6 +768,30 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         }
     }
 
+    public void resetAnswer(){
+        rdbtnFirstAnswer.setSelected(false);
+        rdbtnSecondAnswer.setSelected(false);
+        rdbtnThirdAnswer.setSelected(false);
+        rdbtnFourthAnswer.setSelected(false);
+        
+        lblOpponentImageFirstAnswerSelected.setVisible(false);
+        lblOpponentImageSecondAnswerSelected.setVisible(false);
+        lblOpponentImageThirdAnswerSelected.setVisible(false);
+        lblOpponentImageFourthAnswerSelected.setVisible(false);
+        
+        rdbtnFirstAnswer.setBackground(new Color(187, 187, 187));
+        rdbtnSecondAnswer.setBackground(new Color(187, 187, 187));
+        rdbtnThirdAnswer.setBackground(new Color(187, 187, 187));
+        rdbtnFourthAnswer.setBackground(new Color(187, 187, 187));
+        
+        rdbtnFirstAnswer.setEnabled(true);
+        rdbtnSecondAnswer.setEnabled(true);
+        rdbtnThirdAnswer.setEnabled(true);
+        rdbtnFourthAnswer.setEnabled(true);
+        
+        
+        
+    }
     /**
      * @param args the command line arguments
      */

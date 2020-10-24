@@ -224,6 +224,7 @@ public class SessionProfile extends Thread {
                 int point = new Gson().fromJson(rq.getData(), new TypeToken<Integer>() {}.getType());
                 resultDTO.setTotalPoint(point);
                 serverProcessor.saveMatchResult(resultDTO.getMatchId());// lưu giữ lại kết quả của trận đấu
+                break;
             }
         }
     }

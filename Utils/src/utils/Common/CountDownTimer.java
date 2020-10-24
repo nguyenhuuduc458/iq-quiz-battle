@@ -86,7 +86,10 @@ public class CountDownTimer {
                 s--;
                 System.out.println(s);
                 Thread.sleep(1000);
-                job.doDuringCountdown();
+                boolean isRunning = job.doDuringCountdown();
+                if(!isRunning) {
+                    break;
+                }
                 if (s == 0) {
                     break;
                 }
