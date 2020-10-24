@@ -185,6 +185,9 @@ public abstract class BaseDAO<T> {
                             } else if (String.class.isAssignableFrom(field.getType())) {
                                 String value = resultSet.getString(name);
                                 field.set(dto, value);
+                            } else if (boolean.class.isAssignableFrom(field.getType())) {
+                                boolean value = resultSet.getBoolean(name);
+                                field.set(dto, value);
                             }
                         } catch (Exception e) {
                             e.printStackTrace();

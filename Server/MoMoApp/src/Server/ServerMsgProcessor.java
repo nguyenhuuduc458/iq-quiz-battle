@@ -16,8 +16,10 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
@@ -30,6 +32,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.joda.time.DateTime;
 import utils.Common.CountDownTimer;
+import utils.DTO.MatchResultDTO;
 import utils.Interfaces.Job;
 
 public class ServerMsgProcessor extends Thread {
@@ -315,10 +318,10 @@ public class ServerMsgProcessor extends Thread {
     }
 
     // broadcast message to competitor
-    public void broadcastMessageToCompetitor(String userId, ResponseModel responseModel) {
+    public void broadcastMessageToCompetitor(String competitorId, ResponseModel responseModel) {
         ExecutorService service = Executors.newCachedThreadPool();
         service.execute(() -> {
-            SESSION_POOL.get(userId)
+            SESSION_POOL.get(competitorId)
                     .getSessionProfile()
                     .sendMessage(responseModel);
         });
@@ -345,6 +348,22 @@ public class ServerMsgProcessor extends Thread {
             }
         });
         executor.shutdown();
-
     }
+    
+    //tạo trận đấu và kết quả của trận đấu và lưu xuống csdl 
+    public void saveMatchResult(String matchId) {
+        List<MatchResultDTO> results = new ArrayList<>();
+        int flag = 0; // duyệt danh sách khi flag nhỏ hơn 2 nếu flag > 2 break vì một trận đấu chỉ có hai kết quả
+        for (String key: SESSION_POOL.keySet()) {
+            if (SESSION_POOL.get(key).getResultDTO().getMatchId().equals(matchId)) {
+                results.add(SESSION_POOL.get(key).getResultDTO());
+                flag++;
+            }
+            if(flag == 2) {
+                break;
+            }
+        }
+    }
+    
+    
 }

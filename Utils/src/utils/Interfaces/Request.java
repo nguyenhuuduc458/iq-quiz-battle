@@ -18,4 +18,6 @@ public enum Request {
     LOGOUT, // KHI NGƯỜI DÙNG ĐĂNG XUẤT
     ANSWER, // KHI NGƯỜI DÙNG TRẢ LỜI XONG MỘT CÂU 
     LOAD_QUESTION, // KHI ĐỐI THỦ TRẢ LỜI XONG CÂU HỎI VÀ LOAD LÊN TIẾP CÂU MỚI
+    GIVE_UP, // ĐỐI THỦ TỪ BỎ CUỘC CHƠI
+    QUIT // HẾT MỘT TRẬN ĐẤU
 }

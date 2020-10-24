@@ -6,6 +6,7 @@ import utils.Models.RequestModel;
 import utils.Models.ResponseModel;
 import utils.Encrypt.TripleDES;
 import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 
 import java.io.*;
 import java.net.Socket;
@@ -186,6 +187,7 @@ public class SessionProfile extends Thread {
             QuestionDTO question = setOfQuestions.keySet().stream().findFirst().get();
             List<AnswerDTO> answers = (List<AnswerDTO>) setOfQuestions.values().toArray()[0];
 
+            System.out.println("Session Profile load new question: " + answers.size());
             model.setQuestion(question);
             model.setAnswer(answers);
             model.findRighAnswer();
@@ -211,7 +213,18 @@ public class SessionProfile extends Thread {
             String decryptData = new TripleDES().decrypt(encryptData);
             Gson parser = new Gson();
             RequestModel rq = parser.fromJson(decryptData, RequestModel.class);
-
+            if(rq.getType().equals(Request.ANSWER)){
+                // chuyển câu trả lời cho đối thủ
+                serverProcessor.broadcastMessageToCompetitor(competitor, new ResponseModel(Request.ANSWER, true, rq.getData()));
+            } else if (rq.getType().equals(Request.LOAD_QUESTION)) {
+               sendMessage(new ResponseModel(Request.LOAD_QUESTION, 
+                                true, 
+                                new Gson().toJson(loadNewQuestion())));
+            } else if (rq.getType().equals(Request.QUIT)) {
+                int point = new Gson().fromJson(rq.getData(), new TypeToken<Integer>() {}.getType());
+                resultDTO.setTotalPoint(point);
+                serverProcessor.saveMatchResult(resultDTO.getMatchId());// lưu giữ lại kết quả của trận đấu
+            }
         }
     }
 

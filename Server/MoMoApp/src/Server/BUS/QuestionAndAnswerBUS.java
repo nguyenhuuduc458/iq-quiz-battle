@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import utils.DTO.AnswerDTO;
 import utils.DTO.QuestionDTO;
-import utils.DTO.RuleDTO;
 import utils.Env.Const;
 
 /**
@@ -42,7 +41,7 @@ public class QuestionAndAnswerBUS {
             answers.clear();
             questions.addAll(questionDAO.getAll().values());
             answers.addAll(answerDAO.getAll().values());
-        }
+        } 
     }
 
     public void createSetOfQuestions() {
@@ -61,7 +60,7 @@ public class QuestionAndAnswerBUS {
     public List<AnswerDTO> getAnswersOfQuestion(String questionId) {
         List<AnswerDTO> aw = new ArrayList<>();
         for (int i = 0; i < answers.size(); i++) {
-            if (questionId.equals(answers.get(i).getId())) {
+            if (questionId.equals(answers.get(i).getQuestionId())) {
                 aw.add(answers.get(i));
             }
         }
@@ -69,4 +68,5 @@ public class QuestionAndAnswerBUS {
         Collections.shuffle(aw);
         return aw;
     }
+    
 }

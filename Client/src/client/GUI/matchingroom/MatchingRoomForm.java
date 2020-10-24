@@ -27,11 +27,13 @@ import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
 import javax.swing.SwingConstants;
+import utils.Common.CountDownTimer;
 import utils.Common.MD5;
 import utils.DTO.MemberDTO;
 import utils.DTO.QuestionDTO;
 import utils.Encrypt.TripleDES;
 import utils.Env.Const;
+import utils.Interfaces.Job;
 import utils.Interfaces.Request;
 import utils.Models.QuestionModel;
 import utils.Models.RequestModel;
@@ -48,10 +50,11 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     public volatile int pointUser1 = 0;
     public volatile int pointUser2 = 0;
 
-    public volatile int timeAnswer1 = 0;
-    public volatile int timeAnswer2 = 0;
+    public volatile int timeAnswer1 = 0; // thời gian trả lời câu hỏi của người chơi
+    public volatile int answer2 = 0; // đáp án của đối thủ
 
     public volatile int rightAnswerPost;
+    public static int currentQuestion = 0;
 
     /**
      * Creates new form Demo
@@ -428,7 +431,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         lblVersus.setHorizontalAlignment(SwingConstants.CENTER);
         lblCountDownTimer.setText("10");        // test
         lblCountDownTimer.setHorizontalAlignment(SwingConstants.CENTER);
-                
+
         question = "This is a very very very very very very very long question for testing purpose"; // test
         lblQuestion.setText(String.format(html, 300, question));
         lblQuestion.setHorizontalAlignment(SwingConstants.CENTER);
@@ -474,7 +477,19 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         lblOpponentImageThirdAnswerSelected.setVisible(false);
         lblOpponentImageFourthAnswerSelected.setVisible(false);
 
-        countDownTimer();
+        hideLabel();
+
+//      request load question
+        new Thread(() -> {
+            try {
+                RequestModel data = new RequestModel(Request.LOAD_QUESTION, null);
+                sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
+                receiveMessage(WaitingRoomForm.receive);
+            } catch (IOException e) {
+            } catch (NullPointerException e) {
+            }
+        }).start();
+
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -491,7 +506,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
         if (choice == JOptionPane.OK_OPTION) {
             this.dispose();
-            timer.cancel();
+//            timer.cancel();
             new WaitingRoomForm().setVisible(true);
         }
     }//GEN-LAST:event_btnCloseActionPerformed
@@ -509,29 +524,8 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         this.setLocation(this.getX() + evt.getX() - mouseX, this.getY() + evt.getY() - mouseY);
     }//GEN-LAST:event_topPanelMouseDragged
 
-    // count down timer 
-    private void countDownTimer() {
-        timer = new Timer();
-        timer.scheduleAtFixedRate(new TimerTask() {
-            int seconds = Const.TIME_ANSWER + 1;
-            String time;
-
-            @Override
-            public void run() {
-                seconds--;
-                time = String.format("%02d", seconds % 60);
-                lblCountDownTimer.setText(time);
-
-                if (seconds == 0) {
-                    timer.cancel();
-                    JOptionPane.showMessageDialog(null, "Đã hết thời gian trả lời", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
-                }
-            }
-        }, 0, 1000);
-    }
-
     // hide question and answer when upload question
-    public void hide() {
+    public void hideLabel() {
         lblQuestion.setVisible(false);
         rdbtnFirstAnswer.setVisible(false);
         rdbtnSecondAnswer.setVisible(false);
@@ -540,7 +534,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     }
 
     // show question and answer when server load successfull
-    public void show() {
+    public void showLabel() {
         lblQuestion.setVisible(true);
         rdbtnFirstAnswer.setVisible(true);
         rdbtnSecondAnswer.setVisible(true);
@@ -550,6 +544,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
     // set value for question and answer label on view
     public void setValueForQuestionAndAnswer(String data) {
+        System.out.println(data);
         Gson gson = new Gson();
         QuestionModel model = gson.fromJson(data, QuestionModel.class);
         lblQuestion.setText(model.getQuestion().getContent());
@@ -557,48 +552,44 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         rdbtnSecondAnswer.setText(model.getAnswer().get(1).getContent());
         rdbtnThirdAnswer.setText(model.getAnswer().get(2).getContent());
         rdbtnFourthAnswer.setText(model.getAnswer().get(3).getContent());
+        rightAnswerPost = model.getRightAnswerPos();// cập nhật vị trí đúng của câu trả lời 
+        showLabel();
     }
 
     // set Argument
     public void setArguments(MemberDTO member) {
         this.competitor = member;
     }
-//
-//    private void sendMessage(BufferedWriter send, String message) throws IOException {
-//        String encryptData = new TripleDES().encrypt(message);
-//        send.write(encryptData);
-//        send.newLine();
-//        send.flush();
-//    }
-//
-//    private void receiveMessage(BufferedReader receive) throws IOException {
-//        String response = new TripleDES().decrypt(receive.readLine());
-//        ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
-//        if (responseModel.getType().equals(Request.LOAD_QUESTION)) {
-//            // 1. set visible for question and answer
-//            show();
-//            
-//            // 2. set text for question and answer
-//            setValueForQuestionAndAnswer(responseModel.getData());
-//            
-//            // 3. start count down
-//            countDownTimer();
-//            
-//        } else if (responseModel.getType().equals(Request.ANSWER)) {
-//
-//        }
-//    }
-//
-//    private void doInbackground() {
-//        try {
-//            sendMessage(WaitingRoomForm.send, null);
-//            receiveMessage(WaitingRoomForm.receive);
-//        } catch (IOException e) {
-//            JOptionPane.showMessageDialog(null, "Error when connect to server: " + e.getMessage());
-//        } catch (NullPointerException ex) {
-//            // do nothing with error
-//        }
-//    }
+
+    private void sendMessage(BufferedWriter send, String message) throws IOException {
+        String encryptData = new TripleDES().encrypt(message);
+        send.write(encryptData);
+        send.newLine();
+        send.flush();
+    }
+
+    private void receiveMessage(BufferedReader receive) throws IOException {
+        String response = new TripleDES().decrypt(receive.readLine());
+        ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
+        if (responseModel.getType().equals(Request.LOAD_QUESTION)) {
+
+            // 1. set text for question and answer
+            setValueForQuestionAndAnswer(responseModel.getData());
+
+            // 2. start count down
+            countDownTimer();
+
+        } else if (responseModel.getType().equals(Request.ANSWER)) {
+            String data[] = responseModel.getData().split(";");
+            answer2 = Integer.parseInt(data[0]); // vị trí câu trả lời của đối thủ
+            pointUser2 = Integer.parseInt(data[1]); // điểm của đối thủ
+
+            // hiển thị câu trả lời của đối thủ, cập nhật điểm cho đối thủ và hiển thị lên view
+            showAnswer(answer2);
+            lblOpponentScore.setText(String.valueOf(pointUser2));
+            currentQuestion++;
+        }
+    }
 
     class AnswerItemListener implements ActionListener {
 
@@ -607,6 +598,171 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             String actionCommand = rdBtnGroup.getSelection().getActionCommand();
             int number = Integer.parseInt(actionCommand);
             System.out.println("You have choosen " + actionCommand);
+
+            // disable những câu trả lời còn lại và enble đáp án của 
+            //người chơi chọn, đồng thởi in màu câu trả lời đúng hoặc sai 
+            disableRadioButton();
+            showAnswer(number);
+
+            // lấy thời gian và tính điểm cho người chơi 1 nếu người choi 1 trả lời đúng
+            timeAnswer1 = (Integer.parseInt(lblCountDownTimer.getText()) + 1) * 1000;
+            if ((rightAnswerPost + 1) == number) {
+                pointUser1 = timeAnswer1 + Const.POINT_PLUS;
+                lblUserScore.setText(String.valueOf(pointUser1));
+            }
+
+            timeAnswer1 = 0; // reset lại câu trả lời của người choi 1
+
+            //gửi câu trả lời và điểm nhận được cho đối thủ để đối thủ hiển thị lên view
+            new Thread(() -> {
+                try {
+                    RequestModel data = new RequestModel(Request.ANSWER, String.valueOf(number) + ";" + String.valueOf(pointUser1));
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
+                    receiveMessage(WaitingRoomForm.receive);
+                } catch (IOException ex) {
+                } catch (NullPointerException ex) {
+                }
+            }).start();
+        }
+    }
+
+    // count down timer 
+    private void countDownTimer() {
+        CountDownTimer timer = new CountDownTimer();
+        timer.startWithActionForClient(Const.TIME_ANSWER + 1, new Job() {
+            int seconds = Const.TIME_ANSWER + 1;
+            String time;
+
+            @Override
+            public boolean doDuringCountdown() {
+                seconds--;
+                time = String.format("%02d", seconds % 60);
+                lblCountDownTimer.setText(time);
+                if (answer2 != 0) {
+                    if (currentQuestion == Const.QUESTION_NUMBER) {
+                        RequestModel request = new RequestModel(Request.QUIT, String.valueOf(pointUser1));
+                        try {
+                            sendMessage(WaitingRoomForm.send, new Gson().toJson(request));
+                        } catch (IOException e) {
+                        }
+                    } else {
+                        new Thread(() -> {
+                            try {
+                                RequestModel data = new RequestModel(Request.LOAD_QUESTION, null);
+                                sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
+                                receiveMessage(WaitingRoomForm.receive);
+                            } catch (IOException e) {
+                            } catch (NullPointerException e) {
+                            }
+                        }).start();
+                    }
+                    answer2 = 0; //reset lại câu trả lời của người chơi 2
+                    return false;
+                }
+                return true;
+            }
+
+            @Override
+            public void doAfterCountdown() {
+                if (answer2 == 0) {
+                    if (currentQuestion == Const.QUESTION_NUMBER) {
+                        RequestModel request = new RequestModel(Request.QUIT, String.valueOf(pointUser1));
+                        try {
+                            sendMessage(WaitingRoomForm.send, new Gson().toJson(request));
+                        } catch (IOException e) {
+                        }
+                    } else {
+                        new Thread(() -> {
+                            try {
+                                RequestModel data = new RequestModel(Request.LOAD_QUESTION, null);
+                                sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
+                                receiveMessage(WaitingRoomForm.receive);
+                            } catch (IOException e) {
+                            } catch (NullPointerException e) {
+                            }
+                        }).start();
+                    }
+                } else if (answer2 == 0 && timeAnswer1 == 0) {
+                    autoShowAnswer();
+                    if (currentQuestion == Const.QUESTION_NUMBER) {
+                        RequestModel request = new RequestModel(Request.QUIT, String.valueOf(pointUser1));
+                        try {
+                            sendMessage(WaitingRoomForm.send, new Gson().toJson(request));
+                        } catch (IOException e) {
+                        }
+                    } else {
+                        new Thread(() -> {
+                            try {
+                                RequestModel data = new RequestModel(Request.LOAD_QUESTION, null);
+                                sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
+                                receiveMessage(WaitingRoomForm.receive);
+                            } catch (IOException e) {
+                            } catch (NullPointerException e) {
+                            }
+                        }).start();
+                    }
+                }
+            }
+        });
+    }
+
+    // ngăn không cho người dùng chọn lại đáp án đã chọn
+    public void disableRadioButton() {
+        // disable radiobutton
+        rdbtnFirstAnswer.setEnabled(false);
+        rdbtnSecondAnswer.setEnabled(false);
+        rdbtnThirdAnswer.setEnabled(false);
+        rdbtnFourthAnswer.setEnabled(false);
+
+    }
+
+    //show lựa chọn của người chơi và kết quả của đáp án
+    public void showAnswer(int number) {
+        if (number == 1) {
+            rdbtnFirstAnswer.setEnabled(true);
+            lblUserImageFirstAnswerSelected.setVisible(true);
+            if (number == rightAnswerPost + 1) {
+                rdbtnFirstAnswer.setBackground(Color.green);
+            } else {
+                rdbtnFirstAnswer.setBackground(Color.red);
+            }
+        } else if (number == 2) {
+            rdbtnSecondAnswer.setEnabled(true);
+            lblUserImageSecondAnswerSelected.setVisible(true);
+            if (number == rightAnswerPost + 1) {
+                rdbtnSecondAnswer.setBackground(Color.green);
+            } else {
+                rdbtnSecondAnswer.setBackground(Color.red);
+            }
+        } else if (number == 3) {
+            rdbtnThirdAnswer.setEnabled(true);
+            lblUserImageThirdAnswerSelected.setVisible(true);
+            if (number == rightAnswerPost + 1) {
+                rdbtnThirdAnswer.setBackground(Color.green);
+            } else {
+                rdbtnThirdAnswer.setBackground(Color.red);
+            }
+        } else {
+            rdbtnFourthAnswer.setEnabled(true);
+            lblUserImageFourthAnswerSelected.setVisible(true);
+            if (number == rightAnswerPost + 1) {
+                rdbtnFourthAnswer.setBackground(Color.green);
+            } else {
+                rdbtnFourthAnswer.setBackground(Color.red);
+            }
+        }
+    }
+
+    // tự động show ra kết quả đúng nếu không có người chơi nào trả lời
+    public void autoShowAnswer() {
+        if (rightAnswerPost + 1 == 1) {
+            rdbtnFirstAnswer.setBackground(Color.GREEN);
+        } else if (rightAnswerPost + 1 == 2) {
+            rdbtnSecondAnswer.setBackground(Color.GREEN);
+        } else if (rightAnswerPost + 1 == 3) {
+            rdbtnThirdAnswer.setBackground(Color.GREEN);
+        } else if (rightAnswerPost + 1 == 4) {
+            rdbtnFourthAnswer.setBackground(Color.GREEN);
         }
     }
 
@@ -618,8 +774,8 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-              MatchingRoomForm form = new MatchingRoomForm();
-              form.setVisible(true);
+                MatchingRoomForm form = new MatchingRoomForm();
+                form.setVisible(true);
             }
         });
     }
