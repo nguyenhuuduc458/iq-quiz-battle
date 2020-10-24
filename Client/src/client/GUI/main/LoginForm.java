@@ -244,7 +244,7 @@ public class LoginForm extends javax.swing.JFrame {
         txtPassword.setText("Nhập mật khẩu");
 
         // test data
-        txtUsername.setText("nguyenhuuduc458@gmail.com");
+        txtUsername.setText("mvhix9@gmail.com");
         txtPassword.setText("123456");
 
         //disable loading
