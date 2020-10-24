@@ -1,5 +1,7 @@
 package Server;
 
+import Server.BUS.MatchBUS;
+import Server.BUS.MatchResultBUS;
 import Server.BUS.MemberBUS;
 import Server.BUS.QuestionAndAnswerBUS;
 import utils.DTO.MemberDTO;
@@ -11,6 +13,7 @@ import utils.Common.StringExtension;
 import utils.Env.Const;
 import com.google.gson.Gson;
 import com.sun.jmx.defaults.JmxProperties;
+import com.utils.DTO.MatchDTO;
 
 import java.io.IOException;
 import java.net.InetAddress;
@@ -181,6 +184,7 @@ public class ServerMsgProcessor extends Thread {
                     String player1 = PENDING_QUEUE.poll();
                     String player2 = PENDING_QUEUE.poll();
                     PAIR_MATCH.put(player1, player2);
+                    // gửi tin nhắn thông báo đối thủ cho hai người chơi
                     broadcastMessageToOnlineUser(new ResponseModel(Request.PAIRING,
                             true,
                             new Gson().toJson(SESSION_POOL.get(player2).getMember())),
@@ -191,7 +195,7 @@ public class ServerMsgProcessor extends Thread {
                             SESSION_POOL.get(player2));
                     String matchId = UUID.randomUUID().toString();
 
-                    //set match id for player
+                    //tạo mã trận đấu cho 2 người chơi
                     setMatchId(player1, matchId);
                     setMatchId(player2, matchId);
                 }
@@ -349,21 +353,35 @@ public class ServerMsgProcessor extends Thread {
         });
         executor.shutdown();
     }
-    
-    //tạo trận đấu và kết quả của trận đấu và lưu xuống csdl 
+
+    //tạo trận đấu và quả của trận đấu và lưu xuống csdl 
     public void saveMatchResult(String matchId) {
         List<MatchResultDTO> results = new ArrayList<>();
         int flag = 0; // duyệt danh sách khi flag nhỏ hơn 2 nếu flag > 2 break vì một trận đấu chỉ có hai kết quả
-        for (String key: SESSION_POOL.keySet()) {
+        for (String key : SESSION_POOL.keySet()) {
             if (SESSION_POOL.get(key).getResultDTO().getMatchId().equals(matchId)) {
                 results.add(SESSION_POOL.get(key).getResultDTO());
                 flag++;
             }
-            if(flag == 2) {
+            if (flag == 2) {
                 break;
             }
         }
+
+        MatchBUS matchBUS = new MatchBUS();
+        MatchResultBUS matchResultBUS = new MatchResultBUS();
+
+        // tạo trận đấu
+        MatchDTO match = new MatchDTO(matchId, "Đấu giao hữu");
+       
+        // lưu thông tin trận đấu vào csdl trước
+        matchBUS.addItem(match);
+        
+        // sau đó lưu kết quả của trận đấu vào csdl 
+        for (int i = 0 ;i < results.size(); i++) {
+            matchResultBUS.addItem(results.get(i));
+        }
+        
     }
-    
-    
+
 }
