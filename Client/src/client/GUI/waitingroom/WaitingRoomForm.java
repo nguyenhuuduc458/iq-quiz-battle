@@ -340,72 +340,72 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     }
 
     public void receiveMessage(BufferedReader receive) throws IOException {
-        String decryptData = new TripleDES().decrypt(receive.readLine());
-        ResponseModel response = new Gson().fromJson(decryptData, ResponseModel.class);
-        if (decryptData != null) {
+//        String decryptData = new TripleDES().decrypt(receive.readLine());
+//        ResponseModel response = new Gson().fromJson(decryptData, ResponseModel.class);
+//        if (decryptData != null) {
             System.out.println("Vo receive");
-            if (response.getType().equals(Request.DEADLINE_TIME)) {
-                Gson gsonDeserialize = new CountDownTimer().getGsonSerializeDateTime();
-                DateTime deadline = gsonDeserialize.fromJson(response.getData(), DateTime.class);
-                DateTime now = new CountDownTimer().getAutomicTime();
-                System.out.println("Waiting countdown");
-
-                while (now.isBefore(deadline)) {
-                    now = new CountDownTimer().getAutomicTime();
-                    if (now.isAfter(deadline)) {
-//                        isLoop = false;
-                        break;
-                    }
-                }
+//            if (response.getType().equals(Request.DEADLINE_TIME)) {
+//                Gson gsonDeserialize = new CountDownTimer().getGsonSerializeDateTime();
+//                DateTime deadline = gsonDeserialize.fromJson(response.getData(), DateTime.class);
+//                DateTime now = new CountDownTimer().getAutomicTime();
+//                System.out.println("Waiting countdown");
+//
+//                while (now.isBefore(deadline)) {
+//                    now = new CountDownTimer().getAutomicTime();
+//                    if (now.isAfter(deadline)) {
+////                        isLoop = false;
+//                        break;
+//                    }
+//                }
 
                 lblImageLoading.setVisible(false);
                 System.out.println("Start countdown");
                 switchForm();
-                
-            }
-        } else {
-            System.out.println("Chưa nhận được phản hồi từ client: ");
-        }
+//                
+////            }
+//        } else {
+//            System.out.println("Chưa nhận được phản hồi từ client: ");
+//        }
     }
 
     public void doInBackground(BufferedWriter send, BufferedReader receive) {
-        ExecutorService service = Executors.newFixedThreadPool(2);
-        service.execute(new Runnable() {
-
-            @Override
-            public void run() {
-                 try {
-                    sendMessage(send, null);
-                } catch (IOException ex) {
-                } catch(NullPointerException e){
-                    
-                }
-            }
-        });
-         service.execute(new Runnable() {
-
-            @Override
-            public void run() {
-                 try {
-                    receiveMessage(receive);
-                } catch (IOException ex) {
-                } catch(NullPointerException e){
-                    
-                }
-            }
-        });
-//        new Thread(() -> {
-//            try {
-//                sendMessage(send, null);
-//            } catch (IOException ex) {
+//        ExecutorService service = Executors.newFixedThreadPool(2);
+//        service.execute(new Runnable() {
+//
+//            @Override
+//            public void run() {
+//                 try {
+//                    sendMessage(send, null);
+//                } catch (IOException ex) {
+//                } catch(NullPointerException e){
+//                    
+//                }
 //            }
-//        }).start();
-//        new Thread(() -> {
-//            try {
-//                receiveMessage(receive);
-//            } catch (IOException ex) {
+//        });
+//         service.execute(new Runnable() {
+//
+//            @Override
+//            public void run() {
+//                 try {
+//                    receiveMessage(receive);
+//                } catch (IOException ex) {
+//                } catch(NullPointerException e){
+//                    
+//                }
 //            }
-//        }).start();
+//        });
+        new Thread(() -> {
+            try {
+                sendMessage(send, null);
+            } catch (IOException ex) {
+            }
+        }).start();
+        new Thread(() -> {
+            try {
+                receiveMessage(receive);
+            } catch (IOException ex) {
+            }
+        }).start();
 
     }
     private void topPanelMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_topPanelMousePressed

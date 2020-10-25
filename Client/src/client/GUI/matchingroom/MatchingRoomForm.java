@@ -22,6 +22,8 @@ import java.io.IOException;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.ButtonGroup;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
@@ -67,7 +69,6 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         btnClose = new javax.swing.JButton();
         btnMinimize = new javax.swing.JButton();
         mainPanel = new javax.swing.JPanel();
-        btnConfirmAnswer = new javax.swing.JButton();
         panelUserInfo = new javax.swing.JPanel();
         lblUserImage = new javax.swing.JLabel();
         lblUserFullName = new javax.swing.JLabel();
@@ -96,6 +97,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         rdbtnSecondAnswer = new javax.swing.JRadioButton();
         rdbtnThirdAnswer = new javax.swing.JRadioButton();
         rdbtnFourthAnswer = new javax.swing.JRadioButton();
+        lblCurrentQuestion = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Trận đấu");
@@ -160,17 +162,6 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         );
 
         mainPanel.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
-
-        btnConfirmAnswer.setBackground(new java.awt.Color(204, 204, 204));
-        btnConfirmAnswer.setFont(new java.awt.Font("Segoe UI", 0, 22)); // NOI18N
-        btnConfirmAnswer.setText("Xác nhận chọn đáp án");
-        btnConfirmAnswer.setToolTipText("");
-        btnConfirmAnswer.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnConfirmAnswer.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnConfirmAnswerActionPerformed(evt);
-            }
-        });
 
         lblUserImage.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         lblUserImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/user_50px.png"))); // NOI18N
@@ -330,11 +321,15 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
         panelAnswers.add(panelAnswerOptions, java.awt.BorderLayout.CENTER);
 
+        lblCurrentQuestion.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        lblCurrentQuestion.setText("oppnentscore");
+
         javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(mainPanel);
         mainPanel.setLayout(mainPanelLayout);
         mainPanelLayout.setHorizontalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(panelQuestion, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(panelAnswers, javax.swing.GroupLayout.DEFAULT_SIZE, 602, Short.MAX_VALUE)
             .addGroup(mainPanelLayout.createSequentialGroup()
                 .addComponent(panelUserInfo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -344,11 +339,10 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(panelOpponentInfo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
-            .addComponent(panelAnswers, javax.swing.GroupLayout.DEFAULT_SIZE, 602, Short.MAX_VALUE)
-            .addGroup(mainPanelLayout.createSequentialGroup()
-                .addGap(177, 177, 177)
-                .addComponent(btnConfirmAnswer)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(lblCurrentQuestion, javax.swing.GroupLayout.PREFERRED_SIZE, 304, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(144, 144, 144))
         );
         mainPanelLayout.setVerticalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -366,9 +360,9 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 .addComponent(panelQuestion, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(panelAnswers, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnConfirmAnswer, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblCurrentQuestion)
+                .addGap(48, 48, 48))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -399,9 +393,6 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         btnClose.setBorderPainted(false);
         btnClose.setFocusPainted(false);
         btnClose.setContentAreaFilled(false);
-
-        btnConfirmAnswer.setBorderPainted(false);
-        btnConfirmAnswer.setFocusPainted(false);
 
         // user info
         userFullName = "Bạn";   // test
@@ -460,7 +451,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
         hideLabel();
 
-        requestLoadQuestion();
+        requestLoadQuestion(MatchingRoomForm.currentQuestion);
 
     }
 
@@ -482,10 +473,6 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             new WaitingRoomForm().setVisible(true);
         }
     }//GEN-LAST:event_btnCloseActionPerformed
-
-    private void btnConfirmAnswerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConfirmAnswerActionPerformed
-
-    }//GEN-LAST:event_btnConfirmAnswerActionPerformed
 
     private void topPanelMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_topPanelMousePressed
         mouseX = evt.getX();
@@ -512,6 +499,10 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         rdbtnSecondAnswer.setVisible(true);
         rdbtnThirdAnswer.setVisible(true);
         rdbtnFourthAnswer.setVisible(true);
+
+        // show currentQuestion
+        int currentQuestion = MatchingRoomForm.currentQuestion + 1;
+        lblCurrentQuestion.setText("Câu hỏi số: " + currentQuestion + "/" + Const.QUESTION_NUMBER);
     }
 
     // set value for question and answer label on view
@@ -519,19 +510,18 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         System.out.println(data);
         Gson gson = new Gson();
         QuestionModel model = gson.fromJson(data, QuestionModel.class);
-        
+
         // question
         lblQuestion.setText(String.format(html, 300, model.getQuestion().getContent()));
-        
+
         // answers
         rdbtnFirstAnswer.setText(model.getAnswer().get(0).getContent());
         rdbtnSecondAnswer.setText(model.getAnswer().get(1).getContent());
         rdbtnThirdAnswer.setText(model.getAnswer().get(2).getContent());
         rdbtnFourthAnswer.setText(model.getAnswer().get(3).getContent());
-        
+
         // get right answer position
-        rightAnswerPost = model.getRightAnswerPos();
-        
+        MatchingRoomForm.rightAnswerPost = model.getRightAnswerPos();
         showLabel();
     }
 
@@ -547,14 +537,27 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         send.flush();
     }
 
+    private void requestLoadQuestion(int position) {
+        new Thread(() -> {
+            try {
+                RequestModel data = new RequestModel(Request.LOAD_QUESTION, String.valueOf(position));
+                sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
+                receiveMessage(WaitingRoomForm.receive);
+            } catch (IOException e) {
+            } catch (NullPointerException e) {
+            }
+        }).start();
+    }
+
     private void receiveMessage(BufferedReader receive) throws IOException {
         String response = new TripleDES().decrypt(receive.readLine());
         ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
         if (responseModel.getType().equals(Request.LOAD_QUESTION)) {
+            System.out.println("Nhận được câu hỏi");
 
             // 1. reset form
             resetAnswer();
-            
+
             // 2. set text for question and answer
             setValueForQuestionAndAnswer(responseModel.getData());
 
@@ -563,30 +566,12 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
         } else if (responseModel.getType().equals(Request.ANSWER)) {
             String data[] = responseModel.getData().split(";");
-            answer2 = Integer.parseInt(data[0]);    // opponent's answer position
-            pointUser2 = Integer.parseInt(data[1]); // opponent's scores
+            MatchingRoomForm.opponentAnswerPosition = Integer.parseInt(data[0]);    // opponent's answer position
+            MatchingRoomForm.pointUser2 = Integer.parseInt(data[1]); // opponent's scores
 
-            // show the selected answer of opponent and update opponent's scores
-            showOppnentAnswer(answer2);
-            
-            lblOpponentScore.setText(String.valueOf(pointUser2));
-            currentQuestion++;
         }
     }
 
-        
-    private void requestLoadQuestion() {
-        new Thread(() -> {
-            try {
-                RequestModel data = new RequestModel(Request.LOAD_QUESTION, null);
-                sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
-                receiveMessage(WaitingRoomForm.receive);
-            } catch (IOException e) {
-            } catch (NullPointerException e) {
-            }
-        }).start();
-    }
-    
     class AnswerItemListener implements ActionListener {
 
         @Override
@@ -597,18 +582,16 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
             // disable other answers but the selected one of user
             disableRadioButton();
-            
-            // and set background color of the selected answer if it's true or false 
+
+            // and set background color of the selected answer if it's true or false and auto show right answer
             showUserAnswer(number);
 
             // calculate user's scores if user chose the right answer
-            timeAnswer1 = (Integer.parseInt(lblCountDownTimer.getText()) + 1) * 1000; // scores in miliseconds
-            if ((rightAnswerPost + 1) == number) {
-                pointUser1 = timeAnswer1 + Const.POINT_PLUS;
-                lblUserScore.setText(String.valueOf(pointUser1));
+            MatchingRoomForm.timeAnswer1 = (Integer.parseInt(lblCountDownTimer.getText()) + 1) * 1000; // scores in miliseconds
+            if ((MatchingRoomForm.rightAnswerPost + 1) == number) {
+                MatchingRoomForm.pointUser1 = MatchingRoomForm.timeAnswer1 + Const.POINT_PLUS;
+                lblUserScore.setText(String.valueOf(MatchingRoomForm.pointUser1));
             }
-
-            timeAnswer1 = 0; // reset the score after each question
 
             // send user's answer and user's scores to display on opponent's screen
             sendUserAnswerAndScore(number);
@@ -627,18 +610,31 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 seconds--;
                 time = String.format("%02d", seconds % 60);
                 lblCountDownTimer.setText(time);
-                
-                if (answer2 != 0) {
-                    if (currentQuestion == Const.QUESTION_NUMBER) {
+
+                if (MatchingRoomForm.opponentAnswerPosition != 0 && MatchingRoomForm.timeAnswer1 != 0) {
+
+                    // show the selected answer of opponent and update opponent's scores
+                    showOppnentAnswer(MatchingRoomForm.opponentAnswerPosition);
+                    try {
+                        Thread.sleep(3000);
+                    } catch (InterruptedException ex) {
+                        Logger.getLogger(MatchingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    //reset timeAnswer1
+                    MatchingRoomForm.timeAnswer1 = 0;
+                    ++MatchingRoomForm.currentQuestion;
+
+                    if (MatchingRoomForm.currentQuestion + 1 > Const.QUESTION_NUMBER) {
                         RequestModel request = new RequestModel(Request.QUIT, String.valueOf(pointUser1));
                         try {
                             sendMessage(WaitingRoomForm.send, new Gson().toJson(request));
                         } catch (IOException e) {
                         }
-                    } else {
-                        requestLoadQuestion();
+                    } else if (MatchingRoomForm.currentQuestion + 1 <= Const.QUESTION_NUMBER) {
+                        requestLoadQuestion(MatchingRoomForm.currentQuestion);
+                        System.out.println("Yêu cầu gửi thêm câu hỏi vị trí số " + MatchingRoomForm.currentQuestion + " khi nhận được câu trả lời của đối thủ");
                     }
-                    answer2 = 0; // reset answer position of opponent
+                    MatchingRoomForm.opponentAnswerPosition = 0; // reset answer position of opponent
                     return false;
                 }
                 return true;
@@ -646,33 +642,61 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
             @Override
             public void doAfterCountdown() {
-                if (answer2 == 0) {
-                    if (currentQuestion == Const.QUESTION_NUMBER) {
-                        RequestModel request = new RequestModel(Request.QUIT, String.valueOf(pointUser1));
-                        try {
-                            sendMessage(WaitingRoomForm.send, new Gson().toJson(request));
-                        } catch (IOException e) {
-                        }
-                    } else {
-                        requestLoadQuestion();
-                    }
-                } else if (answer2 == 0 && timeAnswer1 == 0) {
+                if (MatchingRoomForm.opponentAnswerPosition == 0 && MatchingRoomForm.timeAnswer1 == 0) { // không nhận được câu trả lời của cả hai người chơi
                     autoShowAnswer();
-                    if (currentQuestion == Const.QUESTION_NUMBER) {
+                    try {
+                        Thread.sleep(2000);
+                    } catch (InterruptedException ex) {
+                        Logger.getLogger(MatchingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    ++MatchingRoomForm.currentQuestion;
+                    if (MatchingRoomForm.currentQuestion + 1 > Const.QUESTION_NUMBER) {
                         RequestModel request = new RequestModel(Request.QUIT, String.valueOf(pointUser1));
                         try {
                             sendMessage(WaitingRoomForm.send, new Gson().toJson(request));
                         } catch (IOException e) {
                         }
-                    } else {
-                        requestLoadQuestion();
+                    } else if (MatchingRoomForm.currentQuestion + 1 <= Const.QUESTION_NUMBER) {
+                        requestLoadQuestion(MatchingRoomForm.currentQuestion);
+                        System.out.println("yêu cầu gửi thêm câu hỏi vị trí số " + MatchingRoomForm.currentQuestion + " khi không nhận được câu trả lời của cả hai người chơi");
+                    }
+                } else if (MatchingRoomForm.timeAnswer1 == 0 && MatchingRoomForm.opponentAnswerPosition != 0) { // người chơi 2 có câu trả lời nhưng người chơi 1 không có
+
+                    // show the selected answer of opponent and update opponent's scores
+                    showOppnentAnswer(MatchingRoomForm.opponentAnswerPosition);
+
+                    //reset position answer of opponent
+                    MatchingRoomForm.opponentAnswerPosition = 0;
+                    ++MatchingRoomForm.currentQuestion;
+                    if (MatchingRoomForm.currentQuestion + 1 > Const.QUESTION_NUMBER) {
+                        RequestModel request = new RequestModel(Request.QUIT, String.valueOf(pointUser1));
+                        try {
+                            sendMessage(WaitingRoomForm.send, new Gson().toJson(request));
+                        } catch (IOException e) {
+                        }
+                    } else if (MatchingRoomForm.currentQuestion + 1 <= Const.QUESTION_NUMBER) {
+                        requestLoadQuestion(MatchingRoomForm.currentQuestion);
+                        System.out.println("yêu cầu gửi thêm câu hỏi vị trí số " + MatchingRoomForm.currentQuestion + " khi bạn không có câu trả lời và đối thủ có câu trả lời");
+                    }
+                } else if (MatchingRoomForm.opponentAnswerPosition == 0 && MatchingRoomForm.timeAnswer1 != 0) { // người choi 1 có câu trả lời nhưng người chơi hai không có
+                    MatchingRoomForm.timeAnswer1 = 0;
+                    ++MatchingRoomForm.currentQuestion;
+                    if (MatchingRoomForm.currentQuestion + 1 > Const.QUESTION_NUMBER) {
+                        RequestModel request = new RequestModel(Request.QUIT, String.valueOf(pointUser1));
+                        try {
+                            sendMessage(WaitingRoomForm.send, new Gson().toJson(request));
+                        } catch (IOException e) {
+                        }
+                    } else if (MatchingRoomForm.currentQuestion + 1 <= Const.QUESTION_NUMBER) {
+                        requestLoadQuestion(MatchingRoomForm.currentQuestion);
+                        System.out.println("yêu cầu gửi thêm câu hỏi vị trí số " + MatchingRoomForm.currentQuestion + " khi không nhận được câu trả lời của đối thủ");
                     }
                 }
             }
         });
     }
 
-    // ngăn không cho người dùng chọn lại đáp án
+    // Prevent users from choosing other answers
     public void disableRadioButton() {
         // disable radiobutton
         rdbtnFirstAnswer.setEnabled(false);
@@ -687,96 +711,99 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             case 1:
                 rdbtnFirstAnswer.setEnabled(true);
                 lblUserImageFirstAnswerSelected.setVisible(true);
-                if (number == rightAnswerPost + 1) {
+                if (number == MatchingRoomForm.rightAnswerPost + 1) {
                     rdbtnFirstAnswer.setBackground(Color.green);
-                }
-                else {
+                } else {
                     rdbtnFirstAnswer.setBackground(Color.red);
                 }
                 break;
             case 2:
                 rdbtnSecondAnswer.setEnabled(true);
                 lblUserImageSecondAnswerSelected.setVisible(true);
-                if (number == rightAnswerPost + 1) {
+                if (number == MatchingRoomForm.rightAnswerPost + 1) {
                     rdbtnSecondAnswer.setBackground(Color.green);
-                }
-                else {
+                } else {
                     rdbtnSecondAnswer.setBackground(Color.red);
                 }
                 break;
             case 3:
                 rdbtnThirdAnswer.setEnabled(true);
                 lblUserImageThirdAnswerSelected.setVisible(true);
-                if (number == rightAnswerPost + 1) {
+                if (number == MatchingRoomForm.rightAnswerPost + 1) {
                     rdbtnThirdAnswer.setBackground(Color.green);
-                }
-                else {
+                } else {
                     rdbtnThirdAnswer.setBackground(Color.red);
                 }
                 break;
             case 4:
                 rdbtnFourthAnswer.setEnabled(true);
                 lblUserImageFourthAnswerSelected.setVisible(true);
-                if (number == rightAnswerPost + 1) {
+                if (number == MatchingRoomForm.rightAnswerPost + 1) {
                     rdbtnFourthAnswer.setBackground(Color.green);
-                }
-                else {
+                } else {
                     rdbtnFourthAnswer.setBackground(Color.red);
                 }
                 break;
-            default: break;
+            default:
+                break;
         }
+
+        //auto show right ans
+        autoShowAnswer();
+
     }
-    
+
     private void showOppnentAnswer(int number) {
         switch (number) {
             case 1:
                 rdbtnFirstAnswer.setEnabled(true);
                 lblOpponentImageFirstAnswerSelected.setVisible(true);
-                if (number == rightAnswerPost + 1) {
+                if (number == MatchingRoomForm.rightAnswerPost + 1) {
                     rdbtnFirstAnswer.setBackground(Color.green);
-                }
-                else {
+                } else {
                     rdbtnFirstAnswer.setBackground(Color.red);
                 }
                 break;
             case 2:
                 rdbtnSecondAnswer.setEnabled(true);
                 lblOpponentImageSecondAnswerSelected.setVisible(true);
-                if (number == rightAnswerPost + 1) {
+                if (number == MatchingRoomForm.rightAnswerPost + 1) {
                     rdbtnSecondAnswer.setBackground(Color.green);
-                }
-                else {
+                } else {
                     rdbtnSecondAnswer.setBackground(Color.red);
                 }
                 break;
             case 3:
                 rdbtnThirdAnswer.setEnabled(true);
                 lblOpponentImageThirdAnswerSelected.setVisible(true);
-                if (number == rightAnswerPost + 1) {
+                if (number == MatchingRoomForm.rightAnswerPost + 1) {
                     rdbtnThirdAnswer.setBackground(Color.green);
-                }
-                else {
+                } else {
                     rdbtnThirdAnswer.setBackground(Color.red);
                 }
                 break;
             case 4:
                 rdbtnFourthAnswer.setEnabled(true);
                 lblOpponentImageFourthAnswerSelected.setVisible(true);
-                if (number == rightAnswerPost + 1) {
+                if (number == MatchingRoomForm.rightAnswerPost + 1) {
                     rdbtnFourthAnswer.setBackground(Color.green);
-                }
-                else {
+                } else {
                     rdbtnFourthAnswer.setBackground(Color.red);
                 }
                 break;
-            default: break;
+            default:
+                break;
         }
+        // auto show right ans
+        autoShowAnswer();
+        // update score 
+        lblOpponentScore.setText(String.valueOf(MatchingRoomForm.pointUser2));
     }
-    
+
     // if no one selects any answ
     public void autoShowAnswer() {
-        switch (rightAnswerPost + 1) {
+        System.out.println("Called function auto show answer");
+        switch (MatchingRoomForm.rightAnswerPost + 1) {
             case 1:
                 rdbtnFirstAnswer.setBackground(Color.green);
                 break;
@@ -789,51 +816,59 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             case 4:
                 rdbtnFourthAnswer.setBackground(Color.green);
                 break;
-            default: break;
+            default:
+                break;
         }
     }
 
-    public void resetAnswer(){
+    public void resetAnswer() {
         // clear all selections
         rdBtnGroup.clearSelection();
-        
+
         // clear img icon who selected
         lblUserImageFirstAnswerSelected.setVisible(false);
         lblUserImageSecondAnswerSelected.setVisible(false);
         lblUserImageThirdAnswerSelected.setVisible(false);
         lblUserImageFourthAnswerSelected.setVisible(false);
-        
+
         lblOpponentImageFirstAnswerSelected.setVisible(false);
         lblOpponentImageSecondAnswerSelected.setVisible(false);
         lblOpponentImageThirdAnswerSelected.setVisible(false);
         lblOpponentImageFourthAnswerSelected.setVisible(false);
-        
+
         // reset background from radio buttons
         rdbtnFirstAnswer.setBackground(null);
         rdbtnSecondAnswer.setBackground(null);
         rdbtnThirdAnswer.setBackground(null);
         rdbtnFourthAnswer.setBackground(null);
-        
+
         // set enable for radio buttons
         rdbtnFirstAnswer.setEnabled(true);
         rdbtnSecondAnswer.setEnabled(true);
         rdbtnThirdAnswer.setEnabled(true);
         rdbtnFourthAnswer.setEnabled(true);
     }
-    
-    
+
     private void sendUserAnswerAndScore(int number) {
-        new Thread(() -> {
-            try {
-                RequestModel data = new RequestModel(Request.ANSWER, String.valueOf(number) + ";" + String.valueOf(pointUser1));
-                sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
-                receiveMessage(WaitingRoomForm.receive);
-            } catch (IOException ex) {
-            } catch (NullPointerException ex) {
-            }
-        }).start();
+//        new Thread(() -> {
+        try {
+
+            RequestModel data = new RequestModel(Request.ANSWER, String.valueOf(number) + ";" + String.valueOf(MatchingRoomForm.pointUser1));
+            sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
+            System.out.println("Gửi đáp án và điểm cho đối thủ: " + competitor.getFullName());
+            new Thread(() -> {
+                try {
+                    receiveMessage(WaitingRoomForm.receive);
+                } catch (IOException ex) {
+                    Logger.getLogger(MatchingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }).start();
+        } catch (IOException ex) {
+        } catch (NullPointerException ex) {
+        }
+//        }).start();
     }
-    
+
     /**
      * @param args the command line arguments
      */
@@ -860,21 +895,21 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     // get opponent's info
     private static volatile MemberDTO competitor;
 
-    public volatile int pointUser1 = 0;  // user's default score
-    public volatile int pointUser2 = 0;  // oppoent's default score
+    public static volatile int pointUser1 = 0;  // user's default score
+    public static volatile int pointUser2 = 0;  // oppoent's default score
 
-    public volatile int timeAnswer1 = 0; // get the time when user selects an answer
-    public volatile int answer2 = 0;     // oppoent's answer position
+    public static volatile int timeAnswer1 = 0; // get the time when user selects an answer
+    public static volatile int opponentAnswerPosition = 0;     // opponent's answer position
 
-    public volatile int rightAnswerPost;
-    public static int currentQuestion = 0;
+    public static volatile int rightAnswerPost;
+    public static volatile int currentQuestion = 0; // có thể sửa lại từ khóa volatile ở chỗ này 
     // end of custom variables
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnClose;
-    private javax.swing.JButton btnConfirmAnswer;
     private javax.swing.JButton btnMinimize;
     private javax.swing.JLabel lblCountDownTimer;
+    private javax.swing.JLabel lblCurrentQuestion;
     private javax.swing.JLabel lblForm;
     private javax.swing.JLabel lblOpponentFullName;
     private javax.swing.JLabel lblOpponentImage;

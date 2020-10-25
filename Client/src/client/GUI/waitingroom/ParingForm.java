@@ -9,8 +9,11 @@ import client.GUI.matchingroom.MatchingRoomForm;
 import com.google.gson.Gson;
 import java.awt.event.ActionEvent;
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.IOException;
 import java.util.Timer;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.AbstractAction;
 import javax.swing.JDialog;
 
@@ -23,6 +26,7 @@ import utils.Encrypt.TripleDES;
 import utils.Env.Const;
 import utils.Interfaces.Job;
 import utils.Interfaces.Request;
+import utils.Models.RequestModel;
 import utils.Models.ResponseModel;
 
 /**
@@ -32,16 +36,15 @@ import utils.Models.ResponseModel;
 public class ParingForm extends javax.swing.JFrame {
 
     volatile boolean isPaired = false;
-    volatile boolean timeUp = false;    
+    volatile boolean timeUp = false;
     // Thông tin của đối thủ
     private MemberDTO competitor;
-    
-// Thông tin của người chơi được lưu ở form Waiting for room
 
+// Thông tin của người chơi được lưu ở form Waiting for room
     /**
      * Creates new form Demo
      */
-     public ParingForm() {
+    public ParingForm() {
         initComponents();
         customInitComponents();
     }
@@ -123,7 +126,7 @@ public class ParingForm extends javax.swing.JFrame {
         countDownTimer();
         lblCountDownTimer.setText("1:00");
         this.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-        
+
     }
 
     // count down timer 
@@ -137,7 +140,6 @@ public class ParingForm extends javax.swing.JFrame {
                 @Override
                 public boolean doDuringCountdown() {
                     seconds--;
-                    System.out.println(seconds);
                     time = String.format("%02d:%02d", seconds / 60, seconds % 60);
                     lblCountDownTimer.setText(time);
                     if (isPaired == true) {
@@ -146,23 +148,31 @@ public class ParingForm extends javax.swing.JFrame {
                     }
 
                     return true;
-                    // waitResponseFromServer(seconds, timer);
                 }
 
                 @Override
                 public void doAfterCountdown() {
                     if (seconds == 0) {
                         lblLoadingImage.setVisible(false);
+                            try {
+                                sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.STOP_PAIRING, WaitingRoomForm.member.getId())));
+                                System.out.println("Yêu cầu bỏ người dùng khỏi pending queue được gửi ");
+                            } catch (IOException e) {
+                            } catch (NullPointerException e) {
+                                e.printStackTrace();
+                            }
                         JOptionPane.showMessageDialog(null, "Không tìm được đối thủ", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
                         showOptionsDialog();
                         timeUp = true;
                     }
-                    System.out.println("Het gio");
                 }
             });
         }).start();
         new Thread(() -> {
-            waitResponseFromServer();
+            try {
+                receiveMessage(WaitingRoomForm.receive);
+            } catch (IOException ex) {
+            }
         }).start();
 
     }
@@ -176,7 +186,7 @@ public class ParingForm extends javax.swing.JFrame {
                 this.competitor = new Gson().fromJson(response.getData(), MemberDTO.class);
                 showOpponentInfo(competitor);
                 this.dispose();
-                MatchingRoomForm form  = new MatchingRoomForm();
+                MatchingRoomForm form = new MatchingRoomForm();
                 form.setArguments(competitor);
                 new MatchingRoomForm().setVisible(true);
             } else {
@@ -185,17 +195,24 @@ public class ParingForm extends javax.swing.JFrame {
         }
     }
 
-    public void waitResponseFromServer() {
-        try {
-//            while (time >= 0 || isPairingSuccess == false) {
-            receiveMessage(WaitingRoomForm.receive);
-//            }
-        } catch (IOException e) {
-
-        }
-//        } catch (NullPointerException e) {
-//        }
+     private void sendMessage(BufferedWriter send, String message) throws IOException {
+        String encryptData = new TripleDES().encrypt(message);
+        send.write(encryptData);
+        send.newLine();
+        send.flush();
     }
+
+//    public void waitResponseFromServer() {
+//        try {
+////            while (time >= 0 || isPairingSuccess == false) {
+//            receiveMessage(WaitingRoomForm.receive);
+////            }
+//        } catch (IOException e) {
+//
+//        }
+////        } catch (NullPointerException e) {
+////        }
+//    }
 
     // show options dialog after the timer is 0s
     private void showOptionsDialog() {

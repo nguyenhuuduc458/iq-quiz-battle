@@ -10,6 +10,7 @@ public enum Request {
     REGISTER,
     
     PAIRING,
+    STOP_PAIRING,
     DEADLINE_TIME,
     
     TEST_IQ,

@@ -44,6 +44,8 @@ import utils.Models.ResponseModel;
  */
 public class Client {
 
+    public static ConcurrentHashMap<String, String> tam = new ConcurrentHashMap<String, String>();
+
     public void createClientSide() {
         ClientManager.getInstance().runClient(new HandleMessage() {
 
@@ -112,9 +114,8 @@ public class Client {
 //         SimpleDateFormat df = new SimpleDateFormat("dd/MM/yyyy");
 //         Date date = df.parse(standard);
 //         System.out.println(date);
-        
-        ConcurrentHashMap<String, String> tam = new ConcurrentHashMap<String, String>();
-        List<String> tam2 = new ArrayList<String>();
+
+//        List<String> tam2 = new ArrayList<String>();
         tam.put("1", "1");
         tam.put("2", "2");
         tam.put("3", "3");
@@ -132,6 +133,19 @@ public class Client {
 //        int a = Integer.parseInt("09");
 //        int b = a * 1000;
 //        System.out.println(b);
-          System.out.println(tam.get("1"));
+        System.out.println(new Client().getItemInPosition(2));
+
+    }
+
+    public String getItemInPosition(int pos) {
+        int flag = 0;
+        for (String key : Client.tam.keySet() ) {
+            if(flag == pos) {
+                return key;
+            } else {
+                flag++;
+            }
+        }
+        return null;
     }
 }

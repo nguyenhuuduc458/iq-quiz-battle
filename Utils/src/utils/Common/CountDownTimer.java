@@ -82,19 +82,19 @@ public class CountDownTimer {
         ExecutorService executor = Executors.newFixedThreadPool(4);
         Future<Integer> result = executor.submit(() -> {
             int s = second;
-            while (s > 0) {
+            while (s >= 0) {
                 s--;
                 System.out.println(s);
                 Thread.sleep(1000);
                 boolean isRunning = job.doDuringCountdown();
-                if(!isRunning) {
+                if (!isRunning) {
                     break;
                 }
                 if (s == 0) {
+                    job.doAfterCountdown();
                     break;
                 }
             }
-            job.doAfterCountdown();
             return 1;
         });
         try {
@@ -104,34 +104,51 @@ public class CountDownTimer {
         } catch (ExecutionException ex) {
             Logger.getLogger(CountDownTimer.class.getName()).log(Level.SEVERE, null, ex);
         }
-
     }
 
     public void startWithActionForClient(final int second, Job job) {
-         ExecutorService executor = Executors.newFixedThreadPool(4);
+//        stop();
+//        timer = new Timer();
+//        timer.scheduleAtFixedRate(new TimerTask() {
+//            int seconds = second;
+//            @Override
+//            public void run() {
+//                seconds--;
+//                if (seconds == 0) {
+//                    isStop = true;
+//                    job.doAfterCountdown();
+//                    stop();
+//                }
+//                job.doDuringCountdown();
+//            }
+//        }, 0, 1000);
+        ExecutorService executor = Executors.newFixedThreadPool(4);
         Future<Integer> result = executor.submit(() -> {
             int s = second;
-            while (s > 0) {
+            while (s >= 0) {
                 s--;
-                System.out.println(s);
+//                System.out.println(s);
                 Thread.sleep(1000);
                 boolean isRunning = job.doDuringCountdown();
-                if (!isRunning){
+                if (!isRunning) {
                     break;
                 }
                 if (s == 0) {
+                    System.out.println("Stop countdown");
+                    job.doAfterCountdown();
                     break;
                 }
             }
-            job.doAfterCountdown();
             return 1;
         });
         try {
             int r = result.get();
         } catch (InterruptedException ex) {
             Logger.getLogger(CountDownTimer.class.getName()).log(Level.SEVERE, null, ex);
+            System.out.println("Error when countdown timer");
         } catch (ExecutionException ex) {
             Logger.getLogger(CountDownTimer.class.getName()).log(Level.SEVERE, null, ex);
+            System.out.println("Error when countdown timer");
         }
     }
 

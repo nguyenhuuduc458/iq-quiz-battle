@@ -10,6 +10,7 @@ import com.google.gson.reflect.TypeToken;
 
 import java.io.*;
 import java.net.Socket;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,7 +29,7 @@ public class SessionProfile extends Thread {
     private ServerMsgProcessor serverProcessor;
 
     private boolean exit = false;
-    public static volatile ConcurrentHashMap<QuestionDTO, List<AnswerDTO>> setOfQuestions;// bộ câu hỏi cho một lượt chơi
+    private static LinkedHashMap<QuestionDTO, List<AnswerDTO>> setOfQuestions;// bộ câu hỏi cho một lượt chơi
     private String competitor; // id của đối thủ
 
     // khởi tạo kết quả trận đấu cho user
@@ -86,22 +87,40 @@ public class SessionProfile extends Thread {
 
                     if (rq.getType().equals(Request.PAIRING)) {
                         serverProcessor.transitOnlineUserToPending(rq.getData()); // data: memberDTO;
-                        Gson gsonSerialize = new CountDownTimer().getGsonSerializeDateTime();
-                        ResponseModel data = new ResponseModel(Request.DEADLINE_TIME,
-                                true,
-                                gsonSerialize.toJson(new CountDownTimer().setStartCountDownAfter(2000)));
-                        serverProcessor.broadcastMessageToOnlineUser(data, getSessionProfile());
+//                        Gson gsonSerialize = new CountDownTimer().getGsonSerializeDateTime();
+//                        ResponseModel data = new ResponseModel(Request.DEADLINE_TIME,
+//                                true,
+//                                gsonSerialize.toJson(new CountDownTimer().setStartCountDownAfter(2000)));
+//                        serverProcessor.broadcastMessageToOnlineUser(data, getSessionProfile());
+                        ServerMsgProcessor.PAIRING = true;
                         serverProcessor.pairing();
+
+                    } else if (rq.getType().equals(Request.STOP_PAIRING)) {
+                        ServerMsgProcessor.PENDING_QUEUE.remove(rq.getData());
+                        ServerMsgProcessor.PAIRING = false;
+                        System.out.println("User: " + rq.getData() + " được remove khỏi pending queue");
+
                     } else if (rq.getType().equals(Request.LOAD_QUESTION)) {
-                        serverProcessor.loadSetOfQuestion(resultDTO.getMatchId());
-                        sendMessage(new ResponseModel(Request.LOAD_QUESTION, 
-                                true, 
-                                new Gson().toJson(loadNewQuestion())));
-                        handleMatch();
+                        int questionPosition = Integer.parseInt(rq.getData());
+                        sendMessage(new ResponseModel(Request.LOAD_QUESTION,
+                                true,
+                                new Gson().toJson(loadNewQuestion(questionPosition))));
+
+                    } else if (rq.getType().equals(Request.ANSWER)) {
+                        // chuyển câu trả lời cho đối thủ
+                        serverProcessor.broadcastMessageToCompetitor(competitor, new ResponseModel(Request.ANSWER, true, rq.getData()));
+
+                    } else if (rq.getType().equals(Request.QUIT)) {
+                        int point = new Gson().fromJson(rq.getData(), new TypeToken<Integer>() {
+                        }.getType());
+                        resultDTO.setTotalPoint(point);
+                        //serverProcessor.saveMatchResult(resultDTO.getMatchId());// lưu giữ lại kết quả của trận đấu
+
                     } else if (rq.getType().equals(Request.UPDATE_INFO)) {
                         setNewInfo(rq.getData());
                         ResponseModel data = serverProcessor.handleUpdateInfo(rq.getData());
                         serverProcessor.broadcastMessageToOnlineUser(data, getSessionProfile());
+
                     } else if (rq.getType().equals(Request.LOGOUT)) {
 //                        removeOnlineUser();
                         break;
@@ -179,22 +198,25 @@ public class SessionProfile extends Thread {
     }
 
     // tải từng câu hỏi lên cho người chơi
-    public QuestionModel loadNewQuestion() {
+    public QuestionModel loadNewQuestion(int position) {
+        System.out.println("Load question số " + position + " trong luồng của user" + member.getFullName());
         try {
-            QuestionModel model = new QuestionModel();
-
-            // lấy câu hỏi ở vị trí đầu tiên
-            QuestionDTO question = setOfQuestions.keySet().stream().findFirst().get();
-            List<AnswerDTO> answers = (List<AnswerDTO>) setOfQuestions.values().toArray()[0];
-
-            System.out.println("Session Profile load new question: " + answers.size());
-            model.setQuestion(question);
-            model.setAnswer(answers);
-            model.findRighAnswer();
-
-            //remove câu hỏi ở trị vị đầu tiên
-            setOfQuestions.remove(question);
-            return model;
+            int flag = 0;
+            for (QuestionDTO question : setOfQuestions.keySet()) {
+                if (flag == position) {
+//                    System.out.println("Câu hỏi ở vị trí số: " + flag);
+                    List<AnswerDTO> answers = setOfQuestions.get(question);
+                    QuestionModel model = new QuestionModel();
+//                    System.out.println("Session Profile load new question: " + question.getContent() + " in thread of user " + member.getFullName());
+                    model.setQuestion(question);
+                    model.setAnswer(answers);
+                    model.findRighAnswer();
+                    return model;
+                } else {
+                    flag++;
+                }
+            }
+            return null;
         } catch (NullPointerException e) {
 
         } catch (Exception e) {
@@ -203,30 +225,44 @@ public class SessionProfile extends Thread {
         return null;
     }
 
+    public void createSetOfQuestion(LinkedHashMap<QuestionDTO, List<AnswerDTO>> setOfQuestions) {
+        System.out.println("============ Bộ câu hỏi trong luồng của user: " + member.getFullName() + " ==============");
+        this.setOfQuestions = setOfQuestions;
+        for (QuestionDTO key : setOfQuestions.keySet()) {
+            System.out.println(key.getContent());
+            System.out.println("Answer 1: " + setOfQuestions.get(key).get(0).getContent() + " status: " + setOfQuestions.get(key).get(0).isIsTrue());
+            System.out.println("Answer 2: " + setOfQuestions.get(key).get(1).getContent() + " status: " + setOfQuestions.get(key).get(1).isIsTrue());
+            System.out.println("Answer 3: " + setOfQuestions.get(key).get(2).getContent() + " status: " + setOfQuestions.get(key).get(2).isIsTrue());
+            System.out.println("Answer 4: " + setOfQuestions.get(key).get(3).getContent() + " status: " + setOfQuestions.get(key).get(3).isIsTrue());
+        }
+    }
+
     // nhận câu trả lời của người chơi và chuyển cho đối thủ
     public void handleMatch() throws IOException {
-        while (true) {
-            // encrypt data receive from client
-            String encryptData = receive.readLine();
-
-            // decrypt data 
-            String decryptData = new TripleDES().decrypt(encryptData);
-            Gson parser = new Gson();
-            RequestModel rq = parser.fromJson(decryptData, RequestModel.class);
-            if(rq.getType().equals(Request.ANSWER)){
-                // chuyển câu trả lời cho đối thủ
-                serverProcessor.broadcastMessageToCompetitor(competitor, new ResponseModel(Request.ANSWER, true, rq.getData()));
-            } else if (rq.getType().equals(Request.LOAD_QUESTION)) {
-               sendMessage(new ResponseModel(Request.LOAD_QUESTION, 
-                                true, 
-                                new Gson().toJson(loadNewQuestion())));
-            } else if (rq.getType().equals(Request.QUIT)) {
-                int point = new Gson().fromJson(rq.getData(), new TypeToken<Integer>() {}.getType());
-                resultDTO.setTotalPoint(point);
-                serverProcessor.saveMatchResult(resultDTO.getMatchId());// lưu giữ lại kết quả của trận đấu
-                break;
-            }
-        }
+//        while (true) {
+//            // encrypt data receive from client
+//            String encryptData = receive.readLine();
+//
+//            // decrypt data 
+//            String decryptData = new TripleDES().decrypt(encryptData);
+//            Gson parser = new Gson();
+//            RequestModel rq = parser.fromJson(decryptData, RequestModel.class);
+//            if (rq.getType().equals(Request.ANSWER)) {
+//                // chuyển câu trả lời cho đối thủ
+//                serverProcessor.broadcastMessageToCompetitor(competitor, new ResponseModel(Request.ANSWER, true, rq.getData()));
+//            } else if (rq.getType().equals(Request.LOAD_QUESTION)) {
+//                int questionPosition = Integer.parseInt(rq.getData());
+//                sendMessage(new ResponseModel(Request.LOAD_QUESTION,
+//                        true,
+//                        new Gson().toJson(loadNewQuestion(question))));
+//            } else if (rq.getType().equals(Request.QUIT)) {
+//                int point = new Gson().fromJson(rq.getData(), new TypeToken<Integer>() {
+//                }.getType());
+//                resultDTO.setTotalPoint(point);
+//                //serverProcessor.saveMatchResult(resultDTO.getMatchId());// lưu giữ lại kết quả của trận đấu
+//                break;
+//            }
+//        }
     }
 
     /**
@@ -238,6 +274,7 @@ public class SessionProfile extends Thread {
         }
     }
 
+    // cập nhật lại thông tin người dùng khi người dùng thay đổi thông tin 
     public void setNewInfo(String data) {
         MemberDTO member = new Gson().fromJson(data, MemberDTO.class);
         if (this.member != null) {
