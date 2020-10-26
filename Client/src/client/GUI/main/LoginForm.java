@@ -32,7 +32,7 @@ import utils.Common.InputChecker;
  * @author mvhix
  */
 public class LoginForm extends javax.swing.JFrame {
-    
+
     private Scanner scanner = new Scanner(System.in);
     private BufferedReader receive;
     private BufferedWriter send;
@@ -66,7 +66,8 @@ public class LoginForm extends javax.swing.JFrame {
         btnLogin = new javax.swing.JButton();
         txtPassword = new javax.swing.JPasswordField();
         lblCreateAccount = new javax.swing.JLabel();
-        lblImageLoading = new javax.swing.JLabel();
+        btnSetting = new javax.swing.JLabel();
+        lblImageLoading1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Đăng nhập");
@@ -201,8 +202,16 @@ public class LoginForm extends javax.swing.JFrame {
         });
         mainPanel.add(lblCreateAccount, new org.netbeans.lib.awtextra.AbsoluteConstraints(132, 257, -1, -1));
 
-        lblImageLoading.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/ajax-loader (1).gif"))); // NOI18N
-        mainPanel.add(lblImageLoading, new org.netbeans.lib.awtextra.AbsoluteConstraints(319, 219, -1, -1));
+        btnSetting.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/settings_icon_16.png"))); // NOI18N
+        btnSetting.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnSettingMouseClicked(evt);
+            }
+        });
+        mainPanel.add(btnSetting, new org.netbeans.lib.awtextra.AbsoluteConstraints(350, 260, -1, -1));
+
+        lblImageLoading1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/ajax-loader (1).gif"))); // NOI18N
+        mainPanel.add(lblImageLoading1, new org.netbeans.lib.awtextra.AbsoluteConstraints(319, 219, -1, -1));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -228,14 +237,14 @@ public class LoginForm extends javax.swing.JFrame {
         btnMinimize.setBorderPainted(false);
         btnMinimize.setFocusPainted(false);
         btnMinimize.setContentAreaFilled(false);
-        
+
         btnClose.setBorderPainted(false);
         btnClose.setFocusPainted(false);
         btnClose.setContentAreaFilled(false);
-        
+
         btnLogin.setBorderPainted(false);
         btnLogin.setFocusPainted(false);
-        
+
         lblTitle.setHorizontalAlignment(SwingConstants.CENTER);
 
         // password field
@@ -248,7 +257,7 @@ public class LoginForm extends javax.swing.JFrame {
         txtPassword.setText("123456");
 
         //disable loading
-        lblImageLoading.setVisible(false);
+        lblImageLoading1.setVisible(false);
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -264,9 +273,9 @@ public class LoginForm extends javax.swing.JFrame {
         // mapping inputs
         username = txtUsername.getText();
         password = String.valueOf(txtPassword.getPassword());
-        
+
         // start loading image
-        lblImageLoading.setVisible(true);
+        lblImageLoading1.setVisible(true);
         if (validateInput()) {
             new Thread(() -> {
                 ClientManager.getInstance().runClient(new HandleMessage() {
@@ -284,7 +293,7 @@ public class LoginForm extends javax.swing.JFrame {
                         ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
                         if (responseModel.getType().equals(Request.LOGIN)) {
                             // stop loading 
-                            lblImageLoading.setVisible(false);
+                            lblImageLoading1.setVisible(false);
                             MemberDTO member = new Gson().fromJson(responseModel.getData(), MemberDTO.class);
                             if (member != null) {
                                 WaitingRoomForm form = new WaitingRoomForm();
@@ -310,6 +319,7 @@ public class LoginForm extends javax.swing.JFrame {
                         } catch (NullPointerException ex) {
                             // do nothing with error
                         }
+                        lblImageLoading1.setVisible(false);
                     }
                 });
             }).start();
@@ -366,23 +376,28 @@ public class LoginForm extends javax.swing.JFrame {
         mouseY = evt.getY();
     }//GEN-LAST:event_topPanelMousePressed
 
+    private void btnSettingMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnSettingMouseClicked
+        //open setting form 
+        new SettingForms().setVisible(true);
+    }//GEN-LAST:event_btnSettingMouseClicked
+
     // validate all inputs
     private boolean validateInput() {
-        
+
         if (txtUsername.getText().equals("Nhập email") || txtPassword.getText().equals("Nhập mật khẩu")) {
             JOptionPane.showMessageDialog(null, "Bạn chưa nhập đầy đủ thông tin.");
             txtUsername.requestFocus();
-            lblImageLoading.setVisible(false);
+            lblImageLoading1.setVisible(false);
             return false;
         } else if (!InputChecker.isEmail(username)) {
             JOptionPane.showMessageDialog(null, "Email không hợp lệ.");
             txtUsername.requestFocus();
-            lblImageLoading.setVisible(false);
+            lblImageLoading1.setVisible(false);
             return false;
         } else if (password.length() < 6) {
             JOptionPane.showMessageDialog(null, "Độ dài mật khẩu phải từ 6 ký tự.");
             txtPassword.requestFocus();
-            lblImageLoading.setVisible(false);
+            lblImageLoading1.setVisible(false);
             return false;
         } else {
             return true;
@@ -397,20 +412,20 @@ public class LoginForm extends javax.swing.JFrame {
         System.out.println(account.toString());
         return new RequestModel(Request.LOGIN, gson.toJson(account));
     }
-    
+
     private void exitForm() {
         this.dispose();
     }
-    
+
     private void saveStream(BufferedReader receive, BufferedWriter send) {
         this.receive = receive;
         this.send = send;
     }
-    
+
     public BufferedReader getReceive() {
         return receive;
     }
-    
+
     public BufferedWriter getSend() {
         return send;
     }
@@ -440,9 +455,10 @@ public class LoginForm extends javax.swing.JFrame {
     private javax.swing.JButton btnClose;
     private javax.swing.JButton btnLogin;
     private javax.swing.JButton btnMinimize;
+    private javax.swing.JLabel btnSetting;
     private javax.swing.JLabel lblCreateAccount;
     private javax.swing.JLabel lblForm;
-    private javax.swing.JLabel lblImageLoading;
+    private javax.swing.JLabel lblImageLoading1;
     private javax.swing.JLabel lblPassword;
     private javax.swing.JLabel lblTitle;
     private javax.swing.JLabel lblUsername;

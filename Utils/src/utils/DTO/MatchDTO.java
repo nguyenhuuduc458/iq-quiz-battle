@@ -1,15 +1,17 @@
-package com.utils.DTO;
+package utils.DTO;
 
 public class MatchDTO {
     private String id;
-    private String matchName;
+    private String match_name;
+    private String end_date;
 
     public MatchDTO() {
     }
 
-    public MatchDTO(String id, String matchName) {
+    public MatchDTO(String id, String match_name, String end_date) {
         this.id = id;
-        this.matchName = matchName;
+        this.match_name = match_name;
+        this.end_date = end_date;
     }
 
     public String getId() {
@@ -20,12 +22,20 @@ public class MatchDTO {
         this.id = id;
     }
 
-    public String getMatchName() {
-        return matchName;
+    public String getMatch_name() {
+        return match_name;
     }
 
-    public void setMatchName(String matchName) {
-        this.matchName = matchName;
+    public void setMatch_name(String match_name) {
+        this.match_name = match_name;
     }
 
+    public String getEnd_date() {
+        return end_date;
+    }
+
+    public void setEnd_date(String end_date) {
+        this.end_date = end_date;
+    }
+    
 }

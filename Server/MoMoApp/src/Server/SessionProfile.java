@@ -80,20 +80,14 @@ public class SessionProfile extends Thread {
             while (true) {
                 try {
                     // encrypt data receive from client
-                    System.out.println("Trước khi nhận request từ client");
                     String encryptData = receive.readLine();
-                    System.out.println("Sau khi nhận request từ client");
+                   
                     // decrypt data 
                     String decryptData = new TripleDES().decrypt(encryptData);
                     RequestModel rq = gson.fromJson(decryptData, RequestModel.class);
 
                     if (rq.getType().equals(Request.PAIRING)) {
                         serverProcessor.transitOnlineUserToPending(rq.getData()); // data: memberDTO;
-//                        Gson gsonSerialize = new CountDownTimer().getGsonSerializeDateTime();
-//                        ResponseModel data = new ResponseModel(Request.DEADLINE_TIME,
-//                                true,
-//                                gsonSerialize.toJson(new CountDownTimer().setStartCountDownAfter(2000)));
-//                        serverProcessor.broadcastMessageToOnlineUser(data, getSessionProfile());
                         ServerMsgProcessor.PAIRING = true;
                         serverProcessor.pairing();
 
@@ -107,7 +101,6 @@ public class SessionProfile extends Thread {
                         sendMessage(new ResponseModel(Request.LOAD_QUESTION,
                                 true,
                                 new Gson().toJson(loadNewQuestion(questionPosition))));
-//                        handleMatch(rq);
                     } else if (rq.getType().equals(Request.ANSWER)) {
                         // chuyển câu trả lời cho đối thủ
                         serverProcessor.broadcastMessageToCompetitor(competitor, new ResponseModel(Request.ANSWER, true, rq.getData()));

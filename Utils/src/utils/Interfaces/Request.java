@@ -8,6 +8,7 @@ public enum Request {
     UPDATE_INFO,
     SEND_OTP,
     REGISTER,
+    UPDATE_RULE,
     
     PAIRING,
     STOP_PAIRING,
@@ -21,4 +22,6 @@ public enum Request {
     LOAD_QUESTION, // KHI ĐỐI THỦ TRẢ LỜI XONG CÂU HỎI VÀ LOAD LÊN TIẾP CÂU MỚI
     GIVE_UP, // ĐỐI THỦ TỪ BỎ CUỘC CHƠI
     QUIT // HẾT MỘT TRẬN ĐẤU
+    
+    
 }
