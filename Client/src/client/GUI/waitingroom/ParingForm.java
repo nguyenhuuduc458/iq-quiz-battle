@@ -131,6 +131,7 @@ public class ParingForm extends javax.swing.JFrame {
 
     // count down timer 
     private void countDownTimer() {
+        System.out.println("Start countdown");
         new Thread(() -> {
             CountDownTimer timer = new CountDownTimer();
             timer.startWithActionForClient(Const.WAIT_JOIN_INTERVAL, new Job() {
@@ -154,13 +155,13 @@ public class ParingForm extends javax.swing.JFrame {
                 public void doAfterCountdown() {
                     if (seconds == 0) {
                         lblLoadingImage.setVisible(false);
-                            try {
-                                sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.STOP_PAIRING, WaitingRoomForm.member.getId())));
-                                System.out.println("Yêu cầu bỏ người dùng khỏi pending queue được gửi ");
-                            } catch (IOException e) {
-                            } catch (NullPointerException e) {
-                                e.printStackTrace();
-                            }
+                        try {
+                            sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.STOP_PAIRING, WaitingRoomForm.member.getId())));
+                            System.out.println("Yêu cầu bỏ người dùng khỏi pending queue được gửi ");
+                        } catch (IOException e) {
+                        } catch (NullPointerException e) {
+                            e.printStackTrace();
+                        }
                         JOptionPane.showMessageDialog(null, "Không tìm được đối thủ", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
                         showOptionsDialog();
                         timeUp = true;
@@ -186,16 +187,15 @@ public class ParingForm extends javax.swing.JFrame {
                 this.competitor = new Gson().fromJson(response.getData(), MemberDTO.class);
                 showOpponentInfo(competitor);
                 this.dispose();
-                MatchingRoomForm form = new MatchingRoomForm();
-                form.setArguments(competitor);
-                new MatchingRoomForm().setVisible(true);
+                MatchingRoomForm form = new MatchingRoomForm(competitor);
+                form.setVisible(true);
             } else {
                 System.out.println("HEt gio receive");
             }
         }
     }
 
-     private void sendMessage(BufferedWriter send, String message) throws IOException {
+    private void sendMessage(BufferedWriter send, String message) throws IOException {
         String encryptData = new TripleDES().encrypt(message);
         send.write(encryptData);
         send.newLine();
@@ -213,7 +213,6 @@ public class ParingForm extends javax.swing.JFrame {
 ////        } catch (NullPointerException e) {
 ////        }
 //    }
-
     // show options dialog after the timer is 0s
     private void showOptionsDialog() {
         // custom options

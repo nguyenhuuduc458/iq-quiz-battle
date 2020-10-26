@@ -5,7 +5,7 @@
  */
 package Server.DAO;
 
-import com.utils.DTO.MatchDTO;
+import utils.DTO.MatchDTO;
 
 /**
  *

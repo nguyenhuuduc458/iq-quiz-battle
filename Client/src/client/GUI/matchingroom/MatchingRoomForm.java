@@ -22,6 +22,8 @@ import java.io.IOException;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.ButtonGroup;
@@ -50,9 +52,11 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     /**
      * Creates new form Demo
      */
-    public MatchingRoomForm() {
+    public MatchingRoomForm(MemberDTO competitor) {
+        setArguments(competitor);
         initComponents();
         customInitComponents();
+
     }
 
     /**
@@ -538,9 +542,22 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     }
 
     private void requestLoadQuestion(int position) {
+//        ExecutorService executor = Executors.newCachedThreadPool();
+//        executor.execute(() -> {
+//            try {
+//                RequestModel data = new RequestModel(Request.LOAD_QUESTION, String.valueOf(position));
+//                System.out.println("Request load lần " + position);
+//                sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
+//                receiveMessage(WaitingRoomForm.receive);
+//            } catch (IOException e) {
+//            } catch (NullPointerException e) {
+//            }
+//        });
+//        executor.shutdown();
         new Thread(() -> {
             try {
                 RequestModel data = new RequestModel(Request.LOAD_QUESTION, String.valueOf(position));
+                System.out.println("Gửi request load thêm câu hỏi" + MatchingRoomForm.currentQuestion);
                 sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
                 receiveMessage(WaitingRoomForm.receive);
             } catch (IOException e) {
@@ -561,7 +578,18 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             // 2. set text for question and answer
             setValueForQuestionAndAnswer(responseModel.getData());
 
-            // 3. start count down
+            // 3. waiting answer
+            new Thread(() -> {
+                try {
+                    receiveMessage(WaitingRoomForm.receive);
+                } catch (IOException ex) {
+                    Logger.getLogger(MatchingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
+                } catch (NullPointerException e) {
+
+                }
+            }).start();
+
+            // 4. start count down
             countDownTimer();
 
         } else if (responseModel.getType().equals(Request.ANSWER)) {
@@ -569,6 +597,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             MatchingRoomForm.opponentAnswerPosition = Integer.parseInt(data[0]);    // opponent's answer position
             MatchingRoomForm.pointUser2 = Integer.parseInt(data[1]); // opponent's scores
 
+            System.out.println("Answer of opponent: " + String.valueOf(data[0]));
         }
     }
 
@@ -612,18 +641,25 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 lblCountDownTimer.setText(time);
 
                 if (MatchingRoomForm.opponentAnswerPosition != 0 && MatchingRoomForm.timeAnswer1 != 0) {
-
+                    System.out.println("1. do during countdown");
                     // show the selected answer of opponent and update opponent's scores
                     showOppnentAnswer(MatchingRoomForm.opponentAnswerPosition);
                     try {
+                        System.out.println("Delay trong luồng của user: " + WaitingRoomForm.member.getFullName());
                         Thread.sleep(3000);
                     } catch (InterruptedException ex) {
                         Logger.getLogger(MatchingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
                     }
+
                     //reset timeAnswer1
                     MatchingRoomForm.timeAnswer1 = 0;
+
+                    // reset answer position of opponent
+                    MatchingRoomForm.opponentAnswerPosition = 0;
+
                     ++MatchingRoomForm.currentQuestion;
 
+                    System.out.println("-----Current question: " + MatchingRoomForm.currentQuestion + "của client: " + WaitingRoomForm.member.getFullName());
                     if (MatchingRoomForm.currentQuestion + 1 > Const.QUESTION_NUMBER) {
                         RequestModel request = new RequestModel(Request.QUIT, String.valueOf(pointUser1));
                         try {
@@ -634,7 +670,6 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                         requestLoadQuestion(MatchingRoomForm.currentQuestion);
                         System.out.println("Yêu cầu gửi thêm câu hỏi vị trí số " + MatchingRoomForm.currentQuestion + " khi nhận được câu trả lời của đối thủ");
                     }
-                    MatchingRoomForm.opponentAnswerPosition = 0; // reset answer position of opponent
                     return false;
                 }
                 return true;
@@ -642,9 +677,12 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
             @Override
             public void doAfterCountdown() {
+
                 if (MatchingRoomForm.opponentAnswerPosition == 0 && MatchingRoomForm.timeAnswer1 == 0) { // không nhận được câu trả lời của cả hai người chơi
+                    System.out.println("1. do after countdown ");
                     autoShowAnswer();
                     try {
+                        System.out.println("Delay trong luồng của người chơi " + WaitingRoomForm.member.getFullName());
                         Thread.sleep(2000);
                     } catch (InterruptedException ex) {
                         Logger.getLogger(MatchingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
@@ -662,12 +700,26 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                     }
                 } else if (MatchingRoomForm.timeAnswer1 == 0 && MatchingRoomForm.opponentAnswerPosition != 0) { // người chơi 2 có câu trả lời nhưng người chơi 1 không có
 
+                    System.out.println("2. do after countdown ");
+
                     // show the selected answer of opponent and update opponent's scores
                     showOppnentAnswer(MatchingRoomForm.opponentAnswerPosition);
+
+                    try {
+                        System.out.println("Delay trong luồng của người chơi " + WaitingRoomForm.member.getFullName());
+                        Thread.sleep(2000);
+                    } catch (InterruptedException ex) {
+                        Logger.getLogger(MatchingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
+                    }
 
                     //reset position answer of opponent
                     MatchingRoomForm.opponentAnswerPosition = 0;
                     ++MatchingRoomForm.currentQuestion;
+
+                    // send cancel waiting for another player 
+                    sendUserWithoutAnswerAndScore();
+
+                    // send request cancel waiting answer from opponent
                     if (MatchingRoomForm.currentQuestion + 1 > Const.QUESTION_NUMBER) {
                         RequestModel request = new RequestModel(Request.QUIT, String.valueOf(pointUser1));
                         try {
@@ -679,6 +731,15 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                         System.out.println("yêu cầu gửi thêm câu hỏi vị trí số " + MatchingRoomForm.currentQuestion + " khi bạn không có câu trả lời và đối thủ có câu trả lời");
                     }
                 } else if (MatchingRoomForm.opponentAnswerPosition == 0 && MatchingRoomForm.timeAnswer1 != 0) { // người choi 1 có câu trả lời nhưng người chơi hai không có
+
+                    System.out.println("3. do after countdown ");
+                    try {
+                        System.out.println("Delay trong luồng của người chơi " + WaitingRoomForm.member.getFullName());
+                        Thread.sleep(2000);
+                    } catch (InterruptedException ex) {
+                        Logger.getLogger(MatchingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    
                     MatchingRoomForm.timeAnswer1 = 0;
                     ++MatchingRoomForm.currentQuestion;
                     if (MatchingRoomForm.currentQuestion + 1 > Const.QUESTION_NUMBER) {
@@ -796,6 +857,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         }
         // auto show right ans
         autoShowAnswer();
+
         // update score 
         lblOpponentScore.setText(String.valueOf(MatchingRoomForm.pointUser2));
     }
@@ -850,23 +912,32 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     }
 
     private void sendUserAnswerAndScore(int number) {
-//        new Thread(() -> {
-        try {
+        new Thread(() -> {
+            try {
 
-            RequestModel data = new RequestModel(Request.ANSWER, String.valueOf(number) + ";" + String.valueOf(MatchingRoomForm.pointUser1));
-            sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
-            System.out.println("Gửi đáp án và điểm cho đối thủ: " + competitor.getFullName());
-            new Thread(() -> {
-                try {
-                    receiveMessage(WaitingRoomForm.receive);
-                } catch (IOException ex) {
-                    Logger.getLogger(MatchingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
-                }
-            }).start();
-        } catch (IOException ex) {
-        } catch (NullPointerException ex) {
-        }
-//        }).start();
+                RequestModel data = new RequestModel(Request.ANSWER, String.valueOf(number) + ";" + String.valueOf(MatchingRoomForm.pointUser1));
+                sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
+                System.out.println("Gửi đáp án và điểm cho đối thủ: " + competitor.getFullName());
+//                receiveMessage(WaitingRoomForm.receive);
+            } catch (IOException ex) {
+            } catch (NullPointerException ex) {
+            }
+        }).start();
+    }
+
+    //
+    private void sendUserWithoutAnswerAndScore() {
+        new Thread(() -> {
+            try {
+                // 0 là default no answer 
+                RequestModel data = new RequestModel(Request.ANSWER, String.valueOf(0) + ";" + String.valueOf(MatchingRoomForm.pointUser1));
+                sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
+                System.out.println("Gửi đáp án và điểm cho đối thủ: " + competitor.getFullName());
+                receiveMessage(WaitingRoomForm.receive);
+            } catch (IOException ex) {
+            } catch (NullPointerException ex) {
+            }
+        }).start();
     }
 
     /**
@@ -877,8 +948,8 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                MatchingRoomForm form = new MatchingRoomForm();
-                form.setVisible(true);
+//                MatchingRoomForm form = new MatchingRoomForm();
+//                form.setVisible(true);
             }
         });
     }

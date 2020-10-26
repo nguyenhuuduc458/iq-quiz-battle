@@ -6,18 +6,18 @@
 package Server.BUS;
 
 import Server.DAO.MatchDAO;
-import com.utils.DTO.MatchDTO;
+import utils.DTO.MatchDTO;
 
 /**
  *
  * @author nguyen huu duc
  */
 public class MatchBUS {
+    private MatchDAO matchDAO = new MatchDAO("tblmatch", MatchDTO.class);
     
-    private MatchDAO dao = new MatchDAO("tblmatch", MatchDTO.class);
     public boolean addItem(MatchDTO match) {
         try {
-            dao.insert(match);
+            matchDAO.insert(match);
             return true;
         } catch (Exception e) {
         }

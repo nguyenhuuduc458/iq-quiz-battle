@@ -75,12 +75,14 @@ public class SessionProfile extends Thread {
             updateInfo(responseModel);
             serverProcessor.broadcast(responseModel, getSessionProfile());
             serverProcessor.transitUndefineUser(getMember() == null ? null : getMember().getId(), getSessionProfile());
+          
             // khởi tạo trước kết quả trận đấu cho user
             while (true) {
                 try {
                     // encrypt data receive from client
+                    System.out.println("Trước khi nhận request từ client");
                     String encryptData = receive.readLine();
-
+                    System.out.println("Sau khi nhận request từ client");
                     // decrypt data 
                     String decryptData = new TripleDES().decrypt(encryptData);
                     RequestModel rq = gson.fromJson(decryptData, RequestModel.class);
@@ -105,7 +107,7 @@ public class SessionProfile extends Thread {
                         sendMessage(new ResponseModel(Request.LOAD_QUESTION,
                                 true,
                                 new Gson().toJson(loadNewQuestion(questionPosition))));
-
+//                        handleMatch(rq);
                     } else if (rq.getType().equals(Request.ANSWER)) {
                         // chuyển câu trả lời cho đối thủ
                         serverProcessor.broadcastMessageToCompetitor(competitor, new ResponseModel(Request.ANSWER, true, rq.getData()));
@@ -216,7 +218,6 @@ public class SessionProfile extends Thread {
                     flag++;
                 }
             }
-            return null;
         } catch (NullPointerException e) {
 
         } catch (Exception e) {
@@ -238,15 +239,15 @@ public class SessionProfile extends Thread {
     }
 
     // nhận câu trả lời của người chơi và chuyển cho đối thủ
-    public void handleMatch() throws IOException {
+//    public void handleMatch(RequestModel rq) throws IOException {
 //        while (true) {
 //            // encrypt data receive from client
-//            String encryptData = receive.readLine();
-//
-//            // decrypt data 
-//            String decryptData = new TripleDES().decrypt(encryptData);
-//            Gson parser = new Gson();
-//            RequestModel rq = parser.fromJson(decryptData, RequestModel.class);
+////            String encryptData = receive.readLine();
+////
+////            // decrypt data 
+////            String decryptData = new TripleDES().decrypt(encryptData);
+////            Gson parser = new Gson();
+////            RequestModel rq = parser.fromJson(decryptData, RequestModel.class);
 //            if (rq.getType().equals(Request.ANSWER)) {
 //                // chuyển câu trả lời cho đối thủ
 //                serverProcessor.broadcastMessageToCompetitor(competitor, new ResponseModel(Request.ANSWER, true, rq.getData()));
@@ -263,7 +264,7 @@ public class SessionProfile extends Thread {
 //                break;
 //            }
 //        }
-    }
+//    }
 
     /**
      * Update Info of undefine_user when login successfully;

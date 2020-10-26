@@ -13,14 +13,16 @@ import utils.Common.StringExtension;
 import utils.Env.Const;
 import com.google.gson.Gson;
 import com.sun.jmx.defaults.JmxProperties;
-import com.utils.DTO.MatchDTO;
+import utils.DTO.MatchDTO;
 
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
@@ -133,7 +135,7 @@ public class ServerMsgProcessor extends Thread {
         });
         service.shutdown();
     }
-    
+
     /**
      * Transit user from undefine to online user if userId != null and remove
      * otherwise
@@ -236,6 +238,7 @@ public class ServerMsgProcessor extends Thread {
                         true,
                         new Gson().toJson(SESSION_POOL.get(player2).getMember())),
                         SESSION_POOL.get(player1));
+                
                 broadcastMessageToOnlineUser(new ResponseModel(Request.PAIRING,
                         true,
                         new Gson().toJson(SESSION_POOL.get(player1).getMember())),
@@ -253,14 +256,13 @@ public class ServerMsgProcessor extends Thread {
                         .createSetOfQuestion(service.getSetOfQuestions());
                 SESSION_POOL.get(player2)
                         .createSetOfQuestion(service.getSetOfQuestions());
-                
+
                 // cập nhật mã của đối thủ cho người choi
                 updateCompetitorInfo(player1, player2);
                 updateCompetitorInfo(player2, player1);
-                
-                ServerMsgProcessor.PAIRING = false;
                 break;
             }
+            ServerMsgProcessor.PAIRING = false;
         }
     }
 
@@ -413,7 +415,9 @@ public class ServerMsgProcessor extends Thread {
         MatchResultBUS matchResultBUS = new MatchResultBUS();
 
         // tạo trận đấu
-        MatchDTO match = new MatchDTO(matchId, "Đấu giao hữu");
+        DateTime end_date = new CountDownTimer().getAutomicTime();
+        SimpleDateFormat format  = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss");
+        MatchDTO match = new MatchDTO(matchId, "Đấu giao hữu", format.format(end_date));
 
         // lưu thông tin trận đấu vào csdl trước
         matchBUS.addItem(match);

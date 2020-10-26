@@ -1,10 +1,17 @@
 package Server.BUS;
 
 import Server.DAO.MemberDAO;
+import com.google.gson.Gson;
+import java.util.ArrayList;
 import utils.DTO.MemberDTO;
 
 import java.util.Date;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import utils.Models.RankingModel;
+import java.util.stream.Collectors;
+import sun.applet.Main;
 
 public class MemberBUS {
 
@@ -48,7 +55,7 @@ public class MemberBUS {
     }
 
     public boolean updateItem(MemberDTO member) {
-         try {
+        try {
             memberDAO.update(member);
             return true;
         } catch (Exception e) {
@@ -64,8 +71,34 @@ public class MemberBUS {
             return false;
         }
     }
-    
+
     public ConcurrentHashMap<String, MemberDTO> getAll() {
         return members;
+    }
+
+    public List<RankingModel> getRank() {
+        List<MemberDTO> tempt = new ArrayList<MemberDTO>(members.values());
+        int[] point = {Integer.MIN_VALUE};
+        int[] no = {0};
+        int[] rank = {0};
+        List<RankingModel> ranks = tempt
+                .stream()
+                .sorted((pointUser1, pointUser2) -> pointUser2.getAccumulatePoint() - pointUser1.getAccumulatePoint())
+                .map((Function<? super MemberDTO, ? extends RankingModel>) p -> {
+                    ++no[0];
+                    if (point[0] != p.getAccumulatePoint()) {
+                        rank[0] = no[0];
+                    }
+                    return new RankingModel(p.getFirstname(), p.getLastname(), p.getBirthday(), point[0] = p.getAccumulatePoint(), rank[0]);
+                })
+                .collect(Collectors.toList());
+        return ranks;
+    }
+    
+    public static void main(String[] args) {
+        MemberBUS ser = new MemberBUS();
+        for (int i = 0 ; i < ser.getRank().size(); i++) {
+            System.out.println(new Gson().toJson(ser.getRank().get(i)));
+        }
     }
 }

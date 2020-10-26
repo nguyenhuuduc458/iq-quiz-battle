@@ -359,7 +359,6 @@ public class WaitingRoomForm extends javax.swing.JFrame {
 //                }
 
                 lblImageLoading.setVisible(false);
-                System.out.println("Start countdown");
                 switchForm();
 //                
 ////            }

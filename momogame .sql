@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th10 23, 2020 lúc 11:18 AM
+-- Thời gian đã tạo: Th10 26, 2020 lúc 01:26 PM
 -- Phiên bản máy phục vụ: 10.4.14-MariaDB
 -- Phiên bản PHP: 7.3.22
 
@@ -113,7 +113,8 @@ CREATE TABLE `tbliqquestion` (
 
 CREATE TABLE `tblmatch` (
   `id` varchar(255) NOT NULL,
-  `match_name` varchar(50) NOT NULL
+  `match_name` varchar(50) NOT NULL,
+  `end_date` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- --------------------------------------------------------
@@ -154,7 +155,8 @@ CREATE TABLE `tblmember` (
 --
 
 INSERT INTO `tblmember` (`id`, `username`, `password`, `firstname`, `lastname`, `sex`, `birthday`, `iq_point`, `accumulate_point`, `is_active`) VALUES
-('23ab15a2-ebac-4ca4-b572-d484b7b8c08d', 'nguyenhuuduc458@gmail.com', 'e10adc3949ba59abbe56e057f20f883e', 'Nguyễn', 'Hữu Đức', 'Nam', '21/10/2020', 0, 0, 1),
+('23ab15a2-ebac-4ca4-b572-d484b7b8c08d', 'nguyenhuuduc458@gmail.com', 'e10adc3949ba59abbe56e057f20f883e', 'Nguyễn', 'Hữu Đức', 'Nam', '21/10/2020', 0, 10, 1),
+('3df8b939-abed-44d4-9db7-de6717a06be3', 'mvhix9@gmail.com', 'e10adc3949ba59abbe56e057f20f883e', 'Mạc Vĩ', 'Hào', 'Nam', '20/02/1999', 0, 0, 1),
 ('f35734cf-0b30-4208-8a4a-dc3490a51d33', 'pmhien2703@gmail.com', 'e10adc3949ba59abbe56e057f20f883e', 'Phạm', 'Minh Hiển', 'Nam', '23/10/2020', 0, 0, 1);
 
 -- --------------------------------------------------------
@@ -201,8 +203,8 @@ CREATE TABLE `tblrule` (
 --
 
 INSERT INTO `tblrule` (`id`, `content`, `value`) VALUES
-('1d242de8-7177-4dd0-a349-db84ee158e21', 'QUESTION_NUMBER', 5),
-('b08e02e7-e9d0-493e-93d1-2193031d0d1b', 'TIME_ANSWER', 10),
+('1d242de8-7177-4dd0-a349-db84ee158e21', 'QUESTION_NUMBER', 3),
+('b08e02e7-e9d0-493e-93d1-2193031d0d1b', 'TIME_ANSWER', 5),
 ('c1dfbe52-ef49-4841-9e16-130567472be5', 'POINT_PLUS', 80);
 
 --
