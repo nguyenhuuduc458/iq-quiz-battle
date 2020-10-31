@@ -7,6 +7,8 @@ package Server;
 
 import Server.BUS.RuleBUS;
 import java.io.IOException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 
 /**
@@ -14,13 +16,25 @@ import java.io.IOException;
  * @author nguyen huu duc
  */
 public class Server {
-
-    public static void main(String[] args) throws IOException {
-        new ServerMsgProcessor().start();
-        new Server().init();
+    
+    public static volatile int ONLINE_USER;
+    
+    public void getOnlineUsersList() {
+        new Thread(() -> {
+            while(true) {
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ex) {
+                    Logger.getLogger(Server.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                ONLINE_USER = ServerMsgProcessor.SESSION_POOL.size();
+            }
+        }).start();
     }
     
-    public void init() {
-        new RuleBUS().updateRuleInFile();
+    
+    public static void main(String[] args) throws IOException {
+        new ServerMsgProcessor().start();
     }
+
  }

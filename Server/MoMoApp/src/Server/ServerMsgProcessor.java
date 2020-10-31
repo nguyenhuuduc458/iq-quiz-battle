@@ -4,6 +4,7 @@ import Server.BUS.MatchBUS;
 import Server.BUS.MatchResultBUS;
 import Server.BUS.MemberBUS;
 import Server.BUS.QuestionAndAnswerBUS;
+import Server.BUS.RuleBUS;
 import utils.DTO.MemberDTO;
 import utils.Interfaces.Request;
 import utils.Models.Account;
@@ -42,11 +43,9 @@ import utils.Interfaces.Job;
 
 public class ServerMsgProcessor extends Thread {
 
-    private static volatile ConcurrentHashMap<String, SessionProfile> SESSION_POOL = new ConcurrentHashMap<>();
-    private static volatile ConcurrentHashMap<String, String> PAIR_MATCH = new ConcurrentHashMap<>();
+    public static volatile ConcurrentHashMap<String, SessionProfile> SESSION_POOL = new ConcurrentHashMap<>();
     public static volatile ConcurrentLinkedQueue<String> PENDING_QUEUE = new ConcurrentLinkedQueue<>();
     private static volatile ConcurrentLinkedQueue<SessionProfile> UNDEFINED_QUEUE = new ConcurrentLinkedQueue<>();
-    public static volatile boolean PAIRING = false;
 
     public ServerMsgProcessor() {
         MemberBUS service = new MemberBUS();
@@ -68,6 +67,9 @@ public class ServerMsgProcessor extends Thread {
             System.out.println("Server start on port: " + serverSocket.getLocalPort());
             System.out.println("Waiting for client...");
 
+            // auto run pairing player after 1 seconds
+            pairing();
+
             // accept connection
             while (true) {
                 Socket socket = serverSocket.accept();
@@ -82,21 +84,10 @@ public class ServerMsgProcessor extends Thread {
         }
     }
 
-    /**
-     * get state of pending list
-     *
-     * @return state of pending list
-     */
     static boolean isPendingEmpty() {
         return PENDING_QUEUE.size() == 0;
     }
 
-    /**
-     * send message to user in undefine queue
-     *
-     * @param data to send for specific user
-     * @param sessionProfile thread of this user
-     */
     public void broadcast(ResponseModel data, SessionProfile sessionProfile) {
         for (SessionProfile session : UNDEFINED_QUEUE) {
             if (session == sessionProfile) {
@@ -105,12 +96,6 @@ public class ServerMsgProcessor extends Thread {
         }
     }
 
-    /**
-     * Broadcast message to online user
-     *
-     * @param data
-     * @param sessionProfile
-     */
     public void broadcastMessageToOnlineUser(ResponseModel data, SessionProfile sessionProfile) {
         ExecutorService service = Executors.newCachedThreadPool();
         service.execute(() -> {
@@ -124,26 +109,17 @@ public class ServerMsgProcessor extends Thread {
         service.shutdown();
     }
 
-    // broadcast message to competitor
     public void broadcastMessageToCompetitor(String competitorId, ResponseModel responseModel) {
         ExecutorService service = Executors.newCachedThreadPool();
         service.execute(() -> {
             SESSION_POOL.get(competitorId)
                     .getSessionProfile()
                     .sendMessage(responseModel);
-            System.out.println("Câu hỏi đã được gửi cho đối thủ");
         });
         service.shutdown();
     }
 
-    /**
-     * Transit user from undefine to online user if userId != null and remove
-     * otherwise
-     *
-     * @param memberId id of member
-     * @param sessionProfile thread of this user
-     */
-    public void transitUndefineUser(String memberId, SessionProfile sessionProfile) {
+    public void transitUndefineUserToOnline(String memberId, SessionProfile sessionProfile) {
         UNDEFINED_QUEUE.forEach(userThread -> {
             if (userThread == sessionProfile) {
                 if (memberId != null) {
@@ -154,11 +130,6 @@ public class ServerMsgProcessor extends Thread {
         });
     }
 
-    /**
-     * Transit user from online list to pending list before pairing
-     *
-     * @param data
-     */
     public void transitOnlineUserToPending(String data) {
         new Thread(() -> {
             MemberDTO member = new Gson().fromJson(data, MemberDTO.class);
@@ -172,98 +143,55 @@ public class ServerMsgProcessor extends Thread {
         }).start();
     }
 
-    /**
-     * pairing for player to join game
-     */
     public void pairing() {
-        System.out.println("ONLINE USER: " + SESSION_POOL.size());
-        System.out.println("PENDING_QUEUE: " + PENDING_QUEUE.size());
-//        CountDownTimer timer = new CountDownTimer();
-//        DateTime now = timer.getAutomicTime();
-//        DateTime deadline = timer.setStartCountDownAfter(1500);
-//
-//        // wait after 2 second in automic time before start timer to paring
-//        System.out.println("Waiting client to start count down");
-//        while (now.isBefore(deadline)) {
-//            now = timer.getAutomicTime();
-//        }
+        new Thread(() -> {
+            while (true) {
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ex) {
+                    Logger.getLogger(ServerMsgProcessor.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                while (PENDING_QUEUE.size() >= 2) {
+                    System.out.println("dang ghep cap");
+                    String player1 = PENDING_QUEUE.poll();
+                    String player2 = PENDING_QUEUE.poll();
+                    // gửi tin nhắn thông báo đối thủ cho hai người chơi
+                    broadcastMessageToOnlineUser(new ResponseModel(Request.PAIRING,
+                            true,
+                            new Gson().toJson(SESSION_POOL.get(player2).getMember())),
+                            SESSION_POOL.get(player1));
 
-        System.out.println("Start count down in server side: " + Thread.currentThread());
+                    broadcastMessageToOnlineUser(new ResponseModel(Request.PAIRING,
+                            true,
+                            new Gson().toJson(SESSION_POOL.get(player1).getMember())),
+                            SESSION_POOL.get(player2));
+                    String matchId = UUID.randomUUID().toString();
 
-//        //auto paring
-//        timer.startWithAction(Const.WAIT_JOIN_INTERVAL, new Job() {
-//
-//            @Override
-//            public boolean doDuringCountdown() {
-//                if (PENDING_QUEUE.size() >= 2) {
-//                    String player1 = PENDING_QUEUE.poll();
-//                    String player2 = PENDING_QUEUE.poll();
-//                    PAIR_MATCH.put(player1, player2);
-//                    // gửi tin nhắn thông báo đối thủ cho hai người chơi
-//                    broadcastMessageToOnlineUser(new ResponseModel(Request.PAIRING,
-//                            true,
-//                            new Gson().toJson(SESSION_POOL.get(player2).getMember())),
-//                            SESSION_POOL.get(player1));
-//                    broadcastMessageToOnlineUser(new ResponseModel(Request.PAIRING,
-//                            true,
-//                            new Gson().toJson(SESSION_POOL.get(player1).getMember())),
-//                            SESSION_POOL.get(player2));
-//                    String matchId = UUID.randomUUID().toString();
-//
-//                    //tạo mã trận đấu cho 2 người chơi
-//                    setMatchId(player1, matchId);
-//                    setMatchId(player2, matchId);
-//                    return false;
-//                }
-//               return true;
-//            }
-//
-//            @Override
-//            public void doAfterCountdown() {
-//                System.out.println("Stop count down in server side" + Thread.currentThread());
-//                while (!isPendingEmpty()) {
-//                    String playerId = PENDING_QUEUE.poll();
-//                    ResponseModel responseModel = new ResponseModel(Request.PAIRING, false, "Không tìm được cặp chơi quay lại sau");
-//                    broadcastMessageToOnlineUser(responseModel, SESSION_POOL.get(playerId));
-//                }
-//            }
-//        });
-        while (ServerMsgProcessor.PAIRING) {
-            while (PENDING_QUEUE.size() >= 2) {
-                String player1 = PENDING_QUEUE.poll();
-                String player2 = PENDING_QUEUE.poll();
-                PAIR_MATCH.put(player1, player2);
-                // gửi tin nhắn thông báo đối thủ cho hai người chơi
-                broadcastMessageToOnlineUser(new ResponseModel(Request.PAIRING,
-                        true,
-                        new Gson().toJson(SESSION_POOL.get(player2).getMember())),
-                        SESSION_POOL.get(player1));
-                
-                broadcastMessageToOnlineUser(new ResponseModel(Request.PAIRING,
-                        true,
-                        new Gson().toJson(SESSION_POOL.get(player1).getMember())),
-                        SESSION_POOL.get(player2));
-                String matchId = UUID.randomUUID().toString();
+                    //tạo mã trận đấu cho 2 người chơi
+                    setMatchId(player1, matchId);
+                    setMatchId(player2, matchId);
 
-                //tạo mã trận đấu cho 2 người chơi
-                setMatchId(player1, matchId);
-                setMatchId(player2, matchId);
+                    //truy cập dưới server lấy bộ câu hỏi cho người chơi
+                    final QuestionAndAnswerBUS service = new QuestionAndAnswerBUS();
+                    service.createSetOfQuestions();
+                    SESSION_POOL.get(player1)
+                            .getSessionProfile()
+                            .createSetOfQuestion(service.getSetOfQuestions());
+                    SESSION_POOL.get(player2)
+                            .getSessionProfile()
+                            .createSetOfQuestion(service.getSetOfQuestions());
 
-                //truy cập dưới server lấy bộ câu hỏi cho người chơi
-                final QuestionAndAnswerBUS service = new QuestionAndAnswerBUS();
-                service.createSetOfQuestions();
-                SESSION_POOL.get(player1)
-                        .createSetOfQuestion(service.getSetOfQuestions());
-                SESSION_POOL.get(player2)
-                        .createSetOfQuestion(service.getSetOfQuestions());
+                    // cập nhật mã của đối thủ trong luồng của người chơi
+                    updateCompetitorInfo(player1, player2);
+                    updateCompetitorInfo(player2, player1);
 
-                // cập nhật mã của đối thủ cho người choi
-                updateCompetitorInfo(player1, player2);
-                updateCompetitorInfo(player2, player1);
-                break;
+                    // tạo một trận đấu và lưu xuống csdl 
+                    MatchBUS matchBUS = new MatchBUS();
+                    MatchDTO match = new MatchDTO(matchId, "Đấu giao hữu");
+                    matchBUS.addItem(match);
+                }
             }
-            ServerMsgProcessor.PAIRING = false;
-        }
+        }).start();
     }
 
     public void updateCompetitorInfo(String userId, String competitorId) {
@@ -275,16 +203,6 @@ public class ServerMsgProcessor extends Thread {
         service.shutdown();
     }
 
-    public void playing() {
-
-    }
-
-    /**
-     * create OTP and send to client
-     *
-     * @param username
-     * @return
-     */
     public ResponseModel handleSendOTP(String username) {
         ResponseModel responseModel;
         ExecutorService service = Executors.newSingleThreadExecutor();
@@ -309,28 +227,19 @@ public class ServerMsgProcessor extends Thread {
         }
     }
 
-    /**
-     * successfully and false otherwise
-     *
-     * @param account : model account to contain username and password
-     * @return ResponseModel with status is true if the user is logged in
-     */
     public ResponseModel handleLogin(String account) {
         Account user = new Gson().fromJson(account, Account.class);
         MemberBUS service = new MemberBUS();
         MemberDTO member = service.loginCheck(user.getUsername(), user.getPassword());
         if (member != null) {
+            if (isOnlineUser(member.getId())) {
+                return new ResponseModel(Request.LOGIN, false, "Người dùng hiện đang online trên một thiết bị khác");
+            }
             return new ResponseModel(Request.LOGIN, true, new Gson().toJson(member));
         }
-        return new ResponseModel(Request.LOGIN, false, null);
+        return new ResponseModel(Request.LOGIN, false, "Đăng nhập thất bại thông tin tài khoản không đúng hoặc tài khoản bị khóa");
     }
 
-    /**
-     * add user in database
-     *
-     * @param data
-     * @return
-     */
     public ResponseModel handleRegister(String data) {
         Gson gson = new Gson();
         MemberDTO memberDTO = gson.fromJson(data, MemberDTO.class);
@@ -346,12 +255,6 @@ public class ServerMsgProcessor extends Thread {
         return new ResponseModel(Request.REGISTER, false, "Tài khoản không chứa nội dung hợp lệ vui lòng đăng kí lại");
     }
 
-    /**
-     * update info of user
-     *
-     * @param data
-     * @return
-     */
     public ResponseModel handleUpdateInfo(String data) {
         MemberDTO member = new Gson().fromJson(data, MemberDTO.class);
         MemberBUS service = new MemberBUS();
@@ -361,8 +264,24 @@ public class ServerMsgProcessor extends Thread {
             return new ResponseModel(Request.UPDATE_INFO, false, "Cập nhật thông tin thất bại");
         }
     }
+    
+    public void handleLogout(String userId) {
+        SESSION_POOL.remove(userId);
+    }
 
-    // set match id for player
+    public ResponseModel updateRuleInServerAndBroadcastToClient() {
+        // udpate rule in server
+        RuleBUS service = new RuleBUS();
+        service.updateRule();
+
+        //broadcast to client
+        ResponseModel responseModel = new ResponseModel(Request.UPDATE_RULE,
+                true,
+                new Gson().toJson(service.getRules())
+        );
+        return responseModel;
+    }
+
     public void setMatchId(String userId, String matchId) {
         ExecutorService service = Executors.newCachedThreadPool();
         service.execute(() -> {
@@ -373,60 +292,19 @@ public class ServerMsgProcessor extends Thread {
         service.shutdown();
     }
 
-    // tải một bộ câu hỏi cho một trận đấu và cập nhật vào ss profile của user: function này có thẻ được thay thé
-    public void loadSetOfQuestion(String matchId) {
-//        ExecutorService executor = Executors.newFixedThreadPool(5);
-//        executor.execute(() -> {
-//            for (String key : SESSION_POOL.keySet()) {
-//                if (SESSION_POOL.get(key).getResultDTO().getMatchId().equals(matchId)) {
-//                    QuestionAndAnswerBUS service = new QuestionAndAnswerBUS();
-//                    service.createSetOfQuestions();
-//                    SessionProfile profile = SESSION_POOL.get(key).getSessionProfile();
-//                    if (profile.setOfQuestions == null) {
-//                        profile.setOfQuestions = new ConcurrentHashMap<>();
-//                        profile.setOfQuestions.putAll(service.getSetOfQuestions());
-//                    } else {
-//                        profile.setOfQuestions.clear();
-//                        profile.setOfQuestions.putAll(service.getSetOfQuestions());
-//                    }
-//                    System.out.println("Bộ câu hỏi được tải lên thành công");
-//                    System.out.println("Số lượng câu hỏi là " + service.getSetOfQuestions().size());
-//                }
-//            }
-//        });
-//        executor.shutdown();
+    // lưu kết quả trận đấu xuống server
+    public void saveMatchResult(MatchResultDTO result) {
+        System.out.println("==============SAVE MATCH RESULT=============");
+        MatchResultBUS service = new MatchResultBUS();
+        if (service.addItem(result)) {
+            System.out.println("Thêm kết quả trận đấu thành công");
+        } else {
+            System.out.println("Thêm kết quả trận đấu thất bại");
+        }
     }
 
-    //tạo trận đấu và quả của trận đấu và lưu xuống csdl 
-    public void saveMatchResult(String matchId) {
-        List<MatchResultDTO> results = new ArrayList<>();
-        int flag = 0; // duyệt danh sách khi flag nhỏ hơn 2 nếu flag > 2 break vì một trận đấu chỉ có hai kết quả
-        for (String key : SESSION_POOL.keySet()) {
-            if (SESSION_POOL.get(key).getResultDTO().getMatchId().equals(matchId)) {
-                results.add(SESSION_POOL.get(key).getResultDTO());
-                flag++;
-            }
-            if (flag == 2) {
-                break;
-            }
-        }
-
-        MatchBUS matchBUS = new MatchBUS();
-        MatchResultBUS matchResultBUS = new MatchResultBUS();
-
-        // tạo trận đấu
-        DateTime end_date = new CountDownTimer().getAutomicTime();
-        SimpleDateFormat format  = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss");
-        MatchDTO match = new MatchDTO(matchId, "Đấu giao hữu", format.format(end_date));
-
-        // lưu thông tin trận đấu vào csdl trước
-        matchBUS.addItem(match);
-
-        // sau đó lưu kết quả của trận đấu vào csdl 
-        for (int i = 0; i < results.size(); i++) {
-            matchResultBUS.addItem(results.get(i));
-        }
+    public boolean isOnlineUser(String userId) {
+        return SESSION_POOL.containsKey(userId);
 
     }
-
 }

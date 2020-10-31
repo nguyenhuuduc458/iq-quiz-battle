@@ -276,7 +276,7 @@
             </Constraint>
           </Constraints>
         </Component>
-        <Component class="javax.swing.JLabel" name="lblImageLoading1">
+        <Component class="javax.swing.JLabel" name="lblImageLoading">
           <Properties>
             <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
               <Image iconType="3" name="/client/GUI/img/ajax-loader (1).gif"/>

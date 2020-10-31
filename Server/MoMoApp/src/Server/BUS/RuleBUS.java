@@ -16,14 +16,15 @@ import utils.Env.Const;
  */
 public class RuleBUS {
 
-    enum rule {
+    public static enum RuleEnum {
+
         TIME_ANSWER,
         QUESTION_NUMBER,
         POINT_PLUS,
     }
 
-    public static ConcurrentHashMap<String, RuleDTO> rules;
-    private RuleDAO dao = new RuleDAO("tblrule", RuleDTO.class);
+    public static volatile ConcurrentHashMap<String, RuleDTO> rules;
+    private RuleDAO ruleDAO = new RuleDAO("tblrule", RuleDTO.class);
 
     public RuleBUS() {
         loadData();
@@ -32,32 +33,53 @@ public class RuleBUS {
     public void loadData() {
         if (rules == null) {
             rules = new ConcurrentHashMap<>();
-            rules.putAll(dao.getAll());
+            rules.putAll(ruleDAO.getAll());
         } else {
             rules.clear();
             rules = new ConcurrentHashMap<>();
-            rules.putAll(dao.getAll());
+            rules.putAll(ruleDAO.getAll());
         }
     }
 
-    public void updateRuleInFile() {
+    public void updateRule() {
         rules.keySet().stream().forEach((key) -> {
-            if (rules.get(key).getContent().equals(rule.QUESTION_NUMBER.toString())) {
+            if (rules.get(key).getContent().equals(RuleEnum.QUESTION_NUMBER.toString())) {
                 Const.QUESTION_NUMBER = rules.get(key).getValue();
-            } else if (rules.get(key).getContent().equals(rule.POINT_PLUS.toString())) {
+            } else if (rules.get(key).getContent().equals(RuleEnum.POINT_PLUS.toString())) {
                 Const.POINT_PLUS = rules.get(key).getValue();
-            } else if (rules.get(key).getContent().equals(rule.TIME_ANSWER.toString())) {
+            } else if (rules.get(key).getContent().equals(RuleEnum.TIME_ANSWER.toString())) {
                 Const.TIME_ANSWER = rules.get(key).getValue();
             }
         });
     }
 
+    public ConcurrentHashMap<String, RuleDTO> getRules() {
+        return rules;
+    }
+    
+    public boolean ConfigureRule(RuleDTO rule) {
+//        try {
+//            ruleDAO.update(rule);
+//            return true;
+//        } catch (Exception e) {
+//            return true;
+//        }
+        try {
+            for (String key : rules.keySet()) {
+                 ruleDAO.update(rules.get(key));
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     public static void main(String[] args) {
         RuleBUS bus = new RuleBUS();
-        bus.updateRuleInFile();
+        bus.updateRule();
         System.out.println(Const.TIME_ANSWER);
         System.out.println(Const.QUESTION_NUMBER);
         System.out.println(Const.POINT_PLUS);
-        
+
     }
 }

@@ -11,16 +11,12 @@ import com.google.gson.GsonBuilder;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
-import java.util.Timer;
-import java.util.TimerTask;
-import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.swing.JOptionPane;
 import org.apache.commons.net.ntp.NTPUDPClient;
 import org.apache.commons.net.ntp.NtpV3Packet;
 import org.apache.commons.net.ntp.TimeInfo;
@@ -33,8 +29,12 @@ import utils.Interfaces.Job;
  */
 public class CountDownTimer {
 
-    private Timer timer;
-    private boolean isStop = false;
+    private volatile boolean pause = false;
+    private volatile boolean stop = false;
+
+    public void setStop(boolean stop) {
+        this.stop = stop;
+    }
 
     public CountDownTimer() {
 
@@ -64,22 +64,7 @@ public class CountDownTimer {
     }
 
     public void startWithAction(final int second, Job job) {
-//        stop();
-//        timer = new Timer();
-//        timer.scheduleAtFixedRate(new TimerTask() {
-//            int seconds = second;
-//            @Override
-//            public void run() {
-//                seconds--;
-//                if (seconds == 0) {
-//                    isStop = true;
-//                    job.doAfterCountdown();
-//                    stop();
-//                }
-//                job.doDuringCountdown();
-//            }
-//        }, 0, 1000);
-        ExecutorService executor = Executors.newFixedThreadPool(4);
+        ExecutorService executor = Executors.newFixedThreadPool(10);
         Future<Integer> result = executor.submit(() -> {
             int s = second;
             while (s >= 0) {
@@ -107,30 +92,24 @@ public class CountDownTimer {
     }
 
     public void startWithActionForClient(final int second, Job job) {
-//        stop();
-//        timer = new Timer();
-//        timer.scheduleAtFixedRate(new TimerTask() {
-//            int seconds = second;
-//            @Override
-//            public void run() {
-//                seconds--;
-//                if (seconds == 0) {
-//                    isStop = true;
-//                    job.doAfterCountdown();
-//                    stop();
-//                }
-//                job.doDuringCountdown();
-//            }
-//        }, 0, 1000);
         ExecutorService executor = Executors.newFixedThreadPool(4);
         Future<Integer> result = executor.submit(() -> {
             int s = second;
             while (s >= 0) {
                 s--;
-//                System.out.println(s);
                 Thread.sleep(1000);
                 boolean isRunning = job.doDuringCountdown();
                 if (!isRunning) {
+                    break;
+                }
+                synchronized (this) {
+                    if (pause) {
+                        System.out.println("Pause countdown ");
+                        wait();
+                    }
+                }
+                if (stop) {
+                    System.out.println("Stop countdown");
                     break;
                 }
                 if (s == 0) {
@@ -152,17 +131,21 @@ public class CountDownTimer {
         }
     }
 
-    public void stop() {
-        if (timer != null) {
-            timer.cancel();
-        }
-    }
-
-    public boolean getStatus() {
-        return isStop;
-    }
-
     public Gson getGsonSerializeDateTime() {
         return Converters.registerDateTime(new GsonBuilder()).create();
     }
+
+    public void setPause(boolean pause) {
+        new Thread(() -> {
+            if (pause) {
+                this.pause = pause;
+            } else {
+                this.pause = pause;
+                synchronized (this) {
+                    notifyAll();
+                }
+            }
+        }).start();
+    }
+
 }

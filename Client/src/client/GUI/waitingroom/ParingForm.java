@@ -118,6 +118,7 @@ public class ParingForm extends javax.swing.JFrame {
     private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
         this.dispose();
         new WaitingRoomForm().setVisible(true);
+        timeUp = true;
     }//GEN-LAST:event_formWindowClosing
 
     private void customInitComponents() {
@@ -147,7 +148,9 @@ public class ParingForm extends javax.swing.JFrame {
 //                        timer.stop();
                         return false;
                     }
-
+                    if(timeUp) {
+                        return false;
+                    }
                     return true;
                 }
 
@@ -190,7 +193,7 @@ public class ParingForm extends javax.swing.JFrame {
                 MatchingRoomForm form = new MatchingRoomForm(competitor);
                 form.setVisible(true);
             } else {
-                System.out.println("HEt gio receive");
+                System.out.println("Hết thời gian nhận");
             }
         }
     }
@@ -202,17 +205,6 @@ public class ParingForm extends javax.swing.JFrame {
         send.flush();
     }
 
-//    public void waitResponseFromServer() {
-//        try {
-////            while (time >= 0 || isPairingSuccess == false) {
-//            receiveMessage(WaitingRoomForm.receive);
-////            }
-//        } catch (IOException e) {
-//
-//        }
-////        } catch (NullPointerException e) {
-////        }
-//    }
     // show options dialog after the timer is 0s
     private void showOptionsDialog() {
         // custom options

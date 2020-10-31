@@ -111,7 +111,7 @@ public class Email extends Thread {
             System.out.println("message sent successfully");
             return true;
         } catch (MessagingException e) {
-            System.out.println("Error when sending messsage" + e.getMessage());
+            System.out.println("Error when sending Email: " + e.getMessage());
         }
         return false;
     }

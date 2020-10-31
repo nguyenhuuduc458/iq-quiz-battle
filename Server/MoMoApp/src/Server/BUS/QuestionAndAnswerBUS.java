@@ -54,13 +54,6 @@ public class QuestionAndAnswerBUS {
     }
 
     public LinkedHashMap<QuestionDTO, List<AnswerDTO>> getSetOfQuestions() {
-//        for (QuestionDTO key : setOfQuestions.keySet()) {
-//            System.out.println(key.getContent());
-//            System.out.println("Answer 1: " + setOfQuestions.get(key).get(0).getContent() + " status: " + setOfQuestions.get(key).get(0).isIsTrue());
-//            System.out.println("Answer 2: " + setOfQuestions.get(key).get(1).getContent() + " status: " + setOfQuestions.get(key).get(1).isIsTrue());
-//            System.out.println("Answer 3: " + setOfQuestions.get(key).get(2).getContent() + " status: " + setOfQuestions.get(key).get(2).isIsTrue());
-//            System.out.println("Answer 4: " + setOfQuestions.get(key).get(3).getContent() + " status: " + setOfQuestions.get(key).get(3).isIsTrue());
-//        }
         return setOfQuestions;
     }
 
@@ -76,4 +69,23 @@ public class QuestionAndAnswerBUS {
         return aw;
     }
 
+    public boolean addQuestion(QuestionDTO question) {
+        try {
+            questionDAO.insert(question);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+    
+    public boolean addAnswer(List<AnswerDTO> answers) {
+        try {
+            for(int i = 0; i < answers.size(); i++) {
+                answerDAO.insert(answers.get(i));
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
 }

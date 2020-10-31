@@ -8,11 +8,13 @@ package client.GUI.waitingroom;
 import client.GUI.main.LoginForm;
 import client.Socket.ClientManager;
 import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import java.awt.Component;
 import java.awt.Point;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
@@ -24,7 +26,9 @@ import javax.swing.SwingConstants;
 import org.joda.time.DateTime;
 import utils.Common.CountDownTimer;
 import utils.DTO.MemberDTO;
+import utils.DTO.RuleDTO;
 import utils.Encrypt.TripleDES;
+import utils.Env.Const;
 import utils.Interfaces.HandleMessage;
 import utils.Interfaces.Request;
 import utils.Models.RequestModel;
@@ -39,7 +43,13 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     public static volatile MemberDTO member;
     public static volatile BufferedReader receive;
     public static volatile BufferedWriter send;
-//    public static volatile boolean isLoop = true;
+
+    enum rule {
+
+        TIME_ANSWER,
+        QUESTION_NUMBER,
+        POINT_PLUS,
+    }
 
     /**
      * Creates new form Demo
@@ -303,6 +313,12 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         lblImageLoading.setVisible(false);
 
         lblUserFullName.setText(member == null ? "Unknown user" : member.getFullName());
+
+        // send reques update rule
+        new Thread(() -> {
+            requestUpdateRule();
+            responseUpdateRule();
+        }).start();
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -319,6 +335,12 @@ public class WaitingRoomForm extends javax.swing.JFrame {
 
         if (choice == JOptionPane.OK_OPTION) {
             this.dispose();
+            try {
+                RequestModel requestModel = new RequestModel(Request.LOGOUT, null);
+                sendMessage(WaitingRoomForm.send, new Gson().toJson(requestModel));
+            } catch (IOException ex) {
+                JOptionPane.showMessageDialog(null, "Không kết nối được với server");
+            }
             new LoginForm().setVisible(true);
         }
     }//GEN-LAST:event_btnCloseActionPerformed
@@ -331,8 +353,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
 
     public void sendMessage(BufferedWriter send, String message) throws IOException {
         System.out.println("vo send");
-        RequestModel rq = new RequestModel(Request.PAIRING, new Gson().toJson(member));
-        String encryptData = new TripleDES().encrypt(new Gson().toJson(rq));
+        String encryptData = new TripleDES().encrypt(message);
         send.write(encryptData);
         send.newLine();
         send.flush();
@@ -340,73 +361,67 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     }
 
     public void receiveMessage(BufferedReader receive) throws IOException {
-//        String decryptData = new TripleDES().decrypt(receive.readLine());
-//        ResponseModel response = new Gson().fromJson(decryptData, ResponseModel.class);
-//        if (decryptData != null) {
-            System.out.println("Vo receive");
-//            if (response.getType().equals(Request.DEADLINE_TIME)) {
-//                Gson gsonDeserialize = new CountDownTimer().getGsonSerializeDateTime();
-//                DateTime deadline = gsonDeserialize.fromJson(response.getData(), DateTime.class);
-//                DateTime now = new CountDownTimer().getAutomicTime();
-//                System.out.println("Waiting countdown");
-//
-//                while (now.isBefore(deadline)) {
-//                    now = new CountDownTimer().getAutomicTime();
-//                    if (now.isAfter(deadline)) {
-////                        isLoop = false;
-//                        break;
-//                    }
-//                }
-
-                lblImageLoading.setVisible(false);
-                switchForm();
-//                
-////            }
-//        } else {
-//            System.out.println("Chưa nhận được phản hồi từ client: ");
-//        }
+        lblImageLoading.setVisible(false);
+        switchForm();
     }
 
     public void doInBackground(BufferedWriter send, BufferedReader receive) {
-//        ExecutorService service = Executors.newFixedThreadPool(2);
-//        service.execute(new Runnable() {
-//
-//            @Override
-//            public void run() {
-//                 try {
-//                    sendMessage(send, null);
-//                } catch (IOException ex) {
-//                } catch(NullPointerException e){
-//                    
-//                }
-//            }
-//        });
-//         service.execute(new Runnable() {
-//
-//            @Override
-//            public void run() {
-//                 try {
-//                    receiveMessage(receive);
-//                } catch (IOException ex) {
-//                } catch(NullPointerException e){
-//                    
-//                }
-//            }
-//        });
         new Thread(() -> {
             try {
-                sendMessage(send, null);
+                RequestModel rq = new RequestModel(Request.PAIRING, new Gson().toJson(member));
+                sendMessage(send, new Gson().toJson(rq));
             } catch (IOException ex) {
+                JOptionPane.showMessageDialog(null, "Server đang trong trạng thái offline");
             }
         }).start();
         new Thread(() -> {
             try {
                 receiveMessage(receive);
             } catch (IOException ex) {
+                JOptionPane.showMessageDialog(null, "Server đang trong trạng thái offline");
             }
         }).start();
 
     }
+
+    public void requestUpdateRule() {
+        try {
+            RequestModel request = new RequestModel(Request.UPDATE_RULE, null);
+            String encryptData = new TripleDES().encrypt(new Gson().toJson(request));
+            send.write(encryptData);
+            send.newLine();
+            send.flush();
+        } catch (IOException ex) {
+            Logger.getLogger(WaitingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+
+    public void responseUpdateRule() {
+        try {
+            String response = new TripleDES().decrypt(WaitingRoomForm.receive.readLine());
+            ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
+            if (responseModel.getType().equals(Request.UPDATE_RULE)) {
+                //update rule in client
+                updateRule(new Gson().fromJson(responseModel.getData(), new TypeToken<ConcurrentHashMap<String, RuleDTO>>() {
+                }.getType()));
+                System.out.println("Update rule thành công");
+            }
+        } catch (Exception e) {
+        }
+    }
+
+    public void updateRule(ConcurrentHashMap<String, RuleDTO> rules) {
+        rules.keySet().stream().forEach((key) -> {
+            if (rules.get(key).getContent().equals(rule.QUESTION_NUMBER.toString())) {
+                Const.QUESTION_NUMBER = rules.get(key).getValue();
+            } else if (rules.get(key).getContent().equals(rule.POINT_PLUS.toString())) {
+                Const.POINT_PLUS = rules.get(key).getValue();
+            } else if (rules.get(key).getContent().equals(rule.TIME_ANSWER.toString())) {
+                Const.TIME_ANSWER = rules.get(key).getValue();
+            }
+        });
+    }
+
     private void topPanelMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_topPanelMousePressed
         mouseX = evt.getX();
         mouseY = evt.getY();
@@ -446,6 +461,12 @@ public class WaitingRoomForm extends javax.swing.JFrame {
 
     private void optLogoutActionPerformed(java.awt.event.ActionEvent evt) {
         this.dispose();
+        try {
+            RequestModel requestModel = new RequestModel(Request.LOGOUT, null);
+            sendMessage(WaitingRoomForm.send, new Gson().toJson(requestModel));
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(null, "Không kết nối được với server");
+        }
         new LoginForm().setVisible(true);
     }
 

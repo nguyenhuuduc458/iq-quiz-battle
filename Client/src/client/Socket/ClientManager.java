@@ -12,6 +12,7 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
+import java.net.ConnectException;
 import java.net.Socket;
 import java.net.UnknownHostException;
 import javax.swing.JOptionPane;
@@ -56,7 +57,6 @@ public class ClientManager {
     public void openConnection() {
         try {
             socket = new Socket(hostname, port);
-            socket.setKeepAlive(true);
 
             send = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
             receive = new BufferedReader(new InputStreamReader(socket.getInputStream()));
@@ -64,10 +64,12 @@ public class ClientManager {
             System.out.println("Connect to server: " + socket.getRemoteSocketAddress());
         } catch(UnknownHostException e) {
             System.out.println("Host không hợp lệ");
-            JOptionPane.showMessageDialog(null, "Host không hợp lệ vui lòng nhập lại địa chỉ ip");
-        }catch (IOException e) {
+            JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+        } catch(ConnectException e) {
             System.out.println("Server đang offline vui lòng truy cập lại sau: " + e.getMessage());
             JOptionPane.showMessageDialog(null, "Server đang offline vui lòng truy cập lại sau");
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
         } catch(NullPointerException e) {
             // do nothing 
         }

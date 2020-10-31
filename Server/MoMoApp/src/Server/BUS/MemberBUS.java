@@ -34,7 +34,6 @@ public class MemberBUS {
     }
 
     public MemberDTO loginCheck(String username, String password) {
-        System.out.println(members);
         for (String id : members.keySet()) {
             if (members.get(id).getUsername().equals(username)
                     && members.get(id).getPassword().equals(password)

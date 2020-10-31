@@ -12,7 +12,6 @@ public enum Request {
     
     PAIRING,
     STOP_PAIRING,
-    DEADLINE_TIME,
     
     TEST_IQ,
     SEARCH_RANK,

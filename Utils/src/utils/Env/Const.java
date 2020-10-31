@@ -28,8 +28,8 @@ public class Const {
 
     /*GAME RULE*/
     public static volatile int WAIT_JOIN_INTERVAL = 60;
-    public static volatile int TIME_ANSWER = 5;
-    public static volatile int QUESTION_NUMBER = 3;
+    public static volatile int TIME_ANSWER = 10;
+    public static volatile int QUESTION_NUMBER = 5;
     public static volatile int POINT_PLUS = 80;
     
 

@@ -13,8 +13,6 @@ import java.net.Socket;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import utils.Common.CountDownTimer;
 import utils.DTO.AnswerDTO;
 import utils.DTO.MatchResultDTO;
 import utils.DTO.QuestionDTO;
@@ -29,11 +27,11 @@ public class SessionProfile extends Thread {
     private ServerMsgProcessor serverProcessor;
 
     private boolean exit = false;
-    private static LinkedHashMap<QuestionDTO, List<AnswerDTO>> setOfQuestions;// bộ câu hỏi cho một lượt chơi
-    private String competitor; // id của đối thủ
+    private volatile LinkedHashMap<QuestionDTO, List<AnswerDTO>> setOfQuestions;// bộ câu hỏi cho một lượt chơi
+    private volatile String competitor; // id của đối thủ
 
     // khởi tạo kết quả trận đấu cho user
-    private MatchResultDTO resultDTO;
+    private volatile MatchResultDTO resultDTO;
 
     public SessionProfile(Socket socket, ServerMsgProcessor serverProcessor) {
         this.socket = socket;
@@ -68,83 +66,78 @@ public class SessionProfile extends Thread {
     public void dispatcher(String request) {
         Gson gson = new Gson();
         RequestModel requestModel = gson.fromJson(request, RequestModel.class);
-        ResponseModel responseModel;
-        if (requestModel.getType().equals(Request.LOGIN)) {
-            System.out.println(requestModel.getData());
-            responseModel = serverProcessor.handleLogin(requestModel.getData());
-            updateInfo(responseModel);
-            serverProcessor.broadcast(responseModel, getSessionProfile());
-            serverProcessor.transitUndefineUser(getMember() == null ? null : getMember().getId(), getSessionProfile());
-          
-            // khởi tạo trước kết quả trận đấu cho user
-            while (true) {
-                try {
-                    // encrypt data receive from client
-                    String encryptData = receive.readLine();
-                   
-                    // decrypt data 
-                    String decryptData = new TripleDES().decrypt(encryptData);
-                    RequestModel rq = gson.fromJson(decryptData, RequestModel.class);
+        switch (requestModel.getType()) {
+            case LOGIN: {
+                handleLogin(requestModel.getData());
+                while (true) {
+                    try {
+                        // encrypt data receive from client
+                        String encryptData = receive.readLine();
 
-                    if (rq.getType().equals(Request.PAIRING)) {
-                        serverProcessor.transitOnlineUserToPending(rq.getData()); // data: memberDTO;
-                        ServerMsgProcessor.PAIRING = true;
-                        serverProcessor.pairing();
+                        // decrypt data 
+                        String decryptData = new TripleDES().decrypt(encryptData);
+                        RequestModel rq = gson.fromJson(decryptData, RequestModel.class);
 
-                    } else if (rq.getType().equals(Request.STOP_PAIRING)) {
-                        ServerMsgProcessor.PENDING_QUEUE.remove(rq.getData());
-                        ServerMsgProcessor.PAIRING = false;
-                        System.out.println("User: " + rq.getData() + " được remove khỏi pending queue");
+                        switch (rq.getType()) {
+                            case PAIRING:
+                                handleParing(rq.getData());
+                                break;
+                            case STOP_PAIRING:
+                                handleStopPairing(rq.getData());
+                                break;
+                            case LOAD_QUESTION:
+                                handleLoadQuestion(rq.getData());
+                                break;
+                            case ANSWER:
+                                handleAnswer(rq.getData());
+                                break;
+                            case QUIT:
+                                handleQuit(rq.getData());
+                                break;
+                            case GIVE_UP:
+                                handleQuit(rq.getData());
+                                handleGiveUp();
+                                break;
+                            case UPDATE_INFO:
+                                handleUpdateInfo(rq.getData());
+                                break;
+                            case UPDATE_RULE:
+                                handleUpdateRule();
+                                break;
+                            case LOGOUT:
+                                handleLogout();
+                                break;
+                            default:
+                                System.out.println("Unkown request");
+                        }
+                        if (rq.getType().equals(Request.LOGOUT)) {
+                            break;
+                        }
+                    } catch (IOException e) {
 
-                    } else if (rq.getType().equals(Request.LOAD_QUESTION)) {
-                        int questionPosition = Integer.parseInt(rq.getData());
-                        sendMessage(new ResponseModel(Request.LOAD_QUESTION,
-                                true,
-                                new Gson().toJson(loadNewQuestion(questionPosition))));
-                    } else if (rq.getType().equals(Request.ANSWER)) {
-                        // chuyển câu trả lời cho đối thủ
-                        serverProcessor.broadcastMessageToCompetitor(competitor, new ResponseModel(Request.ANSWER, true, rq.getData()));
+                    } catch (NullPointerException e) {
 
-                    } else if (rq.getType().equals(Request.QUIT)) {
-                        int point = new Gson().fromJson(rq.getData(), new TypeToken<Integer>() {
-                        }.getType());
-                        resultDTO.setTotalPoint(point);
-                        //serverProcessor.saveMatchResult(resultDTO.getMatchId());// lưu giữ lại kết quả của trận đấu
+                    } catch (UnknownError e) {
 
-                    } else if (rq.getType().equals(Request.UPDATE_INFO)) {
-                        setNewInfo(rq.getData());
-                        ResponseModel data = serverProcessor.handleUpdateInfo(rq.getData());
-                        serverProcessor.broadcastMessageToOnlineUser(data, getSessionProfile());
-
-                    } else if (rq.getType().equals(Request.LOGOUT)) {
-//                        removeOnlineUser();
-                        break;
                     }
-
-                } catch (IOException e) {
-
-                } catch (NullPointerException e) {
-
-                } catch (UnknownError e) {
-
                 }
+                break;
             }
-        } else if (requestModel.getType().equals(Request.SEND_OTP)) {
-            responseModel = serverProcessor.handleSendOTP(requestModel.getData());
-            serverProcessor.broadcast(responseModel, getSessionProfile());
-            serverProcessor.transitUndefineUser(null, getSessionProfile());
-
-        } else if (requestModel.getType().equals(Request.REGISTER)) {
-            responseModel = serverProcessor.handleRegister(requestModel.getData());
-            serverProcessor.broadcast(responseModel, getSessionProfile());
-            serverProcessor.transitUndefineUser(null, getSessionProfile());
+            case SEND_OTP:
+                handleSendOtp(requestModel.getData());
+                break;
+            case REGISTER:
+                handleRegister(requestModel.getData());
+                break;
+            default:
+                System.out.println("Unknown request");
         }
 
     }
 
     public void sendMessage(ResponseModel responseModel) {
         Gson gson = new Gson();
-        // encypt data to send to client
+        // encypt data and send to client
         String data = new TripleDES().encrypt(gson.toJson(responseModel));
         try {
             if (socket.isConnected()) {
@@ -152,10 +145,10 @@ public class SessionProfile extends Thread {
                 send.newLine();
                 send.flush();
             } else {
-                System.out.println("Không kết nối được với client" + getMember().getFullName());
+                System.out.println("Không kết nối được với client " + member.getFullName());
             }
         } catch (IOException e) {
-            System.err.println("Error when sending message to client: " + e.getMessage());
+            System.out.println("Error when sending message to client: " + member.getFullName() + " " + e.getMessage());
         }
     }
 
@@ -179,12 +172,11 @@ public class SessionProfile extends Thread {
         return resultDTO;
     }
 
-    // cập nhật mã cho trận đấu
-    public void setMatchId(String id) {
+    // cập nhật mã cho kết quả trận đấu
+    public void setMatchId(String matchId) {
         if (resultDTO == null) {
-            resultDTO = new MatchResultDTO(UUID.randomUUID().toString(), member.getId());
+            resultDTO = new MatchResultDTO(UUID.randomUUID().toString(), member.getId(), matchId);
         }
-        resultDTO.setMatchId(id);
     }
 
     // lưu giữ lại id của đối thủ
@@ -194,18 +186,17 @@ public class SessionProfile extends Thread {
 
     // tải từng câu hỏi lên cho người chơi
     public QuestionModel loadNewQuestion(int position) {
-        System.out.println("Load question số " + position + " trong luồng của user" + member.getFullName());
+        System.out.println("Số lượng câu hỏi trong luồng của user: " + member.getFullName() + " là: " + setOfQuestions.size());
         try {
             int flag = 0;
             for (QuestionDTO question : setOfQuestions.keySet()) {
                 if (flag == position) {
-//                    System.out.println("Câu hỏi ở vị trí số: " + flag);
                     List<AnswerDTO> answers = setOfQuestions.get(question);
                     QuestionModel model = new QuestionModel();
-//                    System.out.println("Session Profile load new question: " + question.getContent() + " in thread of user " + member.getFullName());
                     model.setQuestion(question);
                     model.setAnswer(answers);
                     model.findRighAnswer();
+                    System.out.println("Load question số " + position + " trong luồng của user " + member.getFullName() + " nội dung " + question.getContent());
                     return model;
                 } else {
                     flag++;
@@ -219,6 +210,7 @@ public class SessionProfile extends Thread {
         return null;
     }
 
+    // lưu bộ câu hỏi trong luồng của từng user
     public void createSetOfQuestion(LinkedHashMap<QuestionDTO, List<AnswerDTO>> setOfQuestions) {
         System.out.println("============ Bộ câu hỏi trong luồng của user: " + member.getFullName() + " ==============");
         this.setOfQuestions = setOfQuestions;
@@ -231,50 +223,114 @@ public class SessionProfile extends Thread {
         }
     }
 
-    // nhận câu trả lời của người chơi và chuyển cho đối thủ
-//    public void handleMatch(RequestModel rq) throws IOException {
-//        while (true) {
-//            // encrypt data receive from client
-////            String encryptData = receive.readLine();
-////
-////            // decrypt data 
-////            String decryptData = new TripleDES().decrypt(encryptData);
-////            Gson parser = new Gson();
-////            RequestModel rq = parser.fromJson(decryptData, RequestModel.class);
-//            if (rq.getType().equals(Request.ANSWER)) {
-//                // chuyển câu trả lời cho đối thủ
-//                serverProcessor.broadcastMessageToCompetitor(competitor, new ResponseModel(Request.ANSWER, true, rq.getData()));
-//            } else if (rq.getType().equals(Request.LOAD_QUESTION)) {
-//                int questionPosition = Integer.parseInt(rq.getData());
-//                sendMessage(new ResponseModel(Request.LOAD_QUESTION,
-//                        true,
-//                        new Gson().toJson(loadNewQuestion(question))));
-//            } else if (rq.getType().equals(Request.QUIT)) {
-//                int point = new Gson().fromJson(rq.getData(), new TypeToken<Integer>() {
-//                }.getType());
-//                resultDTO.setTotalPoint(point);
-//                //serverProcessor.saveMatchResult(resultDTO.getMatchId());// lưu giữ lại kết quả của trận đấu
-//                break;
-//            }
-//        }
-//    }
-
     /**
      * Update Info of undefine_user when login successfully;
      */
-    public void updateInfo(ResponseModel responseModel) {
-        if (responseModel.getData() != null) {
-            setMember(new Gson().fromJson(responseModel.getData(), MemberDTO.class));
+    public void updateInfo(String data) {
+        if (data != null) {
+            setMember(new Gson().fromJson(data, MemberDTO.class));
         }
     }
 
-    // cập nhật lại thông tin người dùng khi người dùng thay đổi thông tin 
-    public void setNewInfo(String data) {
-        MemberDTO member = new Gson().fromJson(data, MemberDTO.class);
-        if (this.member != null) {
-            this.member = null;
-            this.member = member;
+    public void handleParing(String data) {
+        serverProcessor.transitOnlineUserToPending(data); // data: memberDTO;
+    }
+
+    public void handleStopPairing(String data) {
+        ServerMsgProcessor.PENDING_QUEUE.remove(data); // data: user id
+        System.out.println("User: " + data + " được remove khỏi pending queue");
+    }
+
+    public void handleLoadQuestion(String data) {
+        String[] input = data.split(";");
+        int questionPosition = Integer.parseInt(input[0]);
+        int currentPoint = Integer.parseInt(input[1]); // current point of user after answer question
+
+        // save currentPoint
+        resultDTO.setTotal_point(currentPoint);
+
+        //send question to client 
+        sendMessage(new ResponseModel(Request.LOAD_QUESTION,
+                true,
+                new Gson().toJson(loadNewQuestion(questionPosition))));
+    }
+
+    public void handleAnswer(String data) {
+        // chuyển câu trả lời cho đối thủ
+        serverProcessor.broadcastMessageToCompetitor(competitor, new ResponseModel(Request.ANSWER, true, data));
+    }
+
+    public void handleQuit(String data) {
+        String[] input = data.split(";");
+        int point = new Gson().fromJson(input[0], new TypeToken<Integer>() {
+        }.getType());
+        boolean isWinnner = new Gson().fromJson(input[1], new TypeToken<Boolean>() {
+        }.getType());
+
+        // update new point
+        resultDTO.setTotal_point(point);
+
+        // update accumulate point of user
+        int oldAccumulatePoint = member.getAccumulatePoint();
+        System.out.println("Điểm trước khi chơi của user" + member.getFullName() + " " + oldAccumulatePoint);
+        int newAccumulatePoint = resultDTO.getTotal_point() + oldAccumulatePoint;
+        System.out.println("Điểm sau khi chơi của user" + member.getFullName() + " " + newAccumulatePoint);
+        member.setAccumulatePoint(newAccumulatePoint);
+
+        // save new user point to db
+        serverProcessor.handleUpdateInfo(new Gson().toJson(member));
+
+        // save match result to db
+        resultDTO.setResult(isWinnner);
+        resultDTO.setTotal_point(point);
+        serverProcessor.saveMatchResult(resultDTO);
+    }
+
+    public void handleGiveUp() {
+        //broadcast message to inform give up for opponenent
+        ResponseModel message = new ResponseModel(Request.GIVE_UP, true, "Đối thủ " + member.getFullName() + " đã thoát khỏi trận đấu");
+        serverProcessor.broadcastMessageToCompetitor(competitor, message);
+    }
+
+    public void handleUpdateInfo(String data) {
+        updateInfo(data);
+        ResponseModel responseModel = serverProcessor.handleUpdateInfo(data);
+        serverProcessor.broadcastMessageToOnlineUser(responseModel, getSessionProfile());
+    }
+
+    public void handleUpdateRule() {
+        ResponseModel updateResponse = serverProcessor.updateRuleInServerAndBroadcastToClient();
+        sendMessage(updateResponse);
+    }
+
+    public void handleRegister(String data) {
+        ResponseModel responseModel = serverProcessor.handleRegister(data);
+        serverProcessor.broadcast(responseModel, getSessionProfile());
+        serverProcessor.transitUndefineUserToOnline(null, getSessionProfile());
+    }
+
+    public void handleSendOtp(String data) {
+        ResponseModel responseModel = serverProcessor.handleSendOTP(data);
+        serverProcessor.broadcast(responseModel, getSessionProfile());
+        serverProcessor.transitUndefineUserToOnline(null, getSessionProfile());
+    }
+
+    public void handleLogin(String data) {
+        ResponseModel responseModel = serverProcessor.handleLogin(data);
+        if (responseModel.isStatus() && responseModel.getType().equals(Request.LOGIN)) {
+            // cập nhật thông tin người dùng trong session profile 
+            updateInfo(responseModel.getData());
         }
+
+        System.out.println("User: " + member.getFullName() + " is online");
+        serverProcessor.broadcast(responseModel, getSessionProfile());
+        serverProcessor.transitUndefineUserToOnline(responseModel.isStatus() ? getMember().getId() : null, getSessionProfile());
+    }
+
+    public void handleLogout() {
+        serverProcessor.handleLogout(member.getId());
+        closeConnection();
+        System.out.println("Member " + member.getFullName() + " has been removed from online list");
     }
 
     public void closeConnection() {

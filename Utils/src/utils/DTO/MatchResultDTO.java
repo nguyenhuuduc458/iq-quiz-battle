@@ -1,51 +1,60 @@
 package utils.DTO;
 
 public class MatchResultDTO {
-    private String resultId;
-    private String memberId;
-    private double totalPoint;
+    private String id;
+    private String member_id;
+    private String match_id;
+    private int  total_point;
     private boolean result;
-    private String matchId;
 
     public MatchResultDTO() {
     }
 
-    public MatchResultDTO(String resultId, String memberId) {
-        this.resultId = resultId;
-        this.memberId = memberId;
-    }
-
-    
-    public MatchResultDTO(String resultId, String memberId, double totalPoint, boolean result, String matchId) {
-        this.resultId = resultId;
-        this.memberId = memberId;
-        this.totalPoint = totalPoint;
+    public MatchResultDTO(String id, String member_id, String match_id, int  total_point, boolean result) {
+        this.id = id;
+        this.member_id = member_id;
+        this.match_id = match_id;
+        this.total_point = total_point;
         this.result = result;
-        this.matchId = matchId;
     }
 
-    public String getResultId() {
-        return resultId;
+    public MatchResultDTO(String id, String member_id, String match_id) {
+        this.id = id;
+        this.member_id = member_id;
+        this.match_id = match_id;
     }
 
-    public void setResultId(String resultId) {
-        this.resultId = resultId;
+   
+    public String getId() {
+        return id;
     }
 
-    public String getMemberId() {
-        return memberId;
+    public void setId(String id) {
+        this.id = id;
     }
 
-    public void setMemberId(String memberId) {
-        this.memberId = memberId;
+    public String getMember_id() {
+        return member_id;
     }
 
-    public double getTotalPoint() {
-        return totalPoint;
+    public void setMember_id(String member_id) {
+        this.member_id = member_id;
     }
 
-    public void setTotalPoint(double totalPoint) {
-        this.totalPoint = totalPoint;
+    public String getMatch_id() {
+        return match_id;
+    }
+
+    public void setMatch_id(String match_id) {
+        this.match_id = match_id;
+    }
+
+    public int  getTotal_point() {
+        return total_point;
+    }
+
+    public void setTotal_point(int  total_point) {
+        this.total_point = total_point;
     }
 
     public boolean isResult() {
@@ -56,13 +65,6 @@ public class MatchResultDTO {
         this.result = result;
     }
 
-    public String getMatchId() {
-        return matchId;
-    }
-
-    public void setMatchId(String matchId) {
-        this.matchId = matchId;
-    }
-
+  
     
 }

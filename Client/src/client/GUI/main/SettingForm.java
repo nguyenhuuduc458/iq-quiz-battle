@@ -27,13 +27,14 @@ import utils.Models.ResponseModel;
  *
  * @author nguyen huu duc
  */
-public class SettingForms extends javax.swing.JFrame {
+public class SettingForm extends javax.swing.JFrame {
 
     /**
      * Creates new form SettingForms
      */
-    public SettingForms() {
+    public SettingForm() {
         initComponents();
+        customInitComponents();
     }
 
     /**
@@ -51,7 +52,8 @@ public class SettingForms extends javax.swing.JFrame {
         lblPort = new javax.swing.JLabel();
         lblHostname = new javax.swing.JLabel();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setAutoRequestFocus(false);
 
         txtPort.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtPort.setForeground(new java.awt.Color(204, 204, 204));
@@ -105,15 +107,15 @@ public class SettingForms extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(122, 122, 122)
-                        .addComponent(btnConfirm))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(78, 78, 78)
+                        .addGap(85, 85, 85)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(txtPort, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(lblHostname)
                             .addComponent(lblPort)
-                            .addComponent(txtHostname, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                            .addComponent(txtHostname, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(131, 131, 131)
+                        .addComponent(btnConfirm)))
                 .addContainerGap(85, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -139,8 +141,8 @@ public class SettingForms extends javax.swing.JFrame {
         // general setting
         setTitle("Cài đặt");
         setLocationRelativeTo(null);
-        
     }
+    
     private void txtPortFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtPortFocusGained
         if (txtPort.getText().equalsIgnoreCase("Nhập port")) {
             txtPort.setText("");
@@ -157,10 +159,11 @@ public class SettingForms extends javax.swing.JFrame {
 
     private void btnConfirmActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConfirmActionPerformed
         // TODO add your handling code here:
-        hostname = txtHostname.getText();
-        port = Integer.parseInt(txtPort.getText());
         
         if (validateInput()) {
+            hostname = txtHostname.getText();
+            port = Integer.parseInt(txtPort.getText());
+            
             // update value in const file  
             Const.HOSTNAME = hostname;
             Const.PORT = port;
@@ -229,20 +232,21 @@ public class SettingForms extends javax.swing.JFrame {
                 }
             }
         } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(SettingForms.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(SettingForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(SettingForms.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(SettingForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(SettingForms.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(SettingForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(SettingForms.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(SettingForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
+        //</editor-fold>
         //</editor-fold>
 
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                new SettingForms().setVisible(true);
+                new SettingForm().setVisible(true);
             }
         });
     }
