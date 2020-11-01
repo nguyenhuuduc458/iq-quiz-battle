@@ -6,6 +6,7 @@
 package Server.BUS;
 
 import Server.DAO.MatchResultDAO;
+import java.util.List;
 import utils.DTO.MatchResultDTO;
 
 /**
@@ -14,6 +15,9 @@ import utils.DTO.MatchResultDTO;
  */
 public class MatchResultBUS {
     private MatchResultDAO dao = new MatchResultDAO("tblmatchresult", MatchResultDTO.class);
+    public MatchResultBUS() {
+        
+    }
     public boolean addItem(MatchResultDTO resultDTO) {
         try {
             dao.insert(resultDTO);
@@ -21,5 +25,13 @@ public class MatchResultBUS {
         } catch (Exception e) {
         }
         return false;
+    }
+    
+    public List<MatchResultDTO> getList() {
+        try {
+           return  dao.getList();
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

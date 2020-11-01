@@ -10,53 +10,43 @@ package utils.Models;
  * @author nguyen huu duc
  */
 public class RankingModel {
-    private String firstname;
-    private String lastname;
-    private String birthday;
-
-    public RankingModel(String firstname, String lastname, String birthday, int totalPoint, int rank) {
-        this.firstname = firstname;
-        this.lastname = lastname;
-        this.birthday = birthday;
-        this.totalPoint = totalPoint;
-        this.rank = rank;
-    }
-
-    public String getBirthday() {
-        return birthday;
-    }
-
-    public void setBirthday(String birthday) {
-        this.birthday = birthday;
-    }
-    private int totalPoint;
+    private String id;
+    private String fullname;
+    private int accumulatePoint;
     private int rank;
 
     public RankingModel() {
     }
 
-    public String getFirstname() {
-        return firstname;
+    public RankingModel(String id, String fullname, int accumulatePoint, int rank) {
+        this.id = id;
+        this.fullname = fullname;
+        this.accumulatePoint = accumulatePoint;
+        this.rank = rank;
     }
 
-    public void setFirstname(String firstname) {
-        this.firstname = firstname;
+    public String getId() {
+        return id;
     }
 
-    public String getLastname() {
-        return lastname;
+    public void setId(String id) {
+        this.id = id;
     }
 
-    public void setLastname(String lastname) {
-        this.lastname = lastname;
+    public String getFullname() {
+        return fullname;
     }
 
-    public int getTotalPoint() {
-        return totalPoint;
+    public void setFullname(String fullname) {
+        this.fullname = fullname;
     }
 
-    public void setTotalPoint(int totalPoint) {
-        this.totalPoint = totalPoint;
+    public int getAccumulatePoint() {
+        return accumulatePoint;
+    }
+
+    public void setAccumulatePoint(int accumulatePoint) {
+        this.accumulatePoint = accumulatePoint;
     }
 
     public int getRank() {
@@ -66,5 +56,6 @@ public class RankingModel {
     public void setRank(int rank) {
         this.rank = rank;
     }
+    
     
 }

@@ -1,5 +1,7 @@
 package Server;
 
+import Server.BUS.MatchResultBUS;
+import Server.BUS.MemberBUS;
 import utils.DTO.MemberDTO;
 import utils.Interfaces.Request;
 import utils.Models.RequestModel;
@@ -10,6 +12,7 @@ import com.google.gson.reflect.TypeToken;
 
 import java.io.*;
 import java.net.Socket;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.UUID;
@@ -17,22 +20,24 @@ import utils.DTO.AnswerDTO;
 import utils.DTO.MatchResultDTO;
 import utils.DTO.QuestionDTO;
 import utils.Models.QuestionModel;
+import utils.Models.RankingModel;
+import utils.Models.UserDetailModel;
 
 public class SessionProfile extends Thread {
-
+    
     private MemberDTO member;
     private Socket socket;
     private BufferedReader receive;
     private BufferedWriter send;
     private ServerMsgProcessor serverProcessor;
-
+    
     private boolean exit = false;
     private volatile LinkedHashMap<QuestionDTO, List<AnswerDTO>> setOfQuestions;// bộ câu hỏi cho một lượt chơi
     private volatile String competitor; // id của đối thủ
 
     // khởi tạo kết quả trận đấu cho user
     private volatile MatchResultDTO resultDTO;
-
+    
     public SessionProfile(Socket socket, ServerMsgProcessor serverProcessor) {
         this.socket = socket;
         this.serverProcessor = serverProcessor;
@@ -53,7 +58,7 @@ public class SessionProfile extends Thread {
 
             // decrypt data 
             String decryptData = new TripleDES().decrypt(encryptData);
-
+            
             dispatcher(decryptData);
         } catch (IOException e) {
             e.printStackTrace();
@@ -77,7 +82,7 @@ public class SessionProfile extends Thread {
                         // decrypt data 
                         String decryptData = new TripleDES().decrypt(encryptData);
                         RequestModel rq = gson.fromJson(decryptData, RequestModel.class);
-
+                        
                         switch (rq.getType()) {
                             case PAIRING:
                                 handleParing(rq.getData());
@@ -98,6 +103,12 @@ public class SessionProfile extends Thread {
                                 handleQuit(rq.getData());
                                 handleGiveUp();
                                 break;
+                            case SEARCH_RANK:                                
+                                handleSearchRank();
+                                break;
+                            case GET_USER_DETAIL: 
+                                handleLoadUserDetail(rq.getData());
+                                break;
                             case UPDATE_INFO:
                                 handleUpdateInfo(rq.getData());
                                 break;
@@ -114,11 +125,11 @@ public class SessionProfile extends Thread {
                             break;
                         }
                     } catch (IOException e) {
-
+                        
                     } catch (NullPointerException e) {
-
+                        
                     } catch (UnknownError e) {
-
+                        
                     }
                 }
                 break;
@@ -132,9 +143,9 @@ public class SessionProfile extends Thread {
             default:
                 System.out.println("Unknown request");
         }
-
+        
     }
-
+    
     public void sendMessage(ResponseModel responseModel) {
         Gson gson = new Gson();
         // encypt data and send to client
@@ -151,23 +162,23 @@ public class SessionProfile extends Thread {
             System.out.println("Error when sending message to client: " + member.getFullName() + " " + e.getMessage());
         }
     }
-
+    
     public Socket getSocket() {
         return this.socket;
     }
-
+    
     public void setMember(MemberDTO member) {
         this.member = member;
     }
-
+    
     public MemberDTO getMember() {
         return member;
     }
-
+    
     public SessionProfile getSessionProfile() {
         return this;
     }
-
+    
     public MatchResultDTO getResultDTO() {
         return resultDTO;
     }
@@ -203,9 +214,9 @@ public class SessionProfile extends Thread {
                 }
             }
         } catch (NullPointerException e) {
-
+            
         } catch (Exception e) {
-
+            
         }
         return null;
     }
@@ -231,20 +242,20 @@ public class SessionProfile extends Thread {
             setMember(new Gson().fromJson(data, MemberDTO.class));
         }
     }
-
+    
     public void handleParing(String data) {
         serverProcessor.transitOnlineUserToPending(data); // data: memberDTO;
     }
-
+    
     public void handleStopPairing(String data) {
         ServerMsgProcessor.PENDING_QUEUE.remove(data); // data: user id
         System.out.println("User: " + data + " được remove khỏi pending queue");
     }
-
+    
     public void handleLoadQuestion(String data) {
         String[] input = data.split(";");
         int questionPosition = Integer.parseInt(input[0]);
-        int currentPoint = Integer.parseInt(input[1]); // current point of user after answer question
+        int currentPoint = Integer.parseInt(input[1]); // current point of user after answer each question
 
         // save currentPoint
         resultDTO.setTotal_point(currentPoint);
@@ -254,12 +265,12 @@ public class SessionProfile extends Thread {
                 true,
                 new Gson().toJson(loadNewQuestion(questionPosition))));
     }
-
+    
     public void handleAnswer(String data) {
         // chuyển câu trả lời cho đối thủ
         serverProcessor.broadcastMessageToCompetitor(competitor, new ResponseModel(Request.ANSWER, true, data));
     }
-
+    
     public void handleQuit(String data) {
         String[] input = data.split(";");
         int point = new Gson().fromJson(input[0], new TypeToken<Integer>() {
@@ -267,7 +278,7 @@ public class SessionProfile extends Thread {
         boolean isWinnner = new Gson().fromJson(input[1], new TypeToken<Boolean>() {
         }.getType());
 
-        // update new point
+        // update new point in match result
         resultDTO.setTotal_point(point);
 
         // update accumulate point of user
@@ -285,54 +296,109 @@ public class SessionProfile extends Thread {
         resultDTO.setTotal_point(point);
         serverProcessor.saveMatchResult(resultDTO);
     }
-
+    
     public void handleGiveUp() {
         //broadcast message to inform give up for opponenent
         ResponseModel message = new ResponseModel(Request.GIVE_UP, true, "Đối thủ " + member.getFullName() + " đã thoát khỏi trận đấu");
         serverProcessor.broadcastMessageToCompetitor(competitor, message);
     }
+    
+    public void handleSearchRank() {
+        MemberBUS service = new MemberBUS();
+        List<RankingModel> ranks = service.getRank();
+        ResponseModel responseModel;
+        Gson gson = new Gson();
+        if (!ranks.isEmpty()) {
+            responseModel = new ResponseModel(Request.SEARCH_RANK, true, gson.toJson(ranks));
+        } else {
+            responseModel = new ResponseModel(Request.SEARCH_RANK, false, "Không lấy được dữ liệu trong database");
+        }
+        sendMessage(responseModel);
+        
+    }
+    
+    public void handleLoadUserDetail(String userId) { //data: userId;
+        // get user info 
+        MemberBUS memberBUS = new MemberBUS();
+        MemberDTO member = memberBUS.getMemberById(userId);
 
+        // get total match of user
+        // get win and loss number
+        MatchResultBUS matchResultBUS = new MatchResultBUS();
+        List<MatchResultDTO> matchResultList = matchResultBUS.getList();
+        List<MatchResultDTO> matchResultOfUser = new ArrayList<>();
+        int totalMatch = 0;        
+        int win = 0;
+        int loss = 0;
+        for (MatchResultDTO result : matchResultList) {
+            if (result.getMember_id().equals(userId)) {
+                totalMatch++;
+                matchResultOfUser.add(result);
+                if (result.isResult()) {
+                    win++;
+                } else {
+                    loss++;
+                }
+            }
+        }
+
+        //caculate win and loss rate
+        double winRate = (win * 100) / totalMatch;
+        double lossRate = (loss * 100) / totalMatch;
+
+        // set model userdetail
+        UserDetailModel model = new UserDetailModel();
+        model.setMember(member);
+        model.setTotalMatch(totalMatch);
+        model.setWinRate(String.valueOf(winRate) + "%");
+        model.setLossRate(String.valueOf(lossRate) + "%");
+        model.setMatchResult(matchResultOfUser);
+
+        //send to client
+        sendMessage(new ResponseModel(Request.GET_USER_DETAIL, true, new Gson().toJson(model)));
+    }
+    
     public void handleUpdateInfo(String data) {
         updateInfo(data);
         ResponseModel responseModel = serverProcessor.handleUpdateInfo(data);
         serverProcessor.broadcastMessageToOnlineUser(responseModel, getSessionProfile());
     }
-
+    
     public void handleUpdateRule() {
         ResponseModel updateResponse = serverProcessor.updateRuleInServerAndBroadcastToClient();
         sendMessage(updateResponse);
     }
-
+    
     public void handleRegister(String data) {
         ResponseModel responseModel = serverProcessor.handleRegister(data);
         serverProcessor.broadcast(responseModel, getSessionProfile());
         serverProcessor.transitUndefineUserToOnline(null, getSessionProfile());
     }
-
+    
     public void handleSendOtp(String data) {
         ResponseModel responseModel = serverProcessor.handleSendOTP(data);
         serverProcessor.broadcast(responseModel, getSessionProfile());
         serverProcessor.transitUndefineUserToOnline(null, getSessionProfile());
     }
-
+    
     public void handleLogin(String data) {
         ResponseModel responseModel = serverProcessor.handleLogin(data);
         if (responseModel.isStatus() && responseModel.getType().equals(Request.LOGIN)) {
             // cập nhật thông tin người dùng trong session profile 
             updateInfo(responseModel.getData());
         }
-
+        
         System.out.println("User: " + member.getFullName() + " is online");
         serverProcessor.broadcast(responseModel, getSessionProfile());
         serverProcessor.transitUndefineUserToOnline(responseModel.isStatus() ? getMember().getId() : null, getSessionProfile());
     }
-
+    
     public void handleLogout() {
         serverProcessor.handleLogout(member.getId());
         closeConnection();
         System.out.println("Member " + member.getFullName() + " has been removed from online list");
     }
-
+    
     public void closeConnection() {
         try {
             if (send != null) {

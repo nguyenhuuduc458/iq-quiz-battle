@@ -5,6 +5,7 @@
  */
 package client.GUI.ranklookup;
 
+import Server.BUS.MemberBUS;
 import client.GUI.waitingroom.*;
 import client.Socket.ClientManager;
 import com.google.gson.Gson;
@@ -12,7 +13,10 @@ import com.google.gson.reflect.TypeToken;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.net.ConnectException;
+import java.net.UnknownHostException;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Vector;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -24,7 +28,10 @@ import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.RowFilter;
 import javax.swing.SwingConstants;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
@@ -37,6 +44,7 @@ import utils.Encrypt.TripleDES;
 import utils.Env.Const;
 import utils.Interfaces.HandleMessage;
 import utils.Interfaces.Request;
+import utils.Models.RankingModel;
 import utils.Models.RequestModel;
 import utils.Models.ResponseModel;
 
@@ -192,7 +200,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
         searchUserNamePanelLayout.setVerticalGroup(
             searchUserNamePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, searchUserNamePanelLayout.createSequentialGroup()
-                .addContainerGap(8, Short.MAX_VALUE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(searchUserNamePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(txtUserFulName, javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(searchUserNamePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -300,7 +308,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
         btnMinimize.setBorderPainted(false);
         btnMinimize.setFocusPainted(false);
         btnMinimize.setContentAreaFilled(false);
-
+        
         btnClose.setBorderPainted(false);
         btnClose.setFocusPainted(false);
         btnClose.setContentAreaFilled(false);
@@ -309,42 +317,66 @@ public class RankLookUpForm extends javax.swing.JFrame {
         btnBackToWaitingRoom.setContentAreaFilled(false);
         btnBackToWaitingRoom.setBorderPainted(false);
         btnBackToWaitingRoom.setFocusPainted(false);
-
+        
         btnSearchByUserFullName.setBorderPainted(false);
         btnSearchByUserFullName.setFocusPainted(false);
-
+        
         btnUserDetail.setBorderPainted(false);
         btnUserDetail.setFocusPainted(false);
 
         // table's configurations
-        tblModel = new DefaultTableModel(new String[] {"Mã người dùng", "Họ và tên", 
-                                         "Điểm tích lũy", "Thứ hạng"}, 0) {
+        tblModel = new DefaultTableModel(new String[]{"Mã người dùng", "Họ và tên",
+            "Điểm tích lũy", "Thứ hạng"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-               // all cells false
-               return false;
+                // all cells false
+                return false;
             }
         };
         
         tblUserRank.setModel(tblModel);
         tblUserRank.setFillsViewportHeight(true);
         tblUserRank.setRowHeight(30);
-        
-        
+
         // set the first column to invisible from view
         tblUserRank.removeColumn(tblUserRank.getColumnModel().getColumn(0));
-        
+
         // center cells
         DefaultTableCellRenderer cellRenderer = new DefaultTableCellRenderer();
         cellRenderer.setHorizontalAlignment(SwingConstants.CENTER);
         
         int columns = tblModel.getColumnCount() - 1; // because the first column is removed from view
 
-        for (int columnIndex = 0; columnIndex < columns; columnIndex++)
-        {
+        for (int columnIndex = 0; columnIndex < columns; columnIndex++) {
             tblUserRank.getColumnModel().getColumn(columnIndex).setCellRenderer(cellRenderer);
         }
-        
+
+        //search function
+        txtUserFulName.getDocument().addDocumentListener(new DocumentListener() {
+            public void changedUpdate(DocumentEvent e) {
+                search();
+            }
+            
+            public void removeUpdate(DocumentEvent e) {
+                search();
+            }
+            
+            public void insertUpdate(DocumentEvent e) {
+                search();
+            }
+            
+            public void search() {
+                // to-do
+                String keyword = txtUserFulName.getText();
+                if (tblModel.getRowCount() == 0) {
+                    JOptionPane.showMessageDialog(null, "Bảng chưa hiển thị dữ liệu");
+                    txtUserFulName.requestFocus();
+                } else {
+                    RowFilter rf = RowFilter.regexFilter("(?iu)" + keyword);
+                    rowSorter.setRowFilter(rf);
+                }
+            }
+        });
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -358,7 +390,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
         // get choice from user
         int choice = JOptionPane.showOptionDialog(null, "Bạn có chắc muốn thoát hay không ?", "Thông báo",
                 JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
-
+        
         if (choice == JOptionPane.OK_OPTION) {
             this.dispose();
             new WaitingRoomForm().setVisible(true);
@@ -366,8 +398,16 @@ public class RankLookUpForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnSearchByUserFullNameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchByUserFullNameActionPerformed
-        if (validateInput()) {
-            // to-do
+//        if (validateInput()) {
+        // to-do
+        String keyword = txtUserFulName.getText();
+        if (tblModel.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(null, "Bảng chưa hiển thị dữ liệu");
+            txtUserFulName.requestFocus();
+        } else {
+            RowFilter rf = RowFilter.regexFilter("(?iu)" + keyword);
+            rowSorter.setRowFilter(rf);
+//            }
         }
     }//GEN-LAST:event_btnSearchByUserFullNameActionPerformed
 
@@ -387,27 +427,70 @@ public class RankLookUpForm extends javax.swing.JFrame {
 
     private void btnUserDetailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUserDetailActionPerformed
         // TODO add your handling code here:
+        int row = tblUserRank.getSelectedRow();
+        // lấy vị trí thật sự của dòng khi nhấn click tại dòng đó
+        row = tblUserRank.convertRowIndexToModel(row);
+        new UserDetailForm(tblModel.getValueAt(row, 0).toString()).setVisible(true);
     }//GEN-LAST:event_btnUserDetailActionPerformed
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
         // load data(s) to table
-        loadData();
+        requestLoadRankList();
     }//GEN-LAST:event_formWindowOpened
+    
+    private void sendMessage(BufferedWriter send, String message) throws IOException {
+        String encryptData = new TripleDES().encrypt(message);
+        send.write(encryptData);
+        send.newLine();
+        send.flush();
+    }
+    
+    private void receiveMessage(BufferedReader receive) throws IOException {
+        String response = new TripleDES().decrypt(receive.readLine());
+        ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
+        if (responseModel.getType().equals(Request.SEARCH_RANK)) {
+            if (responseModel.isStatus()) {
+                loadData(responseModel.getData());
+            } else {
+                JOptionPane.showMessageDialog(null, responseModel.getData());
+            }
+        }
+    }
 
-    private void loadData() {
-        // test datas
-        for (int i = 0;i < 30;i++) {
+    // send request load rank list 
+    private void requestLoadRankList() {
+        RequestModel requestModel = new RequestModel(Request.SEARCH_RANK, null);
+        try {
+            sendMessage(WaitingRoomForm.send, new Gson().toJson(requestModel));
+            receiveMessage(WaitingRoomForm.receive);
+        } catch (UnknownHostException e) {
+            System.out.println("Host không hợp lệ");
+            JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+        } catch (ConnectException e) {
+            System.out.println("Server đang offline vui lòng truy cập lại sau: " + e.getMessage());
+            JOptionPane.showMessageDialog(null, "Server đang offline vui lòng truy cập lại sau");
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+        } catch (NullPointerException e) {
+            // do nothing 
+        }
+    }
+    
+    private void loadData(String data) {   // Data: list<RankModel>     
+        ranks = new Gson().fromJson(data, new TypeToken<List<RankingModel>>() {
+        }.getType());
+        for (RankingModel rank : ranks) {
             // row
             Vector row = new Vector();
-            row.add("test" + (i + 1));  // still add data for this cell for user id but invisible on view
-            row.add("test" + (i + 1));  // user fullname
-            row.add("test" + (i + 1));  // accumulate point
-            row.add((i + 1));           // rank number
+            row.add(rank.getId());  // still add data for this cell for user id but invisible on view
+            row.add(rank.getFullname());  // user fullname
+            row.add(rank.getAccumulatePoint());  // accumulate point
+            row.add(rank.getRank());           // rank number
             tblModel.addRow(row);
         }
         
         tblUserRank.setModel(tblModel);
-        
+
         // set row sorter
         rowSorter = new TableRowSorter<TableModel>(tblUserRank.getModel());
         rowSorter.setComparator(3, Comparator.naturalOrder());
@@ -421,8 +504,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(rootPane, "Vui lòng nhập họ và tên của người chơi cần tim.");
             txtUserFulName.requestFocus();
             return false;
-        }
-        else if (!InputChecker.isWord(userFullName)) {
+        } else if (!InputChecker.isWord(userFullName)) {
             JOptionPane.showMessageDialog(rootPane, "Họ và tên người chơi không hợp lệ.");
             txtUserFulName.requestFocus();
             return false;
@@ -430,7 +512,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
         
         return true;
     }
-    
+
     /**
      * @param args the command line arguments
      */
@@ -449,6 +531,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
     private int mouseY;
     private DefaultTableModel tblModel;
     private TableRowSorter<TableModel> rowSorter;
+    private volatile List<RankingModel> ranks;
     // end of custom variables
 
 

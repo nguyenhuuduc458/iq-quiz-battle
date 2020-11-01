@@ -16,5 +16,6 @@ public class MatchResultDAO extends BaseDAO<MatchResultDTO>{
     public MatchResultDAO(String tableName, Class<MatchResultDTO> clazz) {
         super(tableName, clazz);
     }
+   
     
 }

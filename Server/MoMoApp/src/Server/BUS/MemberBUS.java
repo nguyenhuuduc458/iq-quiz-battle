@@ -75,6 +75,14 @@ public class MemberBUS {
         return members;
     }
 
+    public MemberDTO getMemberById(String id) {
+        for(String key : members.keySet()) {
+            if(key.equalsIgnoreCase(id)) {
+                return members.get(key);
+            }
+        }
+        return null;
+    }
     public List<RankingModel> getRank() {
         List<MemberDTO> tempt = new ArrayList<MemberDTO>(members.values());
         int[] point = {Integer.MIN_VALUE};
@@ -88,7 +96,7 @@ public class MemberBUS {
                     if (point[0] != p.getAccumulatePoint()) {
                         rank[0] = no[0];
                     }
-                    return new RankingModel(p.getFirstname(), p.getLastname(), p.getBirthday(), point[0] = p.getAccumulatePoint(), rank[0]);
+                    return new RankingModel(p.getId(), p.getFullName(), point[0] = p.getAccumulatePoint(), rank[0]);
                 })
                 .collect(Collectors.toList());
         return ranks;

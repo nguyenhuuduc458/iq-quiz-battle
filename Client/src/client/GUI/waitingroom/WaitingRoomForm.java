@@ -324,6 +324,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         this.setState(ICONIFIED);
     }//GEN-LAST:event_btnMinimizeActionPerformed
 
+    
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
         // custom option buttons
         Object[] options = {"Thoát", "Không"};

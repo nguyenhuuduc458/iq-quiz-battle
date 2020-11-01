@@ -238,6 +238,9 @@ public abstract class BaseDAO<T> {
                             } else if (String.class.isAssignableFrom(field.getType())) {
                                 String value = resultSet.getString(name);
                                 field.set(dto, value);
+                            } else if (boolean.class.isAssignableFrom(field.getType())) {
+                                boolean value = resultSet.getBoolean(name);
+                                field.set(dto, value);
                             }
                         } catch (Exception e) {
                             e.printStackTrace();
@@ -261,12 +264,12 @@ public abstract class BaseDAO<T> {
     public static void main(String[] args) {
         BaseDAO<MemberDTO> dao = new BaseDAO<MemberDTO>("tblmember", MemberDTO.class) {
         };
-        MemberDTO dto = new MemberDTO("id2", "user2", "fname", "lname", "sex", "1999/03/27", "password");
-        dao.insert(dto);
+//        MemberDTO dto = new MemberDTO("id2", "user2", "fname", "lname", "sex", "1999/03/27", "password");
+//        dao.insert(dto);
 
         List<MemberDTO> list = dao.getList();
         for (MemberDTO mem : list) {
-            System.out.println(mem.toString());
+            System.out.println(mem.getFullName());
         }
     }
 }

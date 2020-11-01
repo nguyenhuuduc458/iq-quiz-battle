@@ -15,6 +15,7 @@ public enum Request {
     
     TEST_IQ,
     SEARCH_RANK,
+    GET_USER_DETAIL,
     
     LOGOUT, // KHI NGƯỜI DÙNG ĐĂNG XUẤT
     ANSWER, // KHI NGƯỜI DÙNG TRẢ LỜI XONG MỘT CÂU 

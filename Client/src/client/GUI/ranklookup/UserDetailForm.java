@@ -5,13 +5,28 @@
  */
 package client.GUI.ranklookup;
 
+import client.GUI.waitingroom.WaitingRoomForm;
+import com.google.gson.Gson;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.net.ConnectException;
+import java.net.UnknownHostException;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Vector;
+import javax.swing.JOptionPane;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
+import utils.DTO.MatchResultDTO;
+import utils.Encrypt.TripleDES;
+import utils.Interfaces.Request;
+import utils.Models.RequestModel;
+import utils.Models.ResponseModel;
+import utils.Models.UserDetailModel;
 
 /**
  *
@@ -22,6 +37,13 @@ public class UserDetailForm extends javax.swing.JFrame {
     /**
      * Creates new form UserDetailForm
      */
+    public UserDetailForm(String userId) {
+        initComponents();
+        customInitComponents();
+        this.userId = userId;
+    }
+
+    //test
     public UserDetailForm() {
         initComponents();
         customInitComponents();
@@ -228,74 +250,113 @@ public class UserDetailForm extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
-        loadData();
+        requestLoadUserDetail();
     }//GEN-LAST:event_formWindowOpened
 
     private void customInitComponents() {
         this.setLocationRelativeTo(null);
-        
+
         lblTitle.setHorizontalAlignment(SwingConstants.CENTER);
-        
+
         // table's configurations
-        tblModel = new DefaultTableModel(new String[] {"Số thứ tự", "Số điểm", 
-                                         "Kết quả"}, 0) {
+        tblModel = new DefaultTableModel(new String[]{"Số thứ tự", "Số điểm",
+            "Kết quả"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-               // all cells false
-               return false;
+                // all cells false
+                return false;
             }
         };
-        
+
         tblMatchResult.setModel(tblModel);
         tblMatchResult.setFillsViewportHeight(true);
         tblMatchResult.setRowHeight(30);
-        
+
         // center cells
         DefaultTableCellRenderer cellRenderer = new DefaultTableCellRenderer();
         cellRenderer.setHorizontalAlignment(SwingConstants.CENTER);
-        
+
         int columns = tblModel.getColumnCount();
 
-        for (int columnIndex = 0; columnIndex < columns; columnIndex++)
-        {
+        for (int columnIndex = 0; columnIndex < columns; columnIndex++) {
             tblMatchResult.getColumnModel().getColumn(columnIndex).setCellRenderer(cellRenderer);
         }
     }
-    
-    private void loadData() {
-        // test datas
-        String []result = {"Thắng", "Thua"};
-        
-        int max = 20000;
-        int min = 5000;
-        
-        for (int i = 0;i < 30;i++) {
+
+    private void sendMessage(BufferedWriter send, String message) throws IOException {
+        String encryptData = new TripleDES().encrypt(message);
+        send.write(encryptData);
+        send.newLine();
+        send.flush();
+    }
+
+    private void receiveMessage(BufferedReader receive) throws IOException {
+        String response = new TripleDES().decrypt(receive.readLine());
+        ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
+        if (responseModel.getType().equals(Request.GET_USER_DETAIL)) {
+            if (responseModel.isStatus()) {
+                loadData(responseModel.getData());
+            } else {
+                JOptionPane.showMessageDialog(null, responseModel.getData());
+            }
+        }
+    }
+
+    private void requestLoadUserDetail() {
+        try {
+            sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.GET_USER_DETAIL, userId)));
+            receiveMessage(WaitingRoomForm.receive);
+        } catch (UnknownHostException e) {
+            System.out.println("Host không hợp lệ");
+            JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+        } catch (ConnectException e) {
+            System.out.println("Server đang offline vui lòng truy cập lại sau: " + e.getMessage());
+            JOptionPane.showMessageDialog(null, "Server đang offline vui lòng truy cập lại sau");
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+        } catch (NullPointerException e) {
+            // do nothing 
+        }
+    }
+
+    private void loadData(String data) {
+
+        Gson gson = new Gson();
+        UserDetailModel model = gson.fromJson(data, UserDetailModel.class);
+
+        //set value
+        txtUserFullName.setText(model.getMember().getFullName());
+        txtUserIQPoint.setText(String.valueOf(model.getMember().getIQPoint()));
+        txtAccumulatePoint.setText(String.valueOf(model.getMember().getAccumulatePoint()));
+        txtTotalMatches.setText(String.valueOf(model.getTotalMatch()));
+        txtWinRate.setText(model.getWinRate());
+        txtLoseRate.setText(model.getLossRate());
+        List<MatchResultDTO> results = model.getMatchResult();
+
+        for (int i = 0; i < results.size(); i++) {
             // row
             Vector row = new Vector();
-            int randomResultPostion = (int)(Math.random() * result.length);
-            int randomPoints = (int)(Math.random() * (max - min + 1) + min);
-            
+
             row.add((i + 1));  // ordinal number
-            row.add(randomPoints);  // total point for each match is random between 5000 and 20000
-            row.add(result[randomResultPostion]);  // match result
+            row.add(results.get(i).getTotal_point());
+            row.add(results.get(i).isResult() ? "Thắng" : "Thua");  // match result
             tblModel.addRow(row);
         }
-        
+
         tblMatchResult.setModel(tblModel);
-        
+
         // set row sorter
         rowSorter = new TableRowSorter<TableModel>(tblMatchResult.getModel());
         rowSorter.setComparator(0, Comparator.naturalOrder());
         rowSorter.setComparator(1, Comparator.naturalOrder());
         tblMatchResult.setRowSorter(rowSorter);
     }
-    
-    
+
     /**
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        
+
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
@@ -303,8 +364,9 @@ public class UserDetailForm extends javax.swing.JFrame {
             }
         });
     }
-    
+
     // custom variables
+    private String userId;
     private String userFullName;
     private String accumulatePoint;
     private String totalMatches;
@@ -314,7 +376,7 @@ public class UserDetailForm extends javax.swing.JFrame {
     private DefaultTableModel tblModel;
     private TableRowSorter<TableModel> rowSorter;
     // end of custom variables
-    
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel lblAccumulatePoint;
     private javax.swing.JLabel lblLoseRate;
