@@ -106,6 +106,11 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Trận đấu");
         setUndecorated(true);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowOpened(java.awt.event.WindowEvent evt) {
+                formWindowOpened(evt);
+            }
+        });
 
         topPanel.setBackground(new java.awt.Color(255, 255, 255));
         topPanel.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
@@ -455,8 +460,6 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
         hideLabel();
 
-        requestLoadQuestion(MatchingRoomForm.currentQuestion);
-
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -510,6 +513,10 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     private void topPanelMouseDragged(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_topPanelMouseDragged
         this.setLocation(this.getX() + evt.getX() - mouseX, this.getY() + evt.getY() - mouseY);
     }//GEN-LAST:event_topPanelMouseDragged
+
+    private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
+        requestLoadQuestion(MatchingRoomForm.currentQuestion);
+    }//GEN-LAST:event_formWindowOpened
 
     // hide question and answer when upload question
     public void hideLabel() {
@@ -615,6 +622,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             MatchingRoomForm.pointUser2 = Integer.parseInt(data[1]); // opponent's scores
 
             System.out.println("Answer of opponent: " + String.valueOf(data[0]));
+            
         } else if (responseModel.getType().equals(Request.GIVE_UP)) {
             // pause count down timer 
             countDownTimer.setPause(true);
@@ -631,7 +639,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 isOpponentGiveUp = true;
 
             } else {
-                // save user point and quite
+                // save user point and quit
                 RequestModel request = new RequestModel(Request.QUIT, String.valueOf(pointUser1) + ";" + String.valueOf(winner));
                 try {
                     sendMessage(WaitingRoomForm.send, new Gson().toJson(request));
@@ -771,6 +779,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                         requestLoadQuestion(MatchingRoomForm.currentQuestion);
                         System.out.println("yêu cầu gửi thêm câu hỏi vị trí số " + MatchingRoomForm.currentQuestion + " khi không nhận được câu trả lời của cả hai người chơi");
                     }
+                    
                 } else if (MatchingRoomForm.timeAnswer1 == 0 && MatchingRoomForm.opponentAnswerPosition != 0) { // người chơi 2 có câu trả lời nhưng người chơi 1 không có
 
                     System.out.println("2. do after countdown ");
@@ -809,6 +818,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                         requestLoadQuestion(MatchingRoomForm.currentQuestion);
                         System.out.println("yêu cầu gửi thêm câu hỏi vị trí số " + MatchingRoomForm.currentQuestion + " khi bạn không có câu trả lời và đối thủ có câu trả lời");
                     }
+                    
                 } else if (MatchingRoomForm.opponentAnswerPosition == 0 && MatchingRoomForm.timeAnswer1 != 0) { // người choi 1 có câu trả lời nhưng người chơi hai không có
 
                     System.out.println("3. do after countdown ");
@@ -844,7 +854,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
     }
 
-    // Prevent users from choosing other answers
+    // prevent users from choosing other answers
     public void disableRadioButton() {
         // disable radiobutton
         rdbtnFirstAnswer.setEnabled(false);
@@ -897,7 +907,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 break;
         }
 
-        //auto show right ans
+        //auto show right answer
         autoShowAnswer();
     }
 
@@ -943,7 +953,8 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             default:
                 break;
         }
-        // auto show right ans
+        
+        // auto show right answer
         autoShowAnswer();
 
         //restrictUserClick();

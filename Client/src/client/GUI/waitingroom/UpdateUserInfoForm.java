@@ -77,7 +77,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         txtLastName = new javax.swing.JTextField();
         lblLastname = new javax.swing.JLabel();
         lblGender = new javax.swing.JLabel();
-        cbGender = new javax.swing.JComboBox<String>();
+        cbGender = new javax.swing.JComboBox<>();
         lblBirthday = new javax.swing.JLabel();
         dcBirthday = new com.toedter.calendar.JDateChooser();
         lblImageLoadingUpdateInfo = new javax.swing.JLabel();
@@ -91,8 +91,13 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         lblImageLoadingUpdatePasswordInfo = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("Đăng ký thành viên");
+        setTitle("Thay đổi thông tin");
         setUndecorated(true);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowOpened(java.awt.event.WindowEvent evt) {
+                formWindowOpened(evt);
+            }
+        });
 
         topPanel.setBackground(new java.awt.Color(255, 255, 255));
         topPanel.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
@@ -214,7 +219,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         updateInfoPanel.add(lblGender, new org.netbeans.lib.awtextra.AbsoluteConstraints(83, 193, -1, -1));
 
         cbGender.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        cbGender.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Chọn giới tính", "Nam", "Nữ" }));
+        cbGender.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Chọn giới tính", "Nam", "Nữ" }));
         cbGender.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         updateInfoPanel.add(cbGender, new org.netbeans.lib.awtextra.AbsoluteConstraints(83, 221, 200, 35));
 
@@ -420,16 +425,6 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         lblImageLoadingUpdateInfo.setVisible(false);
         lblImageLoadingUpdatePasswordInfo.setVisible(false);
 
-        // set user info
-        try {
-            txtFirstName.setText(WaitingRoomForm.member.getFirstname() == null ? "null" : WaitingRoomForm.member.getFirstname());
-            txtLastName.setText(WaitingRoomForm.member.getLastname() == null ? "null" : WaitingRoomForm.member.getLastname());
-            cbGender.setSelectedItem(WaitingRoomForm.member.getSex() == null ? "null" : WaitingRoomForm.member.getSex());
-            dcBirthday.setDate(converter(WaitingRoomForm.member.getBirthday()));
-        } catch (NullPointerException e) {
-            e.printStackTrace();
-        }
-
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -557,6 +552,18 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
             }
         }
     }//GEN-LAST:event_btnUpdateInfoActionPerformed
+
+    private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
+        // set user info
+        try {
+            txtFirstName.setText(WaitingRoomForm.member.getFirstname() == null ? "null" : WaitingRoomForm.member.getFirstname());
+            txtLastName.setText(WaitingRoomForm.member.getLastname() == null ? "null" : WaitingRoomForm.member.getLastname());
+            cbGender.setSelectedItem(WaitingRoomForm.member.getSex() == null ? "null" : WaitingRoomForm.member.getSex());
+            dcBirthday.setDate(converter(WaitingRoomForm.member.getBirthday()));
+        } catch (NullPointerException e) {
+            e.printStackTrace();
+        }
+    }//GEN-LAST:event_formWindowOpened
 
     private void sendMessage(BufferedWriter send, String message) throws IOException {
         String encryptData = new TripleDES().encrypt(message);

@@ -68,6 +68,9 @@ public class ParingForm extends javax.swing.JFrame {
             public void windowClosing(java.awt.event.WindowEvent evt) {
                 formWindowClosing(evt);
             }
+            public void windowOpened(java.awt.event.WindowEvent evt) {
+                formWindowOpened(evt);
+            }
         });
 
         lblLoading.setFont(new java.awt.Font("Segoe UI", 2, 18)); // NOI18N
@@ -121,10 +124,13 @@ public class ParingForm extends javax.swing.JFrame {
         timeUp = true;
     }//GEN-LAST:event_formWindowClosing
 
+    private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
+        countDownTimer();
+    }//GEN-LAST:event_formWindowOpened
+
     private void customInitComponents() {
         this.setLocationRelativeTo(null);   // set the form in the screen center
-
-        countDownTimer();
+        
         lblCountDownTimer.setText("1:00");
         this.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
 

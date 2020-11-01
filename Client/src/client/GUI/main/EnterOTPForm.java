@@ -47,7 +47,6 @@ public class EnterOTPForm extends javax.swing.JFrame {
     public EnterOTPForm() {
         initComponents();
         customInitComponents();
-        countDownTimer();
     }
 
     /**
@@ -74,6 +73,9 @@ public class EnterOTPForm extends javax.swing.JFrame {
         addWindowListener(new java.awt.event.WindowAdapter() {
             public void windowClosing(java.awt.event.WindowEvent evt) {
                 formWindowClosing(evt);
+            }
+            public void windowOpened(java.awt.event.WindowEvent evt) {
+                formWindowOpened(evt);
             }
         });
 
@@ -364,6 +366,10 @@ public class EnterOTPForm extends javax.swing.JFrame {
     private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
         btnCancel.doClick();
     }//GEN-LAST:event_formWindowClosing
+
+    private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
+        countDownTimer();
+    }//GEN-LAST:event_formWindowOpened
 
     private boolean validateInput() {
         if (txtOTP.getText().equals("Nhập mã OTP")) {

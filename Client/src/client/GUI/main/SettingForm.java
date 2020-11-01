@@ -158,8 +158,6 @@ public class SettingForm extends javax.swing.JFrame {
     }//GEN-LAST:event_txtPortFocusLost
 
     private void btnConfirmActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConfirmActionPerformed
-        // TODO add your handling code here:
-        
         if (validateInput()) {
             hostname = txtHostname.getText();
             port = Integer.parseInt(txtPort.getText());
@@ -176,7 +174,6 @@ public class SettingForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnConfirmActionPerformed
 
     private void txtHostnameFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtHostnameFocusLost
-        // TODO add your handling code here:
           if (txtHostname.getText().isEmpty()) {
             txtHostname.setForeground(new Color(204, 204, 204));
             txtHostname.setText("Nhập địa chỉ host");
@@ -184,14 +181,13 @@ public class SettingForm extends javax.swing.JFrame {
     }//GEN-LAST:event_txtHostnameFocusLost
 
     private void txtHostnameFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtHostnameFocusGained
-        // TODO add your handling code here:
           if (txtHostname.getText().equalsIgnoreCase("Nhập địa chỉ host")) {
             txtHostname.setText("");
             txtHostname.setForeground(Color.BLACK);
         }
     }//GEN-LAST:event_txtHostnameFocusGained
     
-      private void sendMessage(BufferedWriter send, String message) throws IOException {
+    private void sendMessage(BufferedWriter send, String message) throws IOException {
         String encryptData = new TripleDES().encrypt(message);
         send.write(encryptData);
         send.newLine();
@@ -199,7 +195,6 @@ public class SettingForm extends javax.swing.JFrame {
     }
 
     private boolean validateInput() {
-        
         if (txtHostname.getText().equals("Nhập địa chỉ host") || txtPort.getText().equals("Nhập port")) {
             JOptionPane.showMessageDialog(null, "Bạn chưa nhập đầy đủ thông tin.");
             txtHostname.requestFocus();
@@ -215,34 +210,12 @@ public class SettingForm extends javax.swing.JFrame {
         }
         return true;
     }
+    
     /**
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(SettingForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(SettingForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(SettingForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(SettingForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-        //</editor-fold>
-
+        
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {

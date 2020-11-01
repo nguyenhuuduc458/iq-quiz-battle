@@ -6,6 +6,7 @@
 package client.GUI.waitingroom;
 
 import client.GUI.main.LoginForm;
+import client.GUI.ranklookup.RankLookUpForm;
 import client.Socket.ClientManager;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -82,8 +83,13 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         lblImageLoading = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("Đăng ký thành viên");
+        setTitle("Phòng chờ");
         setUndecorated(true);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowOpened(java.awt.event.WindowEvent evt) {
+                formWindowOpened(evt);
+            }
+        });
 
         topPanel.setBackground(new java.awt.Color(255, 255, 255));
         topPanel.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
@@ -311,14 +317,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
 
         //loading icon 
         lblImageLoading.setVisible(false);
-
-        lblUserFullName.setText(member == null ? "Unknown user" : member.getFullName());
-
-        // send reques update rule
-        new Thread(() -> {
-            requestUpdateRule();
-            responseUpdateRule();
-        }).start();
+        
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -447,12 +446,23 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnOptionsActionPerformed
 
     private void btnRankLookUpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRankLookUpActionPerformed
-        // TODO add your handling code here:
+        this.dispose();
+        new RankLookUpForm().setVisible(true);
     }//GEN-LAST:event_btnRankLookUpActionPerformed
 
     private void btnTestIQActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTestIQActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_btnTestIQActionPerformed
+
+    private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
+        lblUserFullName.setText(member == null ? "Unknown user" : member.getFullName());
+        
+        // send request update rule
+        new Thread(() -> {
+            requestUpdateRule();
+            responseUpdateRule();
+        }).start();
+    }//GEN-LAST:event_formWindowOpened
 
     private void optUpdateProfileActionPerformed(java.awt.event.ActionEvent evt) {
         this.dispose();
