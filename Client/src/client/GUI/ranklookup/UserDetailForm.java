@@ -367,12 +367,6 @@ public class UserDetailForm extends javax.swing.JFrame {
 
     // custom variables
     private String userId;
-    private String userFullName;
-    private String accumulatePoint;
-    private String totalMatches;
-    private String winRate;
-    private String loseRate;
-    private String userIQPoint;
     private DefaultTableModel tblModel;
     private TableRowSorter<TableModel> rowSorter;
     // end of custom variables
