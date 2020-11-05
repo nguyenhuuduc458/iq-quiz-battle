@@ -15,6 +15,8 @@ import java.awt.Point;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.net.ConnectException;
+import java.net.UnknownHostException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -317,14 +319,14 @@ public class WaitingRoomForm extends javax.swing.JFrame {
 
         //loading icon 
         lblImageLoading.setVisible(false);
-        
+
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
         this.setState(ICONIFIED);
     }//GEN-LAST:event_btnMinimizeActionPerformed
 
-    
+
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
         // custom option buttons
         Object[] options = {"Thoát", "Không"};
@@ -339,7 +341,6 @@ public class WaitingRoomForm extends javax.swing.JFrame {
                 RequestModel requestModel = new RequestModel(Request.LOGOUT, null);
                 sendMessage(WaitingRoomForm.send, new Gson().toJson(requestModel));
             } catch (IOException ex) {
-                JOptionPane.showMessageDialog(null, "Không kết nối được với server");
             }
             new LoginForm().setVisible(true);
         }
@@ -370,8 +371,16 @@ public class WaitingRoomForm extends javax.swing.JFrame {
             try {
                 RequestModel rq = new RequestModel(Request.PAIRING, new Gson().toJson(member));
                 sendMessage(send, new Gson().toJson(rq));
-            } catch (IOException ex) {
-                JOptionPane.showMessageDialog(null, "Server đang trong trạng thái offline");
+            } catch (UnknownHostException e) {
+                System.out.println("Host không hợp lệ");
+                JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+            } catch (ConnectException e) {
+                JOptionPane.showMessageDialog(null, "Không thể kết nối đến server vui lòng kiểm tra kết nối mạng");
+                JOptionPane.showMessageDialog(null, "Hệ thống tự động đăng xuất khỏi thiết bị");
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            } catch (NullPointerException e) {
+                // do nothing 
             }
         }).start();
         new Thread(() -> {
@@ -457,7 +466,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
         lblUserFullName.setText(member == null ? "Unknown user" : member.getFullName());
-        
+
         // send request update rule
         new Thread(() -> {
             requestUpdateRule();

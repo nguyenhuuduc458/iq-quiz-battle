@@ -72,6 +72,10 @@ public class UserDetailForm extends javax.swing.JFrame {
         txtLoseRate = new javax.swing.JLabel();
         lblUserIQPoint = new javax.swing.JLabel();
         txtUserIQPoint = new javax.swing.JLabel();
+        lblMaxChainOfWin = new javax.swing.JLabel();
+        lblMaxChainOfLoss = new javax.swing.JLabel();
+        txtMaxChainOfWin = new javax.swing.JLabel();
+        txtMaxChainOfLoss = new javax.swing.JLabel();
         matchResultPanel = new javax.swing.JPanel();
         scrollPane = new javax.swing.JScrollPane();
         tblMatchResult = new javax.swing.JTable();
@@ -126,6 +130,18 @@ public class UserDetailForm extends javax.swing.JFrame {
         txtUserIQPoint.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         txtUserIQPoint.setText("120");
 
+        lblMaxChainOfWin.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
+        lblMaxChainOfWin.setText("Chuỗi thắng dài nhất: ");
+
+        lblMaxChainOfLoss.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
+        lblMaxChainOfLoss.setText("Chuỗi thua dài nhất: ");
+
+        txtMaxChainOfWin.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        txtMaxChainOfWin.setText("50%");
+
+        txtMaxChainOfLoss.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        txtMaxChainOfLoss.setText("50%");
+
         javax.swing.GroupLayout userDetailPanelLayout = new javax.swing.GroupLayout(userDetailPanel);
         userDetailPanel.setLayout(userDetailPanelLayout);
         userDetailPanelLayout.setHorizontalGroup(
@@ -138,16 +154,7 @@ public class UserDetailForm extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(txtAccumulatePoint))
                     .addGroup(userDetailPanelLayout.createSequentialGroup()
-                        .addGroup(userDetailPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(userDetailPanelLayout.createSequentialGroup()
-                                .addComponent(lblLoseRate)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txtLoseRate))
-                            .addGroup(userDetailPanelLayout.createSequentialGroup()
-                                .addComponent(lblWinRate)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txtWinRate))
-                            .addComponent(lblTotalMatches))
+                        .addComponent(lblTotalMatches)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(txtTotalMatches))
                     .addGroup(userDetailPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
@@ -158,7 +165,27 @@ public class UserDetailForm extends javax.swing.JFrame {
                         .addGroup(userDetailPanelLayout.createSequentialGroup()
                             .addComponent(lblUserFullName)
                             .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                            .addComponent(txtUserFullName))))
+                            .addComponent(txtUserFullName)))
+                    .addGroup(userDetailPanelLayout.createSequentialGroup()
+                        .addGroup(userDetailPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(userDetailPanelLayout.createSequentialGroup()
+                                .addComponent(lblWinRate)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(txtWinRate))
+                            .addGroup(userDetailPanelLayout.createSequentialGroup()
+                                .addComponent(lblLoseRate)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(txtLoseRate)))
+                        .addGap(40, 40, 40)
+                        .addGroup(userDetailPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(userDetailPanelLayout.createSequentialGroup()
+                                .addComponent(lblMaxChainOfLoss)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(txtMaxChainOfLoss))
+                            .addGroup(userDetailPanelLayout.createSequentialGroup()
+                                .addComponent(lblMaxChainOfWin)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(txtMaxChainOfWin)))))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         userDetailPanelLayout.setVerticalGroup(
@@ -183,11 +210,16 @@ public class UserDetailForm extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(userDetailPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblWinRate)
-                    .addComponent(txtWinRate))
+                    .addComponent(txtWinRate)
+                    .addComponent(lblMaxChainOfWin)
+                    .addComponent(txtMaxChainOfWin))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(userDetailPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblLoseRate)
-                    .addComponent(txtLoseRate))
+                .addGroup(userDetailPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txtMaxChainOfLoss)
+                    .addGroup(userDetailPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblLoseRate)
+                        .addComponent(txtLoseRate)
+                        .addComponent(lblMaxChainOfLoss)))
                 .addContainerGap())
         );
 
@@ -331,6 +363,9 @@ public class UserDetailForm extends javax.swing.JFrame {
         txtTotalMatches.setText(String.valueOf(model.getTotalMatch()));
         txtWinRate.setText(model.getWinRate());
         txtLoseRate.setText(model.getLossRate());
+        txtMaxChainOfWin.setText(model.getMaxChainOfWin());
+        txtMaxChainOfLoss.setText(model.getMaxChainOfLoss());
+        
         List<MatchResultDTO> results = model.getMatchResult();
 
         for (int i = 0; i < results.size(); i++) {
@@ -380,6 +415,8 @@ public class UserDetailForm extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel lblAccumulatePoint;
     private javax.swing.JLabel lblLoseRate;
+    private javax.swing.JLabel lblMaxChainOfLoss;
+    private javax.swing.JLabel lblMaxChainOfWin;
     private javax.swing.JLabel lblTitle;
     private javax.swing.JLabel lblTotalMatches;
     private javax.swing.JLabel lblUserFullName;
@@ -390,6 +427,8 @@ public class UserDetailForm extends javax.swing.JFrame {
     private javax.swing.JTable tblMatchResult;
     private javax.swing.JLabel txtAccumulatePoint;
     private javax.swing.JLabel txtLoseRate;
+    private javax.swing.JLabel txtMaxChainOfLoss;
+    private javax.swing.JLabel txtMaxChainOfWin;
     private javax.swing.JLabel txtTotalMatches;
     private javax.swing.JLabel txtUserFullName;
     private javax.swing.JLabel txtUserIQPoint;

@@ -19,6 +19,8 @@ public class UserDetailModel {
     private int totalMatch;
     private String winRate;
     private String lossRate;
+    private String maxChainOfWin;
+    private String maxChainOfLoss;
     private List<MatchResultDTO> matchResult;
 
     public UserDetailModel() {
@@ -63,6 +65,23 @@ public class UserDetailModel {
     public void setMatchResult(List<MatchResultDTO> matchResult) {
         this.matchResult = matchResult;
     }
+
+    public String getMaxChainOfWin() {
+        return maxChainOfWin;
+    }
+
+    public void setMaxChainOfWin(String maxChainOfWin) {
+        this.maxChainOfWin = maxChainOfWin;
+    }
+
+    public String getMaxChainOfLoss() {
+        return maxChainOfLoss;
+    }
+
+    public void setMaxChainOfLoss(String maxChainOfLoss) {
+        this.maxChainOfLoss = maxChainOfLoss;
+    }
+    
     
     
 }

@@ -13,7 +13,6 @@ import utils.Common.Email;
 import utils.Common.StringExtension;
 import utils.Env.Const;
 import com.google.gson.Gson;
-import com.sun.jmx.defaults.JmxProperties;
 import utils.DTO.MatchDTO;
 
 import java.io.IOException;
@@ -85,7 +84,7 @@ public class ServerMsgProcessor extends Thread {
     }
 
     static boolean isPendingEmpty() {
-        return PENDING_QUEUE.size() == 0;
+        return PENDING_QUEUE.isEmpty();
     }
 
     public void broadcast(ResponseModel data, SessionProfile sessionProfile) {
@@ -228,16 +227,26 @@ public class ServerMsgProcessor extends Thread {
     }
 
     public ResponseModel handleLogin(String account) {
-        Account user = new Gson().fromJson(account, Account.class);
-        MemberBUS service = new MemberBUS();
-        MemberDTO member = service.loginCheck(user.getUsername(), user.getPassword());
-        if (member != null) {
-            if (isOnlineUser(member.getId())) {
-                return new ResponseModel(Request.LOGIN, false, "Người dùng hiện đang online trên một thiết bị khác");
+        ResponseModel responseModel;
+        ExecutorService service = Executors.newSingleThreadExecutor();
+        Future<ResponseModel> result = service.submit(() -> {
+            Account user = new Gson().fromJson(account, Account.class);
+            MemberBUS serviceBUS = new MemberBUS();
+            MemberDTO member = serviceBUS.loginCheck(user.getUsername(), user.getPassword());
+            if (member != null) {
+                if (isOnlineUser(member.getId())) {
+                    return new ResponseModel(Request.LOGIN, false, "Người dùng hiện đang online trên một thiết bị khác");
+                }
+                return new ResponseModel(Request.LOGIN, true, new Gson().toJson(member));
             }
-            return new ResponseModel(Request.LOGIN, true, new Gson().toJson(member));
+            return new ResponseModel(Request.LOGIN, false, "Đăng nhập thất bại thông tin tài khoản không đúng hoặc tài khoản bị khóa");
+        });
+        try {
+            responseModel = result.get();
+            return responseModel;
+        } catch (InterruptedException | ExecutionException ex) {
+            return null;
         }
-        return new ResponseModel(Request.LOGIN, false, "Đăng nhập thất bại thông tin tài khoản không đúng hoặc tài khoản bị khóa");
     }
 
     public ResponseModel handleRegister(String data) {
@@ -264,9 +273,10 @@ public class ServerMsgProcessor extends Thread {
             return new ResponseModel(Request.UPDATE_INFO, false, "Cập nhật thông tin thất bại");
         }
     }
-    
+
     public void handleLogout(String userId) {
         SESSION_POOL.remove(userId);
+        System.out.println(SESSION_POOL.size());
     }
 
     public ResponseModel updateRuleInServerAndBroadcastToClient() {
@@ -308,5 +318,4 @@ public class ServerMsgProcessor extends Thread {
 
     }
 
-    
 }

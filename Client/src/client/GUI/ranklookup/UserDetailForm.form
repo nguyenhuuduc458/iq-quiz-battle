@@ -85,19 +85,7 @@
                           <Component id="txtAccumulatePoint" min="-2" max="-2" attributes="0"/>
                       </Group>
                       <Group type="102" attributes="0">
-                          <Group type="103" groupAlignment="0" attributes="0">
-                              <Group type="102" alignment="0" attributes="0">
-                                  <Component id="lblLoseRate" min="-2" max="-2" attributes="0"/>
-                                  <EmptySpace max="-2" attributes="0"/>
-                                  <Component id="txtLoseRate" min="-2" max="-2" attributes="0"/>
-                              </Group>
-                              <Group type="102" alignment="0" attributes="0">
-                                  <Component id="lblWinRate" min="-2" max="-2" attributes="0"/>
-                                  <EmptySpace max="-2" attributes="0"/>
-                                  <Component id="txtWinRate" min="-2" max="-2" attributes="0"/>
-                              </Group>
-                              <Component id="lblTotalMatches" alignment="0" min="-2" max="-2" attributes="0"/>
-                          </Group>
+                          <Component id="lblTotalMatches" min="-2" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="txtTotalMatches" min="-2" max="-2" attributes="0"/>
                       </Group>
@@ -111,6 +99,33 @@
                               <Component id="lblUserFullName" min="-2" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
                               <Component id="txtUserFullName" min="-2" max="-2" attributes="0"/>
+                          </Group>
+                      </Group>
+                      <Group type="102" alignment="0" attributes="0">
+                          <Group type="103" groupAlignment="0" attributes="0">
+                              <Group type="102" alignment="0" attributes="0">
+                                  <Component id="lblWinRate" min="-2" max="-2" attributes="0"/>
+                                  <EmptySpace max="-2" attributes="0"/>
+                                  <Component id="txtWinRate" min="-2" max="-2" attributes="0"/>
+                              </Group>
+                              <Group type="102" alignment="0" attributes="0">
+                                  <Component id="lblLoseRate" min="-2" max="-2" attributes="0"/>
+                                  <EmptySpace max="-2" attributes="0"/>
+                                  <Component id="txtLoseRate" min="-2" max="-2" attributes="0"/>
+                              </Group>
+                          </Group>
+                          <EmptySpace min="-2" pref="40" max="-2" attributes="0"/>
+                          <Group type="103" groupAlignment="0" attributes="0">
+                              <Group type="102" attributes="0">
+                                  <Component id="lblMaxChainOfLoss" min="-2" max="-2" attributes="0"/>
+                                  <EmptySpace max="-2" attributes="0"/>
+                                  <Component id="txtMaxChainOfLoss" min="-2" max="-2" attributes="0"/>
+                              </Group>
+                              <Group type="102" attributes="0">
+                                  <Component id="lblMaxChainOfWin" min="-2" max="-2" attributes="0"/>
+                                  <EmptySpace max="-2" attributes="0"/>
+                                  <Component id="txtMaxChainOfWin" min="-2" max="-2" attributes="0"/>
+                              </Group>
                           </Group>
                       </Group>
                   </Group>
@@ -145,11 +160,17 @@
                   <Group type="103" groupAlignment="3" attributes="0">
                       <Component id="lblWinRate" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="txtWinRate" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="lblMaxChainOfWin" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="txtMaxChainOfWin" alignment="3" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace max="-2" attributes="0"/>
-                  <Group type="103" groupAlignment="3" attributes="0">
-                      <Component id="lblLoseRate" alignment="3" min="-2" max="-2" attributes="0"/>
-                      <Component id="txtLoseRate" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                      <Component id="txtMaxChainOfLoss" alignment="0" min="-2" max="-2" attributes="0"/>
+                      <Group type="103" groupAlignment="3" attributes="0">
+                          <Component id="lblLoseRate" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="txtLoseRate" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="lblMaxChainOfLoss" alignment="3" min="-2" max="-2" attributes="0"/>
+                      </Group>
                   </Group>
                   <EmptySpace max="-2" attributes="0"/>
               </Group>
@@ -251,6 +272,38 @@
               <Font name="Segoe UI" size="14" style="1"/>
             </Property>
             <Property name="text" type="java.lang.String" value="120"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JLabel" name="lblMaxChainOfWin">
+          <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="16" style="0"/>
+            </Property>
+            <Property name="text" type="java.lang.String" value="Chu&#x1ed7;i th&#x1eaf;ng d&#xe0;i nh&#x1ea5;t: "/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JLabel" name="lblMaxChainOfLoss">
+          <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="16" style="0"/>
+            </Property>
+            <Property name="text" type="java.lang.String" value="Chu&#x1ed7;i thua d&#xe0;i nh&#x1ea5;t: "/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JLabel" name="txtMaxChainOfWin">
+          <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="14" style="1"/>
+            </Property>
+            <Property name="text" type="java.lang.String" value="50%"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JLabel" name="txtMaxChainOfLoss">
+          <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="14" style="1"/>
+            </Property>
+            <Property name="text" type="java.lang.String" value="50%"/>
           </Properties>
         </Component>
       </SubComponents>

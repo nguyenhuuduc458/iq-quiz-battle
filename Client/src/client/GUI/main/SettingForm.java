@@ -165,7 +165,8 @@ public class SettingForm extends javax.swing.JFrame {
             // update value in const file  
             Const.HOSTNAME = hostname;
             Const.PORT = port;
-            
+            System.out.println(Const.HOSTNAME);
+            System.out.println(Const.PORT);
             // close setting form and back to login form
             this.dispose();
         }
