@@ -292,6 +292,11 @@ public class QuestionManagementForm extends javax.swing.JFrame {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tblQuestionList.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblQuestionListMouseClicked(evt);
+            }
+        });
         questionListScrollPane.setViewportView(tblQuestionList);
 
         lblSearchQuestion.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
@@ -496,6 +501,11 @@ public class QuestionManagementForm extends javax.swing.JFrame {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tblAnswerList.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblAnswerListMouseClicked(evt);
+            }
+        });
         answerListScrollPane.setViewportView(tblAnswerList);
 
         javax.swing.GroupLayout answerListPanelLayout = new javax.swing.GroupLayout(answerListPanel);
@@ -614,7 +624,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
         
         /* question list table's configurations */
         
-        tblQuestionListModel = new DefaultTableModel(new String[]{"Mã câu hỏi", "Số thứ tự", "Nội dung"}, 0) {
+        tblQuestionListModel = new DefaultTableModel(new String[] {"Mã câu hỏi", "Số thứ tự", "Nội dung"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 // all cells false
@@ -672,7 +682,8 @@ public class QuestionManagementForm extends javax.swing.JFrame {
         /* end */
         
         /* answer list table's configurations */
-        tblAnswerListModel = new DefaultTableModel(new String[]{"Mã câu trả lời", "Số thứ tự", "Nội dung"}, 0) {
+        tblAnswerListModel = new DefaultTableModel(new String[] {"Mã câu trả lời", "Số thứ tự", "Nội dung",
+                                                    "Kết quả"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 // all cells false
@@ -761,6 +772,34 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     private void btnSaveAnswersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveAnswersActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_btnSaveAnswersActionPerformed
+
+    private void tblQuestionListMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblQuestionListMouseClicked
+        // get row index
+        int row = tblQuestionList.getSelectedRow();
+        
+        // convert row index to model
+        row = tblQuestionList.convertRowIndexToModel(row);
+        
+        // mapping to textbox
+        questionContent = tblQuestionListModel.getValueAt(row, 2).toString(); // 2 - content column
+        
+        txtQuestion.setText(questionContent);
+    }//GEN-LAST:event_tblQuestionListMouseClicked
+
+    private void tblAnswerListMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblAnswerListMouseClicked
+        // get row index
+        int row = tblAnswerList.getSelectedRow();
+        
+        // convert row index to model
+        row = tblAnswerList.convertRowIndexToModel(row);
+        
+        // mapping to textbox
+        answer = tblAnswerListModel.getValueAt(row, 2).toString(); // 2 - content column
+        answerResult = tblAnswerListModel.getValueAt(row, 3).toString();
+        
+        txtAnswer.setText(answer);
+        cbAnswerResult.setSelectedItem(answerResult);
+    }//GEN-LAST:event_tblAnswerListMouseClicked
     
     private void sendMessage(BufferedWriter send, String message) throws IOException {
 //        String encryptData = new TripleDES().encrypt(message);
@@ -806,12 +845,18 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     
     private void loadAnswerListData() {  
         // test datas
+        String []results = {"Sai", "Đúng"};
+        int resultIndex;
+        
         for (int i = 0;i < 4;i++) {
             // row
             Vector row = new Vector();
+            resultIndex = (int)(Math.random() * results.length);
+            
             row.add("test" + (i + 1));  // answer id
             row.add(i + 1);             // ordinal number
             row.add("test" + (i + 1));  // answer content
+            row.add(results[resultIndex]);
             tblAnswerListModel.addRow(row);
         }
         
@@ -837,13 +882,14 @@ public class QuestionManagementForm extends javax.swing.JFrame {
 
     private boolean validateInputForAnswers() {
         answer = txtAnswer.getText();
+        answerResultIndex = cbAnswerResult.getSelectedIndex();
         
         if (InputChecker.isEmpty(answer)) {
             JOptionPane.showMessageDialog(null, "Vui lòng nhập câu trả lời.");
             txtAnswer.requestFocus();
             return false;
         }
-        else if (cbAnswerResult.getSelectedIndex() == 0) {
+        else if (answerResultIndex == 0) {
             JOptionPane.showMessageDialog(null, "Vui lòng chọn kết quả của câu trả lời là đúng hay sai.");
             return false;
         }
@@ -880,6 +926,8 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     private int mouseY;
     private String questionContent;
     private String answer;
+    private int answerResultIndex;
+    private String answerResult;
     private int answerListRows;
     private DefaultTableModel tblQuestionListModel;
     private TableRowSorter<TableModel> rowQuestionSorter;
