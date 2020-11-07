@@ -5,6 +5,8 @@
  */
 package Server.GUI.questionmanagement;
 
+import Server.GUI.usermanagement.*;
+import Server.GUI.questionmanagement.*;
 import Server.GUI.main.MainForm;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -94,7 +96,6 @@ public class QuestionManagementForm extends javax.swing.JFrame {
         btnInsertAnswer = new javax.swing.JButton();
         btnUpdateAnswer = new javax.swing.JButton();
         btnDeleteAnswer = new javax.swing.JButton();
-        btnSaveAnswers = new javax.swing.JButton();
         answersPanel = new javax.swing.JPanel();
         lblAnswer = new javax.swing.JLabel();
         txtAnswer = new javax.swing.JTextField();
@@ -207,7 +208,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
 
         btnUpdateQuestion.setBackground(new java.awt.Color(204, 204, 204));
         btnUpdateQuestion.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnUpdateQuestion.setText("Sửa câu hỏi");
+        btnUpdateQuestion.setText("Sửa thông tin");
         btnUpdateQuestion.setToolTipText("");
         btnUpdateQuestion.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnUpdateQuestion.addActionListener(new java.awt.event.ActionListener() {
@@ -238,7 +239,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
                 .addComponent(btnUpdateQuestion)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnDeleteQuestion)
-                .addContainerGap(22, Short.MAX_VALUE))
+                .addContainerGap(46, Short.MAX_VALUE))
         );
         buttonQuestionPanelLayout.setVerticalGroup(
             buttonQuestionPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -264,7 +265,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
                         .addComponent(lblQuestion)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(questionScrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 24, Short.MAX_VALUE)))
+                        .addGap(0, 0, Short.MAX_VALUE)))
                 .addContainerGap())
         );
         questionInfoPanelLayout.setVerticalGroup(
@@ -336,7 +337,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
             .addGroup(questionListPanelLayout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(questionListPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(questionListScrollPane)
+                    .addComponent(questionListScrollPane, javax.swing.GroupLayout.DEFAULT_SIZE, 512, Short.MAX_VALUE)
                     .addComponent(searchQuestionListPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
@@ -354,7 +355,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
 
         btnInsertAnswer.setBackground(new java.awt.Color(204, 204, 204));
         btnInsertAnswer.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnInsertAnswer.setText("Thêm câu trả lời");
+        btnInsertAnswer.setText("Thêm");
         btnInsertAnswer.setToolTipText("");
         btnInsertAnswer.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnInsertAnswer.addActionListener(new java.awt.event.ActionListener() {
@@ -365,7 +366,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
 
         btnUpdateAnswer.setBackground(new java.awt.Color(204, 204, 204));
         btnUpdateAnswer.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnUpdateAnswer.setText("Sửa câu trả lời");
+        btnUpdateAnswer.setText("Sửa");
         btnUpdateAnswer.setToolTipText("");
         btnUpdateAnswer.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnUpdateAnswer.addActionListener(new java.awt.event.ActionListener() {
@@ -376,23 +377,12 @@ public class QuestionManagementForm extends javax.swing.JFrame {
 
         btnDeleteAnswer.setBackground(new java.awt.Color(204, 204, 204));
         btnDeleteAnswer.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnDeleteAnswer.setText("Xóa câu trả lời");
+        btnDeleteAnswer.setText("Xóa");
         btnDeleteAnswer.setToolTipText("");
         btnDeleteAnswer.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnDeleteAnswer.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnDeleteAnswerActionPerformed(evt);
-            }
-        });
-
-        btnSaveAnswers.setBackground(new java.awt.Color(204, 204, 204));
-        btnSaveAnswers.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnSaveAnswers.setText("Lưu");
-        btnSaveAnswers.setToolTipText("");
-        btnSaveAnswers.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnSaveAnswers.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnSaveAnswersActionPerformed(evt);
             }
         });
 
@@ -402,15 +392,11 @@ public class QuestionManagementForm extends javax.swing.JFrame {
             buttonAnswersPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(buttonAnswersPanelLayout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(buttonAnswersPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(buttonAnswersPanelLayout.createSequentialGroup()
-                        .addGroup(buttonAnswersPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(btnUpdateAnswer, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(btnInsertAnswer, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(btnDeleteAnswer, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                        .addGap(0, 0, Short.MAX_VALUE))
-                    .addComponent(btnSaveAnswers, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap())
+                .addGroup(buttonAnswersPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(btnUpdateAnswer, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnInsertAnswer, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnDeleteAnswer, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         buttonAnswersPanelLayout.setVerticalGroup(
             buttonAnswersPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -421,9 +407,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
                 .addComponent(btnUpdateAnswer)
                 .addGap(18, 18, 18)
                 .addComponent(btnDeleteAnswer)
-                .addGap(18, 18, 18)
-                .addComponent(btnSaveAnswers)
-                .addContainerGap(7, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         lblAnswer.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
@@ -485,7 +469,8 @@ public class QuestionManagementForm extends javax.swing.JFrame {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(answersInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(answersPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(buttonAnswersPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addComponent(buttonAnswersPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap())
         );
 
         answerListPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Danh sách các câu trả lời", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
@@ -514,8 +499,8 @@ public class QuestionManagementForm extends javax.swing.JFrame {
             answerListPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(answerListPanelLayout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(answerListScrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addComponent(answerListScrollPane)
+                .addContainerGap())
         );
         answerListPanelLayout.setVerticalGroup(
             answerListPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -534,15 +519,13 @@ public class QuestionManagementForm extends javax.swing.JFrame {
                 .addGap(0, 0, Short.MAX_VALUE))
             .addGroup(mainPanelLayout.createSequentialGroup()
                 .addContainerGap()
+                .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(answersInfoPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(questionInfoPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(mainPanelLayout.createSequentialGroup()
-                        .addComponent(answersInfoPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(answerListPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                    .addGroup(mainPanelLayout.createSequentialGroup()
-                        .addComponent(questionInfoPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(questionListPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                    .addComponent(questionListPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(answerListPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
         mainPanelLayout.setVerticalGroup(
@@ -613,9 +596,6 @@ public class QuestionManagementForm extends javax.swing.JFrame {
         
         btnDeleteAnswer.setBorderPainted(false);
         btnDeleteAnswer.setFocusPainted(false);
-        
-        btnSaveAnswers.setBorderPainted(false);
-        btnSaveAnswers.setFocusPainted(false);
         
         txtQuestion.setColumns(20);
         txtQuestion.setRows(2);
@@ -735,7 +715,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnBackToMainActionPerformed
 
     private void btnInsertQuestionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInsertQuestionActionPerformed
-        if (validateInputForQuestion()) {
+        if (validateInputForQuestion() && checkRightAnswers()) {
             
         }
     }//GEN-LAST:event_btnInsertQuestionActionPerformed
@@ -769,10 +749,6 @@ public class QuestionManagementForm extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_btnDeleteAnswerActionPerformed
 
-    private void btnSaveAnswersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveAnswersActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnSaveAnswersActionPerformed
-
     private void tblQuestionListMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblQuestionListMouseClicked
         // get row index
         int row = tblQuestionList.getSelectedRow();
@@ -795,7 +771,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
         
         // mapping to textbox
         answer = tblAnswerListModel.getValueAt(row, 2).toString(); // 2 - content column
-        answerResult = tblAnswerListModel.getValueAt(row, 3).toString();
+        answerResult = tblAnswerListModel.getValueAt(row, 3).toString(); // 3 - answer result
         
         txtAnswer.setText(answer);
         cbAnswerResult.setSelectedItem(answerResult);
@@ -819,10 +795,6 @@ public class QuestionManagementForm extends javax.swing.JFrame {
 //            }
 //        }
     }
-
-//    private void requestLoadRankList() {
-//        
-//    }
     
     private void loadQuestionListData() {  
         // test datas
@@ -908,6 +880,32 @@ public class QuestionManagementForm extends javax.swing.JFrame {
         return false;
     }
     
+    // check if answers table has more than two right answers or no any right answer (four answers are false)
+    private boolean checkRightAnswers() {
+        int count = 0;
+        int rowCount = tblAnswerListModel.getRowCount();
+        String result;
+        
+        for (int rowIndex = 0;rowIndex < rowCount;rowIndex++) {
+            
+            result = tblAnswerListModel.getValueAt(rowIndex, 3).toString();
+            
+            if (result.equals("Đúng"))
+                count++;
+        }
+        
+        if (count == 0) {
+            JOptionPane.showMessageDialog(null, "Bạn phải chọn một câu trả lời đúng trong danh sách các câu trả lời.");
+            return false;
+        }
+        else if (count >= 2) {
+            JOptionPane.showMessageDialog(null, "Không được có hai câu trả lời đúng trở lên.");
+            return false;
+        }
+        
+        return true;
+    }
+    
     /**
      * @param args the command line arguments
      */
@@ -948,7 +946,6 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     private javax.swing.JButton btnInsertAnswer;
     private javax.swing.JButton btnInsertQuestion;
     private javax.swing.JButton btnMinimize;
-    private javax.swing.JButton btnSaveAnswers;
     private javax.swing.JButton btnUpdateAnswer;
     private javax.swing.JButton btnUpdateQuestion;
     private javax.swing.JPanel buttonAnswersPanel;

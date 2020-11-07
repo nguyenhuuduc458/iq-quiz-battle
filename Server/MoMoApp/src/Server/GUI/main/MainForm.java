@@ -5,6 +5,8 @@
  */
 package Server.GUI.main;
 
+import Server.GUI.questionmanagement.QuestionManagementForm;
+import Server.GUI.usermanagement.UserManagementForm;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import java.awt.Component;
@@ -63,6 +65,7 @@ public class MainForm extends javax.swing.JFrame {
         btnRuleManagement = new javax.swing.JButton();
         lblTitle = new javax.swing.JLabel();
         lblImageLoading = new javax.swing.JLabel();
+        btnUserManagement = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Quản trị viên");
@@ -158,7 +161,7 @@ public class MainForm extends javax.swing.JFrame {
 
         btnRuleManagement.setBackground(new java.awt.Color(204, 204, 204));
         btnRuleManagement.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
-        btnRuleManagement.setText("MỤC QUY ĐỊNH");
+        btnRuleManagement.setText("QUY ĐỊNH");
         btnRuleManagement.setToolTipText("");
         btnRuleManagement.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnRuleManagement.addActionListener(new java.awt.event.ActionListener() {
@@ -173,6 +176,18 @@ public class MainForm extends javax.swing.JFrame {
         lblImageLoading.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Server/GUI/img/ajax-loader (1).gif"))); // NOI18N
         lblImageLoading.setToolTipText("");
 
+        btnUserManagement.setBackground(new java.awt.Color(204, 204, 204));
+        btnUserManagement.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        btnUserManagement.setText("QUẢN LÝ NGƯỜI DÙNG");
+        btnUserManagement.setToolTipText("");
+        btnUserManagement.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnUserManagement.setPreferredSize(new java.awt.Dimension(283, 46));
+        btnUserManagement.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnUserManagementActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(mainPanel);
         mainPanel.setLayout(mainPanelLayout);
         mainPanelLayout.setHorizontalGroup(
@@ -186,7 +201,8 @@ public class MainForm extends javax.swing.JFrame {
                     .addComponent(btnQuestionManagement, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnUserStatistic)
                     .addComponent(btnRuleManagement, javax.swing.GroupLayout.PREFERRED_SIZE, 283, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblImageLoading))
+                    .addComponent(lblImageLoading)
+                    .addComponent(btnUserManagement, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(152, Short.MAX_VALUE))
         );
         mainPanelLayout.setVerticalGroup(
@@ -194,15 +210,17 @@ public class MainForm extends javax.swing.JFrame {
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
                 .addGap(15, 15, 15)
                 .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(18, 18, 18)
                 .addComponent(btnQuestionManagement, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(50, 50, 50)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 50, Short.MAX_VALUE)
+                .addComponent(btnUserManagement, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 50, Short.MAX_VALUE)
                 .addComponent(btnUserStatistic, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(50, 50, 50)
                 .addComponent(btnRuleManagement, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(lblImageLoading)
-                .addContainerGap(12, Short.MAX_VALUE))
+                .addContainerGap())
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -217,7 +235,8 @@ public class MainForm extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addComponent(topPanel, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(mainPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(mainPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
         );
 
         pack();
@@ -237,6 +256,9 @@ public class MainForm extends javax.swing.JFrame {
         btnQuestionManagement.setBorderPainted(false);
         btnQuestionManagement.setFocusPainted(false);
 
+        btnUserManagement.setBorderPainted(false);
+        btnUserManagement.setFocusPainted(false);
+        
         btnUserStatistic.setBorderPainted(false);
         btnUserStatistic.setFocusPainted(false);
 
@@ -262,8 +284,9 @@ public class MainForm extends javax.swing.JFrame {
 
     private void btnQuestionManagementActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuestionManagementActionPerformed
         // start loading icon
-        lblImageLoading.setVisible(true);
-        
+        showLoading();
+        this.dispose();
+        new QuestionManagementForm().setVisible(true);
     }//GEN-LAST:event_btnQuestionManagementActionPerformed
 
     public void sendMessage(BufferedWriter send, String message) throws IOException {
@@ -300,6 +323,12 @@ public class MainForm extends javax.swing.JFrame {
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
         
     }//GEN-LAST:event_formWindowOpened
+
+    private void btnUserManagementActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUserManagementActionPerformed
+        showLoading();
+        this.dispose();
+        new UserManagementForm().setVisible(true);
+    }//GEN-LAST:event_btnUserManagementActionPerformed
 
     private void showLoading() {
         lblImageLoading.setVisible(true);
@@ -338,6 +367,7 @@ public class MainForm extends javax.swing.JFrame {
     private javax.swing.JButton btnMinimize;
     private javax.swing.JButton btnQuestionManagement;
     private javax.swing.JButton btnRuleManagement;
+    private javax.swing.JButton btnUserManagement;
     private javax.swing.JButton btnUserStatistic;
     private javax.swing.JLabel lblForm;
     private javax.swing.JLabel lblImageLoading;
