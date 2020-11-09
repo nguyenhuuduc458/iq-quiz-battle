@@ -78,7 +78,6 @@ public class RankLookUpForm extends javax.swing.JFrame {
         mainPanel = new javax.swing.JPanel();
         btnBackToWaitingRoom = new javax.swing.JButton();
         searchUserNamePanel = new javax.swing.JPanel();
-        btnSearchByUserFullName = new javax.swing.JButton();
         lblSearchByUserFullName = new javax.swing.JLabel();
         txtUserFulName = new javax.swing.JTextField();
         userRankPanel = new javax.swing.JPanel();
@@ -166,17 +165,6 @@ public class RankLookUpForm extends javax.swing.JFrame {
             }
         });
 
-        btnSearchByUserFullName.setBackground(new java.awt.Color(204, 204, 204));
-        btnSearchByUserFullName.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnSearchByUserFullName.setText("Tìm kiếm");
-        btnSearchByUserFullName.setToolTipText("");
-        btnSearchByUserFullName.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnSearchByUserFullName.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnSearchByUserFullNameActionPerformed(evt);
-            }
-        });
-
         lblSearchByUserFullName.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         lblSearchByUserFullName.setText("Nhập tên người chơi cần tìm:");
 
@@ -189,24 +177,21 @@ public class RankLookUpForm extends javax.swing.JFrame {
         searchUserNamePanelLayout.setHorizontalGroup(
             searchUserNamePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, searchUserNamePanelLayout.createSequentialGroup()
-                .addContainerGap()
+                .addContainerGap(118, Short.MAX_VALUE)
                 .addComponent(lblSearchByUserFullName)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtUserFulName, javax.swing.GroupLayout.PREFERRED_SIZE, 275, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnSearchByUserFullName, javax.swing.GroupLayout.PREFERRED_SIZE, 137, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
+                .addComponent(txtUserFulName, javax.swing.GroupLayout.PREFERRED_SIZE, 245, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(118, 118, 118))
         );
         searchUserNamePanelLayout.setVerticalGroup(
-            searchUserNamePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, searchUserNamePanelLayout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(searchUserNamePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(txtUserFulName, javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(searchUserNamePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(btnSearchByUserFullName)
-                        .addComponent(lblSearchByUserFullName)))
+            searchUserNamePanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+            .addGroup(searchUserNamePanelLayout.createSequentialGroup()
+                .addContainerGap(16, Short.MAX_VALUE)
+                .addComponent(lblSearchByUserFullName)
                 .addContainerGap())
+            .addGroup(searchUserNamePanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(txtUserFulName))
         );
 
         userRankPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Thông tin thứ hạng người chơi", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
@@ -264,7 +249,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
                 .addContainerGap()
                 .addComponent(userRankPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnUserDetail, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnUserDetail, javax.swing.GroupLayout.DEFAULT_SIZE, 187, Short.MAX_VALUE)
                 .addContainerGap())
         );
         mainPanelLayout.setVerticalGroup(
@@ -281,7 +266,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
                     .addGroup(mainPanelLayout.createSequentialGroup()
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(userRankPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(12, Short.MAX_VALUE))
+                .addContainerGap(18, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -317,10 +302,6 @@ public class RankLookUpForm extends javax.swing.JFrame {
         btnBackToWaitingRoom.setContentAreaFilled(false);
         btnBackToWaitingRoom.setBorderPainted(false);
         btnBackToWaitingRoom.setFocusPainted(false);
-
-        btnSearchByUserFullName.setBorderPainted(false);
-        btnSearchByUserFullName.setFocusPainted(false);
-
         btnUserDetail.setBorderPainted(false);
         btnUserDetail.setFocusPainted(false);
 
@@ -351,7 +332,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
             tblUserRank.getColumnModel().getColumn(columnIndex).setCellRenderer(cellRenderer);
         }
 
-        //search function
+        // search function
         txtUserFulName.getDocument().addDocumentListener(new DocumentListener() {
             public void changedUpdate(DocumentEvent e) {
                 search();
@@ -396,20 +377,6 @@ public class RankLookUpForm extends javax.swing.JFrame {
             new WaitingRoomForm().setVisible(true);
         }
     }//GEN-LAST:event_btnCloseActionPerformed
-
-    private void btnSearchByUserFullNameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchByUserFullNameActionPerformed
-//        if (validateInput()) {
-        // to-do
-        String keyword = txtUserFulName.getText();
-        if (tblModel.getRowCount() == 0) {
-            JOptionPane.showMessageDialog(null, "Bảng chưa hiển thị dữ liệu");
-            txtUserFulName.requestFocus();
-        } else {
-            RowFilter rf = RowFilter.regexFilter("(?iu)" + keyword);
-            rowSorter.setRowFilter(rf);
-//            }
-        }
-    }//GEN-LAST:event_btnSearchByUserFullNameActionPerformed
 
     private void topPanelMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_topPanelMousePressed
         mouseX = evt.getX();
@@ -552,7 +519,6 @@ public class RankLookUpForm extends javax.swing.JFrame {
     private javax.swing.JButton btnBackToWaitingRoom;
     private javax.swing.JButton btnClose;
     private javax.swing.JButton btnMinimize;
-    private javax.swing.JButton btnSearchByUserFullName;
     private javax.swing.JButton btnUserDetail;
     private javax.swing.JLabel lblForm;
     private javax.swing.JLabel lblSearchByUserFullName;
