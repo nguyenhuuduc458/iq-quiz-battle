@@ -55,10 +55,8 @@ public class ClientManager {
 
     public void openConnection() {
         try {
-//            SocketAddress socketAddress = new InetSocketAddress(Const.HOSTNAME, Const.PORT);
             socket = new Socket(Const.HOSTNAME, Const.PORT);
-//            socket.connect(socketAddress);
-            
+
             send = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
             receive = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             System.out.println("Client is listenning on port: " + socket.getLocalPort());

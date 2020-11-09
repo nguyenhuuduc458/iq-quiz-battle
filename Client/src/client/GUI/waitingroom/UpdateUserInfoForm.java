@@ -33,6 +33,9 @@ import com.google.gson.internal.bind.TypeAdapters;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.net.ConnectException;
+import java.net.SocketException;
+import java.net.UnknownHostException;
 import java.text.ParseException;
 import java.util.Calendar;
 import java.util.UUID;
@@ -590,10 +593,18 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
             WaitingRoomForm.member.setBirthday(df.format(birthday));
             sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.UPDATE_INFO, new Gson().toJson(WaitingRoomForm.member))));
             receiveMessage(WaitingRoomForm.receive);
+        } catch (UnknownHostException e) {
+            System.out.println("Host không hợp lệ");
+            JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+        } catch (ConnectException e) {
+            System.out.println("Server đang offline vui lòng truy cập lại sau: " + e.getMessage());
+            JOptionPane.showMessageDialog(null, "Vui lòng kiểm tra lại kết nối internet");
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(null, "Error when connect to server: " + e.getMessage());
-        } catch (NullPointerException ex) {
-            // do nothing with error
+            System.out.println(e.getMessage());
+            System.out.println("Server đang offline vui lòng truy cập lại sau: " + e.getMessage());
+            JOptionPane.showMessageDialog(null, "Vui lòng kiểm tra lại kết nối internet");
+        } catch (NullPointerException e) {
+            // do nothing 
         }
     }
 

@@ -308,19 +308,19 @@ public class RankLookUpForm extends javax.swing.JFrame {
         btnMinimize.setBorderPainted(false);
         btnMinimize.setFocusPainted(false);
         btnMinimize.setContentAreaFilled(false);
-        
+
         btnClose.setBorderPainted(false);
         btnClose.setFocusPainted(false);
         btnClose.setContentAreaFilled(false);
-        
+
         btnBackToWaitingRoom.setOpaque(false);
         btnBackToWaitingRoom.setContentAreaFilled(false);
         btnBackToWaitingRoom.setBorderPainted(false);
         btnBackToWaitingRoom.setFocusPainted(false);
-        
+
         btnSearchByUserFullName.setBorderPainted(false);
         btnSearchByUserFullName.setFocusPainted(false);
-        
+
         btnUserDetail.setBorderPainted(false);
         btnUserDetail.setFocusPainted(false);
 
@@ -333,7 +333,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
                 return false;
             }
         };
-        
+
         tblUserRank.setModel(tblModel);
         tblUserRank.setFillsViewportHeight(true);
         tblUserRank.setRowHeight(30);
@@ -344,7 +344,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
         // center cells
         DefaultTableCellRenderer cellRenderer = new DefaultTableCellRenderer();
         cellRenderer.setHorizontalAlignment(SwingConstants.CENTER);
-        
+
         int columns = tblModel.getColumnCount() - 1; // because the first column is removed from view
 
         for (int columnIndex = 0; columnIndex < columns; columnIndex++) {
@@ -356,15 +356,15 @@ public class RankLookUpForm extends javax.swing.JFrame {
             public void changedUpdate(DocumentEvent e) {
                 search();
             }
-            
+
             public void removeUpdate(DocumentEvent e) {
                 search();
             }
-            
+
             public void insertUpdate(DocumentEvent e) {
                 search();
             }
-            
+
             public void search() {
                 // to-do
                 String keyword = txtUserFulName.getText();
@@ -390,7 +390,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
         // get choice from user
         int choice = JOptionPane.showOptionDialog(null, "Bạn có chắc muốn thoát hay không ?", "Thông báo",
                 JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
-        
+
         if (choice == JOptionPane.OK_OPTION) {
             this.dispose();
             new WaitingRoomForm().setVisible(true);
@@ -428,31 +428,44 @@ public class RankLookUpForm extends javax.swing.JFrame {
     private void btnUserDetailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUserDetailActionPerformed
         // TODO add your handling code here:
         int row = tblUserRank.getSelectedRow();
-        // lấy vị trí thật sự của dòng khi nhấn click tại dòng đó
-        row = tblUserRank.convertRowIndexToModel(row);
-        new UserDetailForm(tblModel.getValueAt(row, 0).toString()).setVisible(true);
+        try {
+                // lấy vị trí thật sự của dòng khi nhấn click tại dòng đó
+                row = tblUserRank.convertRowIndexToModel(row);
+                new UserDetailForm(tblModel.getValueAt(row, 0).toString()).setVisible(true);
+        } catch (Exception e) {
+            if (tblModel.getRowCount() == 0) {
+                JOptionPane.showMessageDialog(null, "Bảng chưa hiển thị dữ liệu");
+            }
+            if(row == 0) {
+                JOptionPane.showMessageDialog(null, "Chọn người chơi cần xem thông tin chi tiết");
+            }
+        }
     }//GEN-LAST:event_btnUserDetailActionPerformed
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
         // load data(s) to table
         requestLoadRankList();
     }//GEN-LAST:event_formWindowOpened
-    
+
     private void sendMessage(BufferedWriter send, String message) throws IOException {
         String encryptData = new TripleDES().encrypt(message);
         send.write(encryptData);
         send.newLine();
         send.flush();
     }
-    
+
     private void receiveMessage(BufferedReader receive) throws IOException {
-        String response = new TripleDES().decrypt(receive.readLine());
-        ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
-        if (responseModel.getType().equals(Request.SEARCH_RANK)) {
-            if (responseModel.isStatus()) {
-                loadData(responseModel.getData());
-            } else {
-                JOptionPane.showMessageDialog(null, responseModel.getData());
+        while (true) {
+            System.out.println("Truoc khi nhan");
+            String response = new TripleDES().decrypt(receive.readLine());
+            System.out.println(response);
+            ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
+            if (responseModel.getType().equals(Request.SEARCH_RANK)) {
+                if (responseModel.isStatus()) {
+                    loadData(responseModel.getData());
+                } else {
+                    JOptionPane.showMessageDialog(null, responseModel.getData());
+                }
             }
         }
     }
@@ -468,14 +481,14 @@ public class RankLookUpForm extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
         } catch (ConnectException e) {
             System.out.println("Server đang offline vui lòng truy cập lại sau: " + e.getMessage());
-            JOptionPane.showMessageDialog(null, "Server đang offline vui lòng truy cập lại sau");
+            JOptionPane.showMessageDialog(null, "Vui lòng kiểm tra lại kết nối internet");
         } catch (IOException e) {
             System.out.println(e.getMessage());
         } catch (NullPointerException e) {
             // do nothing 
         }
     }
-    
+
     private void loadData(String data) {   // Data: list<RankModel>     
         ranks = new Gson().fromJson(data, new TypeToken<List<RankingModel>>() {
         }.getType());
@@ -488,7 +501,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
             row.add(rank.getRank());           // rank number
             tblModel.addRow(row);
         }
-        
+
         tblUserRank.setModel(tblModel);
 
         // set row sorter
@@ -496,10 +509,10 @@ public class RankLookUpForm extends javax.swing.JFrame {
         rowSorter.setComparator(3, Comparator.naturalOrder());
         tblUserRank.setRowSorter(rowSorter);
     }
-    
+
     private boolean validateInput() {
         String userFullName = txtUserFulName.getText();
-        
+
         if (InputChecker.isEmpty(userFullName)) {
             JOptionPane.showMessageDialog(rootPane, "Vui lòng nhập họ và tên của người chơi cần tim.");
             txtUserFulName.requestFocus();
@@ -509,7 +522,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
             txtUserFulName.requestFocus();
             return false;
         }
-        
+
         return true;
     }
 

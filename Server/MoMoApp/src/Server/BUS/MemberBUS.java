@@ -35,8 +35,7 @@ public class MemberBUS {
     public MemberDTO loginCheck(String username, String password) {
         for (String id : members.keySet()) {
             if (members.get(id).getUsername().equals(username)
-                    && members.get(id).getPassword().equals(password)
-                    && members.get(id).isActive()) {
+                    && members.get(id).getPassword().equals(password)) {
                 return members.get(id);
             }
         }
@@ -75,13 +74,14 @@ public class MemberBUS {
     }
 
     public MemberDTO getMemberById(String id) {
-        for(String key : members.keySet()) {
-            if(key.equalsIgnoreCase(id)) {
+        for (String key : members.keySet()) {
+            if (key.equalsIgnoreCase(id)) {
                 return members.get(key);
             }
         }
         return null;
     }
+
     public List<RankingModel> getRank() {
         List<MemberDTO> tempt = new ArrayList<MemberDTO>(members.values());
         int[] point = {Integer.MIN_VALUE};
@@ -100,10 +100,14 @@ public class MemberBUS {
                 .collect(Collectors.toList());
         return ranks;
     }
-    
+
+    public List<MemberDTO> getList() {
+        return memberDAO.getList();
+    }
+
     public static void main(String[] args) {
         MemberBUS ser = new MemberBUS();
-        for (int i = 0 ; i < ser.getRank().size(); i++) {
+        for (int i = 0; i < ser.getRank().size(); i++) {
             System.out.println(new Gson().toJson(ser.getRank().get(i)));
         }
     }

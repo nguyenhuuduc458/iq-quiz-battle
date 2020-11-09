@@ -340,7 +340,16 @@ public class WaitingRoomForm extends javax.swing.JFrame {
             try {
                 RequestModel requestModel = new RequestModel(Request.LOGOUT, null);
                 sendMessage(WaitingRoomForm.send, new Gson().toJson(requestModel));
-            } catch (IOException ex) {
+            } catch (UnknownHostException e) {
+                System.out.println("Host không hợp lệ");
+                JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+            } catch (ConnectException e) {
+                JOptionPane.showMessageDialog(null, "Không thể kết nối đến server vui lòng kiểm tra kết nối mạng");
+                JOptionPane.showMessageDialog(null, "Hệ thống tự động đăng xuất khỏi thiết bị");
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            } catch (NullPointerException e) {
+                // do nothing 
             }
             new LoginForm().setVisible(true);
         }
@@ -386,8 +395,16 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         new Thread(() -> {
             try {
                 receiveMessage(receive);
-            } catch (IOException ex) {
-                JOptionPane.showMessageDialog(null, "Server đang trong trạng thái offline");
+            } catch (UnknownHostException e) {
+                System.out.println("Host không hợp lệ");
+                JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+            } catch (ConnectException e) {
+                JOptionPane.showMessageDialog(null, "Không thể kết nối đến server vui lòng kiểm tra kết nối mạng");
+                JOptionPane.showMessageDialog(null, "Hệ thống tự động đăng xuất khỏi thiết bị");
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            } catch (NullPointerException e) {
+                // do nothing 
             }
         }).start();
 
@@ -400,8 +417,16 @@ public class WaitingRoomForm extends javax.swing.JFrame {
             send.write(encryptData);
             send.newLine();
             send.flush();
-        } catch (IOException ex) {
-            Logger.getLogger(WaitingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (UnknownHostException e) {
+            System.out.println("Host không hợp lệ");
+            JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+        } catch (ConnectException e) {
+            JOptionPane.showMessageDialog(null, "Không thể kết nối đến server vui lòng kiểm tra kết nối mạng");
+            JOptionPane.showMessageDialog(null, "Hệ thống tự động đăng xuất khỏi thiết bị");
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+        } catch (NullPointerException e) {
+            // do nothing 
         }
     }
 
@@ -415,7 +440,16 @@ public class WaitingRoomForm extends javax.swing.JFrame {
                 }.getType()));
                 System.out.println("Update rule thành công");
             }
-        } catch (Exception e) {
+        } catch (UnknownHostException e) {
+            System.out.println("Host không hợp lệ");
+            JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+        } catch (ConnectException e) {
+            JOptionPane.showMessageDialog(null, "Không thể kết nối đến server vui lòng kiểm tra kết nối mạng");
+            JOptionPane.showMessageDialog(null, "Hệ thống tự động đăng xuất khỏi thiết bị");
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+        } catch (NullPointerException e) {
+            // do nothing 
         }
     }
 

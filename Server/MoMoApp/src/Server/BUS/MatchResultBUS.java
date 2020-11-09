@@ -6,18 +6,24 @@
 package Server.BUS;
 
 import Server.DAO.MatchResultDAO;
+import java.util.ArrayList;
 import java.util.List;
 import utils.DTO.MatchResultDTO;
+import utils.DTO.MemberDTO;
+import utils.Models.StatiscalWinChainModel;
 
 /**
  *
  * @author nguyen huu duc
  */
 public class MatchResultBUS {
+
     private MatchResultDAO dao = new MatchResultDAO("tblmatchresult", MatchResultDTO.class);
+
     public MatchResultBUS() {
-        
+
     }
+
     public boolean addItem(MatchResultDTO resultDTO) {
         try {
             dao.insert(resultDTO);
@@ -26,10 +32,58 @@ public class MatchResultBUS {
         }
         return false;
     }
-    
+
+    public void findUserHaveMaxChainOfWin() {
+        int maxChainWinOfUser = 0;
+        String firstname = "";
+        String lastname = "";
+        StatiscalWinChainModel model = null;
+        MemberBUS service = new MemberBUS();
+        List<MemberDTO> members = service.getList();
+        List<MatchResultDTO> matchResultOfUsers = dao.getList();
+
+        for (MemberDTO member : members) {
+
+            List<MatchResultDTO> matchResultOfEachUsers = new ArrayList<>();
+
+            //find result of each user
+            for (MatchResultDTO matchResult : matchResultOfUsers) {
+                if (member.getId().equals(matchResult.getMember_id())) {
+                    matchResultOfEachUsers.add(matchResult);
+                }
+            }
+
+            //count win result of each user
+            int chainWinOfUser = findMaxChainOfWin(matchResultOfUsers);
+            if (chainWinOfUser >= maxChainWinOfUser) {
+                firstname = member.getFirstname();
+                lastname = member.getLastname();
+                maxChainWinOfUser = chainWinOfUser;
+            }
+
+        }
+
+    }
+
+    public int findMaxChainOfWin(List<MatchResultDTO> results) {
+        int max = 0;
+        int chainWin = 0;
+        for (int i = 0; i < results.size(); i++) {
+            if (results.get(i).isResult()) {
+                chainWin++;
+            } else {
+                chainWin = 0;
+            }
+            if (chainWin >= max) {
+                max = chainWin;
+            }
+        }
+        return max;
+    }
+
     public List<MatchResultDTO> getList() {
         try {
-           return  dao.getList();
+            return dao.getList();
         } catch (Exception e) {
             return null;
         }

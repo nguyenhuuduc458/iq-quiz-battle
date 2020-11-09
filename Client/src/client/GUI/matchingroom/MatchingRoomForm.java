@@ -596,8 +596,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
             } catch (ConnectException e) {
                 System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
-                JOptionPane.showMessageDialog(null, "Kết thúc trận đấu do kết nối mạng bị gián đoạn");
-                exit();
+                handleLostConnection();
             } catch (IOException e) {
                 System.out.println(e.getMessage());
             } catch (NullPointerException e) {
@@ -608,10 +607,8 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
     private void receiveMessage(BufferedReader receive) {
         try {
-            //set timeout for socket when exceed timeout to receive that mean opponent lost internet connection
-            ClientManager.getInstance().getSocket().setSoTimeout(12 * 1000);
-            
             String response = new TripleDES().decrypt(receive.readLine());
+
             ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
             if (responseModel.getType().equals(Request.LOAD_QUESTION)) {
                 System.out.println("Nhận được câu hỏi từ server");
@@ -642,9 +639,6 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             } else if (responseModel.getType().equals(Request.GIVE_UP)) {
                 handleGiveUp(responseModel.getData());
             }
-        } catch (SocketTimeoutException ex) {
-            handleGiveUp("Đối thủ đã dừng cuộc chơi");
-            
         } catch (IOException e) {
 
         } catch (NullPointerException e) {
@@ -781,7 +775,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
             } catch (ConnectException e) {
                 System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
-                JOptionPane.showMessageDialog(null, "Kết thúc trận đấu do kết nối mạng bị gián đoạn");
+                handleLostConnection();
             } catch (IOException e) {
                 System.out.println(e.getMessage());
             } catch (NullPointerException e) {
@@ -1022,9 +1016,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 countDownTimer.setStop(true);
             } catch (ConnectException e) {
                 System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
-                JOptionPane.showMessageDialog(null, "Không thể kết nối đến server vui lòng kiểm tra kết nối mạng");
-                JOptionPane.showMessageDialog(null, "Kết thúc trận đấu");
-                countDownTimer.setStop(true);
+                handleLostConnection();
             } catch (IOException e) {
                 System.out.println(e.getMessage());
                 countDownTimer.setStop(true);
@@ -1047,8 +1039,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 System.out.println("Host không hợp lệ");
                 JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
             } catch (ConnectException e) {
-                System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
-                JOptionPane.showMessageDialog(null, "Kết thúc trận đấu do kết nối mạng bị gián đoạn");
+                handleLostConnection();
                 exit();
             } catch (IOException e) {
                 System.out.println(e.getMessage());
@@ -1096,14 +1087,21 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
         competitor = null;
         isOpponentGiveUp = false;
-        countDownTimer = null;
         
-        try {
-            ClientManager.getInstance().getSocket().setSoTimeout(0);
-        } catch (SocketException ex) {
-            Logger.getLogger(MatchingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
-        }
+        countDownTimer.setStop(true);
+        countDownTimer = null;
 
+    }
+
+    public void handleLostConnection() {
+        // internet going off suddenly when playing
+        if (currentQuestion <= Const.QUESTION_NUMBER) {
+            JOptionPane.showMessageDialog(null, "Có lỗi internet sảy ra không thẻ tiếp tục trận đấu");
+          
+            resetAllVariable();
+
+            exit();
+        }
     }
 
     // close form and back to waiting room
@@ -1141,7 +1139,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     public static volatile int pointUser1 = 0;  // user's default score
     public static volatile int pointUser2 = 0;  // oppoent's default score
 
-    public volatile boolean winner = false; //winner notification
+    public volatile boolean winner = false; // winner notification
 
     public static volatile int timeAnswer1 = 0; // get the time when user selects an answer
     public static volatile int opponentAnswerPosition = 0;     // opponent's answer position

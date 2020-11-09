@@ -17,6 +17,7 @@ import utils.DTO.MatchDTO;
 
 import java.io.IOException;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.text.SimpleDateFormat;
@@ -68,14 +69,17 @@ public class ServerMsgProcessor extends Thread {
 
             // auto run pairing player after 1 seconds
             pairing();
-
+            
             // accept connection
+            ExecutorService service = Executors.newFixedThreadPool(20);
             while (true) {
                 Socket socket = serverSocket.accept();
                 System.out.println("Client " + socket.getRemoteSocketAddress() + " connected to server...");
+                String ip=(((InetSocketAddress) socket.getRemoteSocketAddress()).getAddress()).toString().replace("/","");
+                System.out.println(ip);
                 SessionProfile userThread = new SessionProfile(socket, this);
                 UNDEFINED_QUEUE.offer(userThread);
-                userThread.start();
+                service.execute(userThread);
             }
 
         } catch (IOException e) {
@@ -236,10 +240,12 @@ public class ServerMsgProcessor extends Thread {
             if (member != null) {
                 if (isOnlineUser(member.getId())) {
                     return new ResponseModel(Request.LOGIN, false, "Người dùng hiện đang online trên một thiết bị khác");
+                } else if(!member.isActive()) {
+                    return new ResponseModel(Request.LOGIN, false, "Tài khoản bị khóa");
                 }
                 return new ResponseModel(Request.LOGIN, true, new Gson().toJson(member));
             }
-            return new ResponseModel(Request.LOGIN, false, "Đăng nhập thất bại thông tin tài khoản không đúng hoặc tài khoản bị khóa");
+            return new ResponseModel(Request.LOGIN, false, "Đăng nhập thất bại thông tin tài khoản không đúng");
         });
         try {
             responseModel = result.get();

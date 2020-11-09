@@ -15,9 +15,12 @@ import java.io.*;
 import java.net.ConnectException;
 import java.net.InetAddress;
 import java.net.Socket;
+import java.net.SocketException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Timer;
+import java.util.TimerTask;
 import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -32,7 +35,7 @@ import utils.Models.QuestionModel;
 import utils.Models.RankingModel;
 import utils.Models.UserDetailModel;
 
-public class SessionProfile extends Thread {
+public class SessionProfile implements Runnable {
 
     private MemberDTO member;
     private Socket socket;
@@ -40,7 +43,7 @@ public class SessionProfile extends Thread {
     private BufferedWriter send;
     private ServerMsgProcessor serverProcessor;
 
-    private boolean exit = false;
+    private volatile boolean exit = false;
     private volatile LinkedHashMap<QuestionDTO, List<AnswerDTO>> setOfQuestions;// bộ câu hỏi cho một lượt chơi
     private volatile String competitor; // id của đối thủ
 
@@ -59,7 +62,6 @@ public class SessionProfile extends Thread {
      */
     @Override
     public void run() {
-        super.run();
         try {
             receive = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             send = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
@@ -85,28 +87,15 @@ public class SessionProfile extends Thread {
         switch (requestModel.getType()) {
             case LOGIN: {
                 handleLogin(requestModel.getData());
+                new Thread(() -> {
+                    sendHeartBeat();
+                }).start();
+
                 while (true) {
-                    //detect connection of client 
-                    if (checkConnection() == false) {
-                        handleLogout();
-                        break;
-                    }
 
                     try {
                         // encrypt data receive from client
                         String encryptData = receive.readLine();
-
-                        //handle when client end task in task manager
-                        if (encryptData == null && encryptData.equals("")) {
-                            if (isPlaying) {
-                                int currentPoint = resultDTO.getTotal_point();
-                                handleQuit(String.valueOf(currentPoint) + ";" + String.valueOf(false));
-                                handleGiveUp();
-                            }
-                            System.out.println("Vo day ");
-                            // logout for user
-                            handleLogout();
-                        }
 
                         // decrypt data 
                         String decryptData = new TripleDES().decrypt(encryptData);
@@ -154,12 +143,15 @@ public class SessionProfile extends Thread {
                             break;
                         }
 
+                    } catch (SocketException e) {
+                        handleLostConnect();
+                        break;
                     } catch (IOException e) {
-
+                        e.printStackTrace();
                     } catch (NullPointerException e) {
-
+                        e.printStackTrace();
                     } catch (UnknownError e) {
-
+                        e.printStackTrace();
                     }
                 }
                 break;
@@ -275,11 +267,48 @@ public class SessionProfile extends Thread {
     public boolean checkConnection() {
         try {
             socket.sendUrgentData(0);
+            System.out.println("Send data");
             return true;
         } catch (IOException ex) {
+            System.out.println("Khong send duoc data");
             return false;
         }
+    }
 
+    public void sendHeartBeat() {
+        while (true) {
+            try {
+                send.write("is_alive");
+                send.newLine();
+                send.flush();
+//                socket.sendUrgentData(0);
+//                socket.setOOBInline(true);
+                System.out.println("Send heart");
+                exit = false;
+            } catch (IOException e) {
+                exit = true;
+                System.out.println("Can send");
+                break;
+            }
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException ex) {
+                Logger.getLogger(SessionProfile.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
+    }
+
+    private void handleLostConnect() {
+        if (isPlaying) {
+            int currentPoint = resultDTO.getTotal_point();
+            handleQuit(String.valueOf(currentPoint) + ";" + String.valueOf(false));
+            handleGiveUp();
+        } else {
+            // logout for user when user login
+            if (member != null) {
+                handleLogout();
+            }
+        }
     }
 
     public void handleParing(String data) {
@@ -359,7 +388,7 @@ public class SessionProfile extends Thread {
             responseModel = new ResponseModel(Request.SEARCH_RANK, false, "Không tìm thấy dữ liệu trong db");
         }
         sendMessage(responseModel);
-
+        System.out.println("Gửi dữ liệu search rank");
     }
 
     public void handleLoadUserDetail(String userId) { //data: userId;
@@ -489,7 +518,7 @@ public class SessionProfile extends Thread {
             closeConnection();
         } catch (NullPointerException e) {
         }
-        
+
     }
 
     public void closeConnection() {

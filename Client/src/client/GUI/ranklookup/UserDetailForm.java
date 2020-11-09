@@ -343,7 +343,7 @@ public class UserDetailForm extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
         } catch (ConnectException e) {
             System.out.println("Server đang offline vui lòng truy cập lại sau: " + e.getMessage());
-            JOptionPane.showMessageDialog(null, "Server đang offline vui lòng truy cập lại sau");
+            JOptionPane.showMessageDialog(null, "Vui lòng kiểm tra lại kết nối internet");
         } catch (IOException e) {
             System.out.println(e.getMessage());
         } catch (NullPointerException e) {
