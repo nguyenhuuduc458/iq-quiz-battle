@@ -27,7 +27,7 @@ public class Const {
     public static final String PASSWORD = "Noname1999@";
 
     /*GAME RULE*/
-    public static volatile int WAIT_JOIN_INTERVAL = 60;
+    public static volatile int WAIT_JOIN_INTERVAL = 10;
     public static volatile int TIME_ANSWER = 10;
     public static volatile int QUESTION_NUMBER = 5;
     public static volatile int POINT_PLUS = 80;

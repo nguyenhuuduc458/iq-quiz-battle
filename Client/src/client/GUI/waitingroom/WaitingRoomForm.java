@@ -351,7 +351,9 @@ public class WaitingRoomForm extends javax.swing.JFrame {
             } catch (NullPointerException e) {
                 // do nothing 
             }
+            ClientManager.getInstance().closeConnection();
             new LoginForm().setVisible(true);
+            
         }
     }//GEN-LAST:event_btnCloseActionPerformed
 
@@ -384,10 +386,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
                 System.out.println("Host không hợp lệ");
                 JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
             } catch (ConnectException e) {
-                JOptionPane.showMessageDialog(null, "Không thể kết nối đến server vui lòng kiểm tra kết nối mạng");
-                JOptionPane.showMessageDialog(null, "Hệ thống tự động đăng xuất khỏi thiết bị");
             } catch (IOException e) {
-                System.out.println(e.getMessage());
             } catch (NullPointerException e) {
                 // do nothing 
             }
@@ -402,7 +401,6 @@ public class WaitingRoomForm extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(null, "Không thể kết nối đến server vui lòng kiểm tra kết nối mạng");
                 JOptionPane.showMessageDialog(null, "Hệ thống tự động đăng xuất khỏi thiết bị");
             } catch (IOException e) {
-                System.out.println(e.getMessage());
             } catch (NullPointerException e) {
                 // do nothing 
             }
@@ -424,7 +422,6 @@ public class WaitingRoomForm extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(null, "Không thể kết nối đến server vui lòng kiểm tra kết nối mạng");
             JOptionPane.showMessageDialog(null, "Hệ thống tự động đăng xuất khỏi thiết bị");
         } catch (IOException e) {
-            System.out.println(e.getMessage());
         } catch (NullPointerException e) {
             // do nothing 
         }
@@ -521,6 +518,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         } catch (IOException ex) {
             JOptionPane.showMessageDialog(null, "Không kết nối được với server");
         }
+        ClientManager.getInstance().closeConnection();
         new LoginForm().setVisible(true);
     }
 

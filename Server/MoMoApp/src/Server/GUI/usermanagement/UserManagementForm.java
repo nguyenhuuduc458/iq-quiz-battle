@@ -5,6 +5,7 @@
  */
 package Server.GUI.usermanagement;
 
+import Server.BUS.MemberBUS;
 import Server.GUI.main.MainForm;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -38,6 +39,7 @@ import javax.swing.table.TableColumn;
 import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
 import utils.Common.InputChecker;
+import utils.DTO.MemberDTO;
 import utils.Encrypt.TripleDES;
 import utils.Env.Const;
 import utils.Interfaces.HandleMessage;
@@ -80,8 +82,8 @@ public class UserManagementForm extends javax.swing.JFrame {
         tblUserList = new javax.swing.JTable();
         searchUserListPanel = new javax.swing.JPanel();
         lblSearchQuestion = new javax.swing.JLabel();
-        txtSearchQuestion = new javax.swing.JTextField();
-        btnLockUser = new javax.swing.JButton();
+        txtSearchUser = new javax.swing.JTextField();
+        btnLockAndUnlockUser = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Quản lý bộ câu hỏi");
@@ -134,7 +136,7 @@ public class UserManagementForm extends javax.swing.JFrame {
             .addGroup(topPanelLayout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(lblForm)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 424, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 501, Short.MAX_VALUE)
                 .addComponent(btnMinimize)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnClose))
@@ -181,18 +183,18 @@ public class UserManagementForm extends javax.swing.JFrame {
         lblSearchQuestion.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         lblSearchQuestion.setText("Tìm kiếm:");
 
-        txtSearchQuestion.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        txtSearchQuestion.setToolTipText("");
-        txtSearchQuestion.setBorder(null);
+        txtSearchUser.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtSearchUser.setToolTipText("");
+        txtSearchUser.setBorder(null);
 
-        btnLockUser.setBackground(new java.awt.Color(204, 204, 204));
-        btnLockUser.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnLockUser.setText("Khóa người dùng");
-        btnLockUser.setToolTipText("");
-        btnLockUser.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        btnLockUser.addActionListener(new java.awt.event.ActionListener() {
+        btnLockAndUnlockUser.setBackground(new java.awt.Color(204, 204, 204));
+        btnLockAndUnlockUser.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnLockAndUnlockUser.setText("Khóa/mở khóa người dùng");
+        btnLockAndUnlockUser.setToolTipText("");
+        btnLockAndUnlockUser.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnLockAndUnlockUser.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnLockUserActionPerformed(evt);
+                btnLockAndUnlockUserActionPerformed(evt);
             }
         });
 
@@ -204,11 +206,11 @@ public class UserManagementForm extends javax.swing.JFrame {
                 .addGap(120, 120, 120)
                 .addComponent(lblSearchQuestion)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtSearchQuestion, javax.swing.GroupLayout.PREFERRED_SIZE, 275, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(178, Short.MAX_VALUE))
+                .addComponent(txtSearchUser, javax.swing.GroupLayout.PREFERRED_SIZE, 275, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(248, Short.MAX_VALUE))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, searchUserListPanelLayout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(btnLockUser)
+                .addContainerGap(250, Short.MAX_VALUE)
+                .addComponent(btnLockAndUnlockUser)
                 .addGap(250, 250, 250))
         );
         searchUserListPanelLayout.setVerticalGroup(
@@ -217,11 +219,11 @@ public class UserManagementForm extends javax.swing.JFrame {
                 .addGap(11, 11, 11)
                 .addGroup(searchUserListPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(searchUserListPanelLayout.createSequentialGroup()
-                        .addComponent(txtSearchQuestion, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtSearchUser, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 0, Short.MAX_VALUE))
                     .addComponent(lblSearchQuestion, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnLockUser)
+                .addComponent(btnLockAndUnlockUser)
                 .addContainerGap())
         );
 
@@ -302,14 +304,14 @@ public class UserManagementForm extends javax.swing.JFrame {
         btnBackToMain.setBorderPainted(false);
         btnBackToMain.setFocusPainted(false);
         
-        btnLockUser.setBorderPainted(false);
-        btnLockUser.setFocusPainted(false);
+        btnLockAndUnlockUser.setBorderPainted(false);
+        btnLockAndUnlockUser.setFocusPainted(false);
         
         /* user list table's configurations */
         
         tblUserListModel = new DefaultTableModel(new String[] {"Mã người dùng", "Số thứ tự", "Email", 
-                                                                    "Họ", "Tên", "Giới tính", "Ngày sinh", 
-                                                                    "Trạng thái"}, 0) {
+                                                               "Họ", "Tên", "Giới tính", "Ngày sinh", 
+                                                               "Trạng thái"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 // all cells false
@@ -321,11 +323,11 @@ public class UserManagementForm extends javax.swing.JFrame {
         tblUserList.setFillsViewportHeight(true);
         tblUserList.setRowHeight(30);
 
-        // set the first column to invisible from view
+        // set the first and the second column to invisible from view
         tblUserList.removeColumn(tblUserList.getColumnModel().getColumn(0));
         
         // set width the content column
-        tblUserList.getColumnModel().getColumn(1).setPreferredWidth(150);
+        tblUserList.getColumnModel().getColumn(1).setPreferredWidth(200);
         
         // center cells
         DefaultTableCellRenderer tblQuestionListCellRenderer = new DefaultTableCellRenderer();
@@ -339,8 +341,8 @@ public class UserManagementForm extends javax.swing.JFrame {
 
         }
         
-        // search question
-        txtSearchQuestion.getDocument().addDocumentListener(new DocumentListener() {
+        // search user
+        txtSearchUser.getDocument().addDocumentListener(new DocumentListener() {
             public void changedUpdate(DocumentEvent e) {
                 search();
             }
@@ -354,10 +356,10 @@ public class UserManagementForm extends javax.swing.JFrame {
             }
             
             public void search() {
-                String keyword = txtSearchQuestion.getText();
+                String keyword = txtSearchUser.getText();
                 if (tblUserListModel.getRowCount() == 0) {
                     JOptionPane.showMessageDialog(null, "Bảng chưa hiển thị dữ liệu");
-                    txtSearchQuestion.requestFocus();
+                    txtSearchUser.requestFocus();
                 } else {
                     RowFilter rf = RowFilter.regexFilter("(?iu)" + keyword);
                     rowUserSorter.setRowFilter(rf);
@@ -395,52 +397,66 @@ public class UserManagementForm extends javax.swing.JFrame {
         loadUserListData();
     }//GEN-LAST:event_formWindowOpened
 
-    private void btnLockUserActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLockUserActionPerformed
+    private void btnLockAndUnlockUserActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLockAndUnlockUserActionPerformed
         // to-do
-    }//GEN-LAST:event_btnLockUserActionPerformed
-    
-    private void sendMessage(BufferedWriter send, String message) throws IOException {
-//        String encryptData = new TripleDES().encrypt(message);
-//        send.write(encryptData);
-//        send.newLine();
-//        send.flush();
-    }
-    
-    private void receiveMessage(BufferedReader receive) throws IOException {
-//        String response = new TripleDES().decrypt(receive.readLine());
-//        ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
-//        if (responseModel.getType().equals(Request.SEARCH_RANK)) {
-//            if (responseModel.isStatus()) {
-//                loadData(responseModel.getData());
-//            } else {
-//                JOptionPane.showMessageDialog(null, responseModel.getData());
-//            }
-//        }
-    }
+        int index = tblUserList.getSelectedRow();
+        index = tblUserList.convertRowIndexToModel(index);
+
+        String id = tblUserListModel.getValueAt(index, 0).toString();
+        boolean isActive = !tblUserListModel.getValueAt(index, 7).toString().equals("Đã kích hoạt");
+
+        MemberBUS memberBUS = new MemberBUS();
+        
+        MemberDTO memberDTO = memberBUS.getMemberById(id);
+
+        memberDTO.setActive(isActive);
+//        String password = tblUserListModel.getValueAt(index, 1).toString();
+//        String username = tblUserListModel.getValueAt(index, 2).toString();
+//        String firstname = tblUserListModel.getValueAt(index, 3).toString();
+//        String lastname = tblUserListModel.getValueAt(index, 4).toString();
+//        String gender = tblUserListModel.getValueAt(index, 5).toString();
+//        String birthday = tblUserListModel.getValueAt(index, 6).toString();
+       
+//        MemberDTO member = new MemberDTO();
+//        member.setId(id);
+//        member.setPassword(password);
+//        member.setUsername(username);
+//        member.setFirstname(firstname);
+//        member.setLastname(lastname);
+//        member.setSex(gender);
+//        member.setBirthday(birthday);
+//        member.setActive(isActive);
+        
+        memberBUS.updateItem(memberDTO);
+        
+        // update view 
+        tblUserListModel.setValueAt(memberDTO.isActive()? "Đã kích hoạt" : "Đã khóa", index, 7);
+    }//GEN-LAST:event_btnLockAndUnlockUserActionPerformed
     
     private void loadUserListData() {  
-        // test datas
-//        String []results = {"Sai", "Đúng"};
-//        int resultIndex;
-//        
-//        for (int i = 0;i < 4;i++) {
-//            // row
-//            Vector row = new Vector();
-//            resultIndex = (int)(Math.random() * results.length);
-//            
-//            row.add("test" + (i + 1));  // answer id
-//            row.add(i + 1);             // ordinal number
-//            row.add("test" + (i + 1));  // answer content
-//            row.add(results[resultIndex]);
-//            tblAnswerListModel.addRow(row);
-//        }
-//        
-//        tblAnswerList.setModel(tblAnswerListModel);
-//
-//        // set row sorter
-//        rowAnswerSorter = new TableRowSorter<TableModel>(tblAnswerList.getModel());
-//        rowAnswerSorter.setComparator(1, Comparator.naturalOrder());
-//        tblAnswerList.setRowSorter(rowAnswerSorter);
+        MemberBUS service = new MemberBUS();
+        List<MemberDTO> members = service.getList();
+        
+        for (int i = 0; i < members.size(); i++) {
+            // row
+            Vector row = new Vector();
+
+            row.add(members.get(i).getId());  // user id
+            row.add(String.valueOf(i + 1));  // stt
+            row.add(members.get(i).getUsername()); //email
+            row.add(members.get(i).getFirstname());  // firstname
+            row.add(members.get(i).getLastname());  // lastname
+            row.add(members.get(i).getSex()); // gender
+            row.add(members.get(i).getBirthday()); // birthday
+            row.add(members.get(i).isActive() ? "Đã kích hoạt" : "Đã khóa"); // status
+            tblUserListModel.addRow(row);
+        }
+        tblUserList.setModel(tblUserListModel);
+       
+        // set row sorter
+        rowUserSorter = new TableRowSorter<TableModel>(tblUserList.getModel());
+        rowUserSorter.setComparator(1, Comparator.naturalOrder());
+        tblUserList.setRowSorter(rowUserSorter);
     }
 
     /**
@@ -467,7 +483,7 @@ public class UserManagementForm extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBackToMain;
     private javax.swing.JButton btnClose;
-    private javax.swing.JButton btnLockUser;
+    private javax.swing.JButton btnLockAndUnlockUser;
     private javax.swing.JButton btnMinimize;
     private javax.swing.JLabel lblForm;
     private javax.swing.JLabel lblSearchQuestion;
@@ -475,7 +491,7 @@ public class UserManagementForm extends javax.swing.JFrame {
     private javax.swing.JPanel searchUserListPanel;
     private javax.swing.JTable tblUserList;
     private javax.swing.JPanel topPanel;
-    private javax.swing.JTextField txtSearchQuestion;
+    private javax.swing.JTextField txtSearchUser;
     private javax.swing.JPanel userListPanel;
     private javax.swing.JScrollPane userListScrollPane;
     // End of variables declaration//GEN-END:variables

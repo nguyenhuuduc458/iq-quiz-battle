@@ -7,6 +7,7 @@ package client.GUI.ranklookup;
 
 import Server.BUS.MemberBUS;
 import client.GUI.waitingroom.*;
+import client.Socket.CheckInternetConnection;
 import client.Socket.ClientManager;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -52,7 +53,7 @@ import utils.Models.ResponseModel;
  *
  * @author mvhix
  */
-public class RankLookUpForm extends javax.swing.JFrame {
+public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetConnection{
 
     /**
      * Creates new form Demo
@@ -358,6 +359,9 @@ public class RankLookUpForm extends javax.swing.JFrame {
                 }
             }
         });
+        
+        //auto check internet
+        checkInternet();
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -396,14 +400,14 @@ public class RankLookUpForm extends javax.swing.JFrame {
         // TODO add your handling code here:
         int row = tblUserRank.getSelectedRow();
         try {
-                // lấy vị trí thật sự của dòng khi nhấn click tại dòng đó
-                row = tblUserRank.convertRowIndexToModel(row);
-                new UserDetailForm(tblModel.getValueAt(row, 0).toString()).setVisible(true);
+            // lấy vị trí thật sự của dòng khi nhấn click tại dòng đó
+            row = tblUserRank.convertRowIndexToModel(row);
+            new UserDetailForm(tblModel.getValueAt(row, 0).toString()).setVisible(true);
         } catch (Exception e) {
             if (tblModel.getRowCount() == 0) {
                 JOptionPane.showMessageDialog(null, "Bảng chưa hiển thị dữ liệu");
             }
-            if(row == 0) {
+            if (row == 0) {
                 JOptionPane.showMessageDialog(null, "Chọn người chơi cần xem thông tin chi tiết");
             }
         }
@@ -422,17 +426,14 @@ public class RankLookUpForm extends javax.swing.JFrame {
     }
 
     private void receiveMessage(BufferedReader receive) throws IOException {
-        while (true) {
-            System.out.println("Truoc khi nhan");
-            String response = new TripleDES().decrypt(receive.readLine());
-            System.out.println(response);
-            ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
-            if (responseModel.getType().equals(Request.SEARCH_RANK)) {
-                if (responseModel.isStatus()) {
-                    loadData(responseModel.getData());
-                } else {
-                    JOptionPane.showMessageDialog(null, responseModel.getData());
-                }
+        String response = new TripleDES().decrypt(receive.readLine());
+        System.out.println(response);
+        ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
+        if (responseModel.getType().equals(Request.SEARCH_RANK)) {
+            if (responseModel.isStatus()) {
+                loadData(responseModel.getData());
+            } else {
+                JOptionPane.showMessageDialog(null, responseModel.getData());
             }
         }
     }
@@ -447,8 +448,6 @@ public class RankLookUpForm extends javax.swing.JFrame {
             System.out.println("Host không hợp lệ");
             JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
         } catch (ConnectException e) {
-            System.out.println("Server đang offline vui lòng truy cập lại sau: " + e.getMessage());
-            JOptionPane.showMessageDialog(null, "Vui lòng kiểm tra lại kết nối internet");
         } catch (IOException e) {
             System.out.println(e.getMessage());
         } catch (NullPointerException e) {
@@ -491,6 +490,39 @@ public class RankLookUpForm extends javax.swing.JFrame {
         }
 
         return true;
+    }
+
+    @Override
+    public void checkInternet() {
+        ExecutorService service = Executors.newCachedThreadPool();
+        service.execute(new Runnable() {
+
+            @Override
+            public void run() {
+                while (true) {
+                    try {
+                        WaitingRoomForm.send.write("0");
+                        WaitingRoomForm.send.newLine();
+                        WaitingRoomForm.send.flush();
+                    } catch (IOException ex) {
+                        JOptionPane.showMessageDialog(null, "Không có kết nối internet vui lòng kiểm tra lại");
+                        exit();
+                        break;
+                    }
+                    try {
+                        Thread.sleep(2000);
+                    } catch (InterruptedException ex) {
+                        Logger.getLogger(ParingForm.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                }
+            }
+        });
+        service.shutdown();
+    }
+
+    public void exit() {
+        this.dispose();
+        new WaitingRoomForm().setVisible(true);
     }
 
     /**

@@ -70,6 +70,10 @@ public class ServerMsgProcessor extends Thread {
             // auto run pairing player after 1 seconds
             pairing();
             
+            
+            //auto check connectoin 
+//            new CheckConnection().start();
+            
             // accept connection
             ExecutorService service = Executors.newFixedThreadPool(20);
             while (true) {

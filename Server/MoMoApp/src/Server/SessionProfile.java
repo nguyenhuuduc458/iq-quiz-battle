@@ -65,6 +65,7 @@ public class SessionProfile implements Runnable {
         try {
             receive = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             send = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+
             // encrypt data receive from client
             String encryptData = receive.readLine();
 
@@ -87,9 +88,6 @@ public class SessionProfile implements Runnable {
         switch (requestModel.getType()) {
             case LOGIN: {
                 handleLogin(requestModel.getData());
-                new Thread(() -> {
-                    sendHeartBeat();
-                }).start();
 
                 while (true) {
 
@@ -145,13 +143,15 @@ public class SessionProfile implements Runnable {
 
                     } catch (SocketException e) {
                         handleLostConnect();
+                        
+                        // logout for user when user login
+                        if (member != null) {
+                            handleLogout();
+                        }
                         break;
                     } catch (IOException e) {
-                        e.printStackTrace();
                     } catch (NullPointerException e) {
-                        e.printStackTrace();
                     } catch (UnknownError e) {
-                        e.printStackTrace();
                     }
                 }
                 break;
@@ -264,50 +264,27 @@ public class SessionProfile implements Runnable {
         }
     }
 
-    public boolean checkConnection() {
-        try {
-            socket.sendUrgentData(0);
-            System.out.println("Send data");
-            return true;
-        } catch (IOException ex) {
-            System.out.println("Khong send duoc data");
-            return false;
-        }
-    }
-
     public void sendHeartBeat() {
-        while (true) {
-            try {
-                send.write("is_alive");
-                send.newLine();
-                send.flush();
-//                socket.sendUrgentData(0);
-//                socket.setOOBInline(true);
-                System.out.println("Send heart");
-                exit = false;
-            } catch (IOException e) {
-                exit = true;
-                System.out.println("Can send");
-                break;
-            }
-            try {
-                Thread.sleep(1000);
-            } catch (InterruptedException ex) {
-                Logger.getLogger(SessionProfile.class.getName()).log(Level.SEVERE, null, ex);
-            }
+        try {
+            send.write("is_alive");
+            send.newLine();
+            send.flush();
+        } catch (IOException e) {
+            handleLostConnect();
+            
+            //remove user when pairing request and internet going off
+            serverProcessor.
+                    PENDING_QUEUE.remove(member.getId());
         }
     }
 
-    private void handleLostConnect() {
+    public void handleLostConnect() {
         if (isPlaying) {
             int currentPoint = resultDTO.getTotal_point();
             handleQuit(String.valueOf(currentPoint) + ";" + String.valueOf(false));
             handleGiveUp();
         } else {
-            // logout for user when user login
-            if (member != null) {
-                handleLogout();
-            }
+
         }
     }
 

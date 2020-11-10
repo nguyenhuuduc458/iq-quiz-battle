@@ -6,12 +6,15 @@
 package client.GUI.waitingroom;
 
 import client.GUI.matchingroom.MatchingRoomForm;
+import client.Socket.CheckInternetConnection;
 import com.google.gson.Gson;
 import java.awt.event.ActionEvent;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.util.Timer;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.AbstractAction;
@@ -33,7 +36,7 @@ import utils.Models.ResponseModel;
  *
  * @author mvhix
  */
-public class ParingForm extends javax.swing.JFrame {
+public class ParingForm extends javax.swing.JFrame implements CheckInternetConnection {
 
     volatile boolean isPaired = false;
     volatile boolean timeUp = false;
@@ -47,6 +50,9 @@ public class ParingForm extends javax.swing.JFrame {
     public ParingForm() {
         initComponents();
         customInitComponents();
+        
+        //auto check internet 
+        checkInternet();
     }
 
     /**
@@ -130,7 +136,7 @@ public class ParingForm extends javax.swing.JFrame {
 
     private void customInitComponents() {
         this.setLocationRelativeTo(null);   // set the form in the screen center
-        
+
         lblCountDownTimer.setText("1:00");
         this.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
 
@@ -154,7 +160,7 @@ public class ParingForm extends javax.swing.JFrame {
 //                        timer.stop();
                         return false;
                     }
-                    if(timeUp) {
+                    if (timeUp) {
                         return false;
                     }
                     return true;
@@ -259,6 +265,45 @@ public class ParingForm extends javax.swing.JFrame {
 
     }
 
+    @Override
+    public void checkInternet() {
+        ExecutorService service = Executors.newCachedThreadPool();
+        service.execute(new Runnable() {
+
+            @Override
+            public void run() {
+                while(true) {
+                    try {
+                        WaitingRoomForm.send.write("0");
+                        WaitingRoomForm.send.newLine();
+                        WaitingRoomForm.send.flush();
+                        if(isPaired) {
+                            break;
+                        }
+                        if(timeUp) {
+                            break;
+                        }
+                    } catch (IOException ex) {
+                        timeUp = true;
+                        JOptionPane.showMessageDialog(null, "Không có kết nối internet vui lòng kiểm tra lại");
+                        exit();
+                        break;
+                    }
+                    try {
+                        Thread.sleep(2000);
+                    } catch (InterruptedException ex) {
+                        Logger.getLogger(ParingForm.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                }
+            }
+        });
+        service.shutdown();
+    }
+
+    public void exit() {
+        this.dispose();
+        new WaitingRoomForm().setVisible(true);
+    }
     /**
      * @param args the command line arguments
      */
@@ -283,4 +328,5 @@ public class ParingForm extends javax.swing.JFrame {
     private javax.swing.JLabel lblLoading;
     private javax.swing.JLabel lblLoadingImage;
     // End of variables declaration//GEN-END:variables
+
 }

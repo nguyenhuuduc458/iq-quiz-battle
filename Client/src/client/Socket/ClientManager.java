@@ -57,8 +57,8 @@ public class ClientManager {
         try {
             socket = new Socket(Const.HOSTNAME, Const.PORT);
 
-            send = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
             receive = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            send = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
             System.out.println("Client is listenning on port: " + socket.getLocalPort());
             System.out.println("Connect to server: " + socket.getRemoteSocketAddress());
         } catch (UnknownHostException e) {
@@ -76,11 +76,11 @@ public class ClientManager {
 
     public void closeConnection() {
         try {
-            if (send != null) {
-                send.close();
-            }
             if (receive != null) {
                 receive.close();
+            }
+            if (send != null) {
+                send.close();
             }
             if (!socket.isClosed() && socket != null) {
                 socket.close();

@@ -34,8 +34,9 @@ public class MemberBUS {
 
     public MemberDTO loginCheck(String username, String password) {
         for (String id : members.keySet()) {
-            if (members.get(id).getUsername().equals(username)
-                    && members.get(id).getPassword().equals(password)) {
+            String usernameIn = members.get(id).getUsername();
+            String passwordIn = members.get(id).getPassword();
+            if (username.equals(usernameIn) && password.equals(passwordIn)) {
                 return members.get(id);
             }
         }
@@ -107,8 +108,15 @@ public class MemberBUS {
 
     public static void main(String[] args) {
         MemberBUS ser = new MemberBUS();
-        for (int i = 0; i < ser.getRank().size(); i++) {
-            System.out.println(new Gson().toJson(ser.getRank().get(i)));
+//        for (int i = 0; i < ser.getRank().size(); i++) {
+//            System.out.println(new Gson().toJson(ser.getRank().get(i)));
+//        }
+//        
+        MemberDTO member = ser.loginCheck("nguyenhuuduc225@gmail.com", "e10adc3949ba59abbe56e057f20f883e");
+        if (member != null) {
+            System.out.println("Thanh coong");
+        } else {
+            System.out.println("That bai");
         }
     }
 }

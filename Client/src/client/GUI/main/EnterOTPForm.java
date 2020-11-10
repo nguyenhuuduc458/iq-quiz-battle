@@ -408,7 +408,8 @@ public class EnterOTPForm extends javax.swing.JFrame {
                 if (seconds == 0) {
                     setOTP(null);
                     stopCountdownTimer();
-                    JOptionPane.showMessageDialog(null, "Vui lòng gửi lại mã OTP.", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+                    JOptionPane.showMessageDialog(null, "Đăng kí thành viên thất bại.", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+                    exitForm();
                 }
             }
         }, 0, 1000);

@@ -40,6 +40,8 @@ import javax.swing.table.TableColumn;
 import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
 import utils.Common.InputChecker;
+import utils.DTO.AnswerDTO;
+import utils.DTO.QuestionDTO;
 import utils.Encrypt.TripleDES;
 import utils.Env.Const;
 import utils.Interfaces.HandleMessage;
@@ -927,6 +929,8 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     private int answerResultIndex;
     private String answerResult;
     private int answerListRows;
+    private QuestionDTO questionDTO;
+    private List<AnswerDTO> answerDTOs = null;
     private DefaultTableModel tblQuestionListModel;
     private TableRowSorter<TableModel> rowQuestionSorter;
     private DefaultTableModel tblAnswerListModel;

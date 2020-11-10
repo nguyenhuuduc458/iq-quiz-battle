@@ -6,6 +6,7 @@
 package client.GUI.waitingroom;
 
 import client.GUI.*;
+import client.Socket.CheckInternetConnection;
 import utils.Env.Const;
 import client.Socket.ClientManager;
 import java.awt.Color;
@@ -48,7 +49,7 @@ import java.util.logging.Logger;
  *
  * @author mvhix
  */
-public class UpdateUserInfoForm extends javax.swing.JFrame {
+public class UpdateUserInfoForm extends javax.swing.JFrame implements CheckInternetConnection {
 
     /**
      * Creates new form Demo
@@ -427,6 +428,9 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         // disable loading image
         lblImageLoadingUpdateInfo.setVisible(false);
         lblImageLoadingUpdatePasswordInfo.setVisible(false);
+        
+        //auto checkinternt connection 
+        checkInternet();
 
     }
 
@@ -544,15 +548,12 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         if (validateInfoInput()) {
             // to-do
             lblImageLoadingUpdateInfo.setVisible(true);
-            try {
-                Thread.sleep(1000);
-                ExecutorService executor = Executors.newCachedThreadPool();
-                executor.execute(() -> {
-                    doInbackgroundUpadateInfo();
-                });
-            } catch (InterruptedException ex) {
-                Logger.getLogger(UpdateUserInfoForm.class.getName()).log(Level.SEVERE, null, ex);
-            }
+
+            ExecutorService executor = Executors.newCachedThreadPool();
+            executor.execute(() -> {
+                doInbackgroundUpadateInfo();
+            });
+
         }
     }//GEN-LAST:event_btnUpdateInfoActionPerformed
 
@@ -601,11 +602,11 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(null, "Vui lòng kiểm tra lại kết nối internet");
         } catch (IOException e) {
             System.out.println(e.getMessage());
-            System.out.println("Server đang offline vui lòng truy cập lại sau: " + e.getMessage());
             JOptionPane.showMessageDialog(null, "Vui lòng kiểm tra lại kết nối internet");
         } catch (NullPointerException e) {
             // do nothing 
         }
+        lblImageLoadingUpdateInfo.setVisible(false);
     }
 
     private void doInbackgroundUpadatePassword() {
@@ -614,10 +615,10 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
             sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.UPDATE_INFO, new Gson().toJson(WaitingRoomForm.member))));
             receiveMessage(WaitingRoomForm.receive);
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(null, "Error when connect to server: " + e.getMessage());
         } catch (NullPointerException ex) {
             // do nothing with error
         }
+        lblImageLoadingUpdateInfo.setVisible(false);
     }
 
     // convert string date to standard date 
@@ -669,6 +670,38 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         }
     }
 
+    @Override
+    public void checkInternet() {
+        ExecutorService service = Executors.newCachedThreadPool();
+        service.execute(new Runnable() {
+
+            @Override
+            public void run() {
+                while (true) {
+                    try {
+                        WaitingRoomForm.send.write("0");
+                        WaitingRoomForm.send.newLine();
+                        WaitingRoomForm.send.flush();
+                    } catch (IOException ex) {
+                        JOptionPane.showMessageDialog(null, "Không có kết nối internet vui lòng kiểm tra lại");
+                        exit();
+                        break;
+                    }
+                    try {
+                        Thread.sleep(2000);
+                    } catch (InterruptedException ex) {
+                        Logger.getLogger(ParingForm.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                }
+            }
+        });
+        service.shutdown();
+    }
+
+    public void exit() {
+        this.dispose();
+        new WaitingRoomForm().setVisible(true);
+    }
     /**
      * @param args the command line arguments
      */
@@ -723,4 +756,5 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
     private javax.swing.JPanel updateInfoPanel;
     private javax.swing.JPanel updatePasswordInfoPanel;
     // End of variables declaration//GEN-END:variables
+
 }
