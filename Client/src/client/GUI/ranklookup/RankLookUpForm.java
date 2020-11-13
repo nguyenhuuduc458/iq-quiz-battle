@@ -7,6 +7,7 @@ package client.GUI.ranklookup;
 
 import Server.BUS.MemberBUS;
 import client.GUI.waitingroom.*;
+import client.LoadingDialog;
 import client.Socket.CheckInternetConnection;
 import client.Socket.ClientManager;
 import com.google.gson.Gson;
@@ -53,7 +54,7 @@ import utils.Models.ResponseModel;
  *
  * @author mvhix
  */
-public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetConnection{
+public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetConnection {
 
     /**
      * Creates new form Demo
@@ -359,9 +360,9 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
                 }
             }
         });
-        
+
         //auto check internet
-        checkInternet();
+        // checkInternet();
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -392,8 +393,7 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
     }//GEN-LAST:event_topPanelMouseDragged
 
     private void btnBackToWaitingRoomActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackToWaitingRoomActionPerformed
-        this.dispose();
-        new WaitingRoomForm().setVisible(true);
+        exit();
     }//GEN-LAST:event_btnBackToWaitingRoomActionPerformed
 
     private void btnUserDetailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUserDetailActionPerformed
@@ -414,8 +414,23 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
     }//GEN-LAST:event_btnUserDetailActionPerformed
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
-        // load data(s) to table
-        requestLoadRankList();
+        ExecutorService service = Executors.newFixedThreadPool(2);
+        service.execute(new Runnable() {
+            @Override
+            public void run() {
+                if (dialog == null) {
+                    dialog = new LoadingDialog();
+                    dialog.Show();
+                }
+            }
+        });
+        service.execute(new Runnable() {
+            @Override
+            public void run() {
+                requestLoadRankList();
+            }
+        });
+        service.shutdownNow();
     }//GEN-LAST:event_formWindowOpened
 
     private void sendMessage(BufferedWriter send, String message) throws IOException {
@@ -427,7 +442,6 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
 
     private void receiveMessage(BufferedReader receive) throws IOException {
         String response = new TripleDES().decrypt(receive.readLine());
-        System.out.println(response);
         ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
         if (responseModel.getType().equals(Request.SEARCH_RANK)) {
             if (responseModel.isStatus()) {
@@ -444,15 +458,24 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
         try {
             sendMessage(WaitingRoomForm.send, new Gson().toJson(requestModel));
             receiveMessage(WaitingRoomForm.receive);
+            if(dialog != null) {
+                dialog.close();
+            }
         } catch (UnknownHostException e) {
             System.out.println("Host không hợp lệ");
             JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
         } catch (ConnectException e) {
+            e.printStackTrace();
         } catch (IOException e) {
+            JOptionPane.showMessageDialog(null, "Không có kết nối internet vui lòng kiểm tra lại kết nối");
             System.out.println(e.getMessage());
         } catch (NullPointerException e) {
             // do nothing 
         }
+        if(dialog != null) {
+            dialog.close();
+        }
+
     }
 
     private void loadData(String data) {   // Data: list<RankModel>     
@@ -494,8 +517,8 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
 
     @Override
     public void checkInternet() {
-        ExecutorService service = Executors.newCachedThreadPool();
-        service.execute(new Runnable() {
+
+        executorCheckInternet.execute(new Runnable() {
 
             @Override
             public void run() {
@@ -505,9 +528,8 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
                         WaitingRoomForm.send.newLine();
                         WaitingRoomForm.send.flush();
                     } catch (IOException ex) {
-                        JOptionPane.showMessageDialog(null, "Không có kết nối internet vui lòng kiểm tra lại");
-                        exit();
-                        break;
+                        dialog.Show();
+                        JOptionPane.showMessageDialog(null, "Không có kết nối internet");
                     }
                     try {
                         Thread.sleep(2000);
@@ -517,11 +539,11 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
                 }
             }
         });
-        service.shutdown();
     }
 
     public void exit() {
         this.dispose();
+        executorCheckInternet.shutdownNow();
         new WaitingRoomForm().setVisible(true);
     }
 
@@ -544,6 +566,8 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
     private DefaultTableModel tblModel;
     private TableRowSorter<TableModel> rowSorter;
     private volatile List<RankingModel> ranks;
+    private volatile ExecutorService executorCheckInternet = Executors.newCachedThreadPool();
+    private static volatile LoadingDialog dialog;
     // end of custom variables
 
 

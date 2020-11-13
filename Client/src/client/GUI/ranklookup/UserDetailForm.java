@@ -5,7 +5,9 @@
  */
 package client.GUI.ranklookup;
 
+import client.GUI.waitingroom.ParingForm;
 import client.GUI.waitingroom.WaitingRoomForm;
+import client.Socket.CheckInternetConnection;
 import com.google.gson.Gson;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -15,6 +17,10 @@ import java.net.UnknownHostException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Vector;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.JOptionPane;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -32,7 +38,7 @@ import utils.Models.UserDetailModel;
  *
  * @author mvhix
  */
-public class UserDetailForm extends javax.swing.JFrame {
+public class UserDetailForm extends javax.swing.JFrame implements CheckInternetConnection{
 
     /**
      * Creates new form UserDetailForm
@@ -84,6 +90,9 @@ public class UserDetailForm extends javax.swing.JFrame {
         setTitle("Thông tin chi tiết");
         setAutoRequestFocus(false);
         addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowClosed(java.awt.event.WindowEvent evt) {
+                formWindowClosed(evt);
+            }
             public void windowOpened(java.awt.event.WindowEvent evt) {
                 formWindowOpened(evt);
             }
@@ -285,6 +294,10 @@ public class UserDetailForm extends javax.swing.JFrame {
         requestLoadUserDetail();
     }//GEN-LAST:event_formWindowOpened
 
+    private void formWindowClosed(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_formWindowClosed
+
     private void customInitComponents() {
         this.setLocationRelativeTo(null);
 
@@ -345,6 +358,9 @@ public class UserDetailForm extends javax.swing.JFrame {
             System.out.println("Server đang offline vui lòng truy cập lại sau: " + e.getMessage());
             JOptionPane.showMessageDialog(null, "Vui lòng kiểm tra lại kết nối internet");
         } catch (IOException e) {
+            JOptionPane.showMessageDialog(null, "Không có kết nối internet");
+            while(!haveInternet) {if(haveInternet) break;}
+            requestLoadUserDetail();
             System.out.println(e.getMessage());
         } catch (NullPointerException e) {
             // do nothing 
@@ -365,7 +381,7 @@ public class UserDetailForm extends javax.swing.JFrame {
         txtLoseRate.setText(model.getLossRate());
         txtMaxChainOfWin.setText(model.getMaxChainOfWin());
         txtMaxChainOfLoss.setText(model.getMaxChainOfLoss());
-        
+
         List<MatchResultDTO> results = model.getMatchResult();
 
         for (int i = 0; i < results.size(); i++) {
@@ -387,6 +403,32 @@ public class UserDetailForm extends javax.swing.JFrame {
         tblMatchResult.setRowSorter(rowSorter);
     }
 
+    @Override
+    public void checkInternet() {
+       
+        service.execute(new Runnable() {
+
+            @Override
+            public void run() {
+                while (true) {
+                    try {
+                        WaitingRoomForm.send.write("0");
+                        WaitingRoomForm.send.newLine();
+                        WaitingRoomForm.send.flush();
+                        haveInternet = true;
+                    } catch (IOException ex) {
+                        haveInternet = false;
+                    }
+                    try {
+                        Thread.sleep(2000);
+                    } catch (InterruptedException ex) {
+                        Logger.getLogger(ParingForm.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                }
+            }
+        });
+    }
+
     /**
      * @param args the command line arguments
      */
@@ -404,6 +446,9 @@ public class UserDetailForm extends javax.swing.JFrame {
     private String userId;
     private DefaultTableModel tblModel;
     private TableRowSorter<TableModel> rowSorter;
+    private volatile boolean haveInternet = false;
+    private volatile ExecutorService service = Executors.newCachedThreadPool();;
+    
     // end of custom variables
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

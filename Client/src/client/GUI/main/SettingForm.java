@@ -141,6 +141,10 @@ public class SettingForm extends javax.swing.JFrame {
         // general setting
         setTitle("Cài đặt");
         setLocationRelativeTo(null);
+        
+        //default data
+        txtHostname.setText(Const.HOSTNAME);
+        txtPort.setText(String.valueOf(Const.PORT));
     }
     
     private void txtPortFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtPortFocusGained

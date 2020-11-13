@@ -257,7 +257,7 @@ public class LoginForm extends javax.swing.JFrame {
         txtPassword.setText("Nhập mật khẩu");
 
         // test data
-        txtUsername.setText("nguyenhuuduc458@gmail.com");
+        txtUsername.setText("nguyenhuuduc225@gmail.com");
         txtPassword.setText("123456");
 
         //disable loading
@@ -307,6 +307,7 @@ public class LoginForm extends javax.swing.JFrame {
                                 
                             } else {
                                 JOptionPane.showMessageDialog(null, responseModel.getData());
+                                ClientManager.getInstance().closeConnection();
                             }
                            
                         } 

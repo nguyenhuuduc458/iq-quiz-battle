@@ -16,6 +16,7 @@ import java.net.ConnectException;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.net.SocketException;
+import java.net.SocketTimeoutException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -42,10 +43,12 @@ public class SessionProfile implements Runnable {
     private BufferedReader receive;
     private BufferedWriter send;
     private ServerMsgProcessor serverProcessor;
+    private volatile boolean isLogin = false;
 
     private volatile boolean exit = false;
     private volatile LinkedHashMap<QuestionDTO, List<AnswerDTO>> setOfQuestions;// bộ câu hỏi cho một lượt chơi
     private volatile String competitor; // id của đối thủ
+    private volatile boolean isGiveUp = false;
 
     // khởi tạo kết quả trận đấu cho user
     private volatile MatchResultDTO resultDTO;
@@ -63,6 +66,9 @@ public class SessionProfile implements Runnable {
     @Override
     public void run() {
         try {
+            socket.setKeepAlive(true);
+            socket.setTcpNoDelay(true);
+
             receive = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             send = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
 
@@ -88,70 +94,91 @@ public class SessionProfile implements Runnable {
         switch (requestModel.getType()) {
             case LOGIN: {
                 handleLogin(requestModel.getData());
+                if (isLogin) {
+//                    new Thread(() -> {
+//                        while(true) {
+//                            sendHeartBeat();
+//                            try {
+//                                Thread.sleep(2000);
+//                            } catch (InterruptedException ex) {
+//                                Logger.getLogger(SessionProfile.class.getName()).log(Level.SEVERE, null, ex);
+//                            }
+//                        }
+//                    }).start();
+                    while (true) {
 
-                while (true) {
+                        try {
+                            // encrypt data receive from client
+                            String encryptData = receive.readLine();
 
-                    try {
-                        // encrypt data receive from client
-                        String encryptData = receive.readLine();
+                            // decrypt data 
+                            String decryptData = new TripleDES().decrypt(encryptData);
+                            RequestModel rq = gson.fromJson(decryptData, RequestModel.class);
 
-                        // decrypt data 
-                        String decryptData = new TripleDES().decrypt(encryptData);
-                        RequestModel rq = gson.fromJson(decryptData, RequestModel.class);
+                            switch (rq.getType()) {
+                                case PAIRING:
+                                    handleParing(rq.getData());
+                                    break;
+                                case STOP_PAIRING:
+                                    handleStopPairing(rq.getData());
+                                    break;
+                                case LOAD_QUESTION:
+                                    handleLoadQuestion(rq.getData());
+                                    break;
+                                case ANSWER:
+                                    handleAnswer(rq.getData());
+                                    break;
+                                case QUIT:
+                                    handleQuit(rq.getData());
+                                    break;
+                                case GIVE_UP:
+                                    handleQuit(rq.getData());
+                                    handleGiveUp();
+                                    break;
+                                case SEARCH_RANK:
+                                    handleSearchRank();
+                                    break;
+                                case GET_USER_DETAIL:
+                                    handleLoadUserDetail(rq.getData());
+                                    break;
+                                case UPDATE_INFO:
+                                    handleUpdateInfo(rq.getData());
+                                    break;
+                                case UPDATE_RULE:
+                                    handleUpdateRule();
+                                    break;
+                                case LOGOUT:
+                                    handleLogout();
+                                    break;
+                                default:
+                                    System.out.println("Unkown request");
+                            }
+                            if (rq.getType().equals(Request.LOGOUT)) {
+                                break;
+                            }
 
-                        switch (rq.getType()) {
-                            case PAIRING:
-                                handleParing(rq.getData());
-                                break;
-                            case STOP_PAIRING:
-                                handleStopPairing(rq.getData());
-                                break;
-                            case LOAD_QUESTION:
-                                handleLoadQuestion(rq.getData());
-                                break;
-                            case ANSWER:
-                                handleAnswer(rq.getData());
-                                break;
-                            case QUIT:
-                                handleQuit(rq.getData());
-                                break;
-                            case GIVE_UP:
-                                handleQuit(rq.getData());
-                                handleGiveUp();
-                                break;
-                            case SEARCH_RANK:
-                                handleSearchRank();
-                                break;
-                            case GET_USER_DETAIL:
-                                handleLoadUserDetail(rq.getData());
-                                break;
-                            case UPDATE_INFO:
-                                handleUpdateInfo(rq.getData());
-                                break;
-                            case UPDATE_RULE:
-                                handleUpdateRule();
-                                break;
-                            case LOGOUT:
+                        } catch (SocketTimeoutException e) {
+                            // check whether user lost internet connection
+                            if (isConnected()) {
+                                // do nothing 
+                                    //1. pwait user click ok confirm opponent give up
+                            } else {
+                                handleLostConnect();
+                            }
+                        } catch (SocketException e) {
+                            handleLostConnect();
+
+                            // logout for user when user login
+                            if (member != null) {
                                 handleLogout();
-                                break;
-                            default:
-                                System.out.println("Unkown request");
-                        }
-                        if (rq.getType().equals(Request.LOGOUT)) {
+                            }
                             break;
+                        } catch (IOException e) {
+                            e.printStackTrace();
+                        } catch (NullPointerException e) {
+                        } catch (UnknownError e) {
+                            e.printStackTrace();
                         }
-
-                    } catch (SocketException e) {
-                        handleLostConnect();
-                        
-                        // logout for user when user login
-                        if (member != null) {
-                            handleLogout();
-                        }
-                        break;
-                    } catch (IOException e) {
-                    } catch (NullPointerException e) {
-                    } catch (UnknownError e) {
                     }
                 }
                 break;
@@ -181,7 +208,6 @@ public class SessionProfile implements Runnable {
                 System.out.println("Không kết nối được với client " + member.getFullName());
             }
         } catch (IOException e) {
-            System.out.println("Error when sending message to client: " + member.getFullName() + " " + e.getMessage());
 
         }
     }
@@ -266,16 +292,30 @@ public class SessionProfile implements Runnable {
 
     public void sendHeartBeat() {
         try {
-            send.write("is_alive");
+            send.write("Send check");
             send.newLine();
             send.flush();
+            socket.sendUrgentData(0xff);
+            sendMessage(new ResponseModel(Request.CHECK_CONNECTION, true, "CheckConnect"));
+            System.out.println("Send check");
         } catch (IOException e) {
             handleLostConnect();
-            
+
             //remove user when pairing request and internet going off
-            serverProcessor.
-                    PENDING_QUEUE.remove(member.getId());
+            serverProcessor.PENDING_QUEUE.remove(member.getId());
         }
+    }
+
+    public boolean isConnected() {
+        boolean isAlive = false;
+        try {
+            socket.sendUrgentData(0xff);
+            socket.setOOBInline(true);
+            isAlive = true;
+        } catch (IOException e) {
+            isAlive = false;
+        }
+        return isAlive;
     }
 
     public void handleLostConnect() {
@@ -283,8 +323,9 @@ public class SessionProfile implements Runnable {
             int currentPoint = resultDTO.getTotal_point();
             handleQuit(String.valueOf(currentPoint) + ";" + String.valueOf(false));
             handleGiveUp();
+            System.out.println("Member: " + member.getFullName() + " lost internet connection and still playing");
         } else {
-
+            System.out.println("Member: " + member.getFullName() + " lost internet connection and not playing ");
         }
     }
 
@@ -297,7 +338,7 @@ public class SessionProfile implements Runnable {
         System.out.println("User: " + data + " được remove khỏi pending queue");
     }
 
-    public void handleLoadQuestion(String data) {
+    public void handleLoadQuestion(String data) throws SocketException {
         String[] input = data.split(";");
         int questionPosition = Integer.parseInt(input[0]);
         int currentPoint = Integer.parseInt(input[1]); // current point of user after answer each question
@@ -312,6 +353,10 @@ public class SessionProfile implements Runnable {
 
         // cập nhật biến isPlaying  = true đê liên tục kiểm tra kết nối của client đến 2 người chơi 
         isPlaying = true;
+
+        //check socket alive
+        socket.setSoTimeout(20 * 1000);
+
     }
 
     public void handleAnswer(String data) {
@@ -345,6 +390,15 @@ public class SessionProfile implements Runnable {
         serverProcessor.saveMatchResult(resultDTO);
 
         isPlaying = false;
+
+        //reset timeout connection 
+        try {
+            this.socket.setSoTimeout(0);
+            this.socket.setKeepAlive(true);
+        } catch (SocketException ex) {
+            Logger.getLogger(SessionProfile.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        
     }
 
     public void handleGiveUp() {
@@ -482,10 +536,15 @@ public class SessionProfile implements Runnable {
             // cập nhật thông tin người dùng trong session profile 
             updateInfo(responseModel.getData());
             System.out.println("User: " + member.getFullName() + " is online");
+            isLogin = true;
         }
 
         serverProcessor.broadcast(responseModel, getSessionProfile());
         serverProcessor.transitUndefineUserToOnline(responseModel.isStatus() ? getMember().getId() : null, getSessionProfile());
+
+        if (!isLogin) {
+            closeConnection();
+        }
     }
 
     public void handleLogout() {

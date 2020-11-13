@@ -107,16 +107,7 @@ public class MemberBUS {
     }
 
     public static void main(String[] args) {
-        MemberBUS ser = new MemberBUS();
-//        for (int i = 0; i < ser.getRank().size(); i++) {
-//            System.out.println(new Gson().toJson(ser.getRank().get(i)));
-//        }
-//        
-        MemberDTO member = ser.loginCheck("nguyenhuuduc225@gmail.com", "e10adc3949ba59abbe56e057f20f883e");
-        if (member != null) {
-            System.out.println("Thanh coong");
-        } else {
-            System.out.println("That bai");
-        }
+        MemberBUS ser = new MemberBUS(); 
+        
     }
 }

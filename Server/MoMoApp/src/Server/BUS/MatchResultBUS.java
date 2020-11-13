@@ -33,15 +33,17 @@ public class MatchResultBUS {
         return false;
     }
 
-    public void findUserHaveMaxChainOfWin() {
+    public List<StatiscalWinChainModel> findUserHaveMaxChainOfWin() {
         int maxChainWinOfUser = 0;
         String firstname = "";
         String lastname = "";
-        StatiscalWinChainModel model = null;
+       
         MemberBUS service = new MemberBUS();
         List<MemberDTO> members = service.getList();
         List<MatchResultDTO> matchResultOfUsers = dao.getList();
 
+        List<StatiscalWinChainModel> tam = new ArrayList<>();
+        List<StatiscalWinChainModel> result = new ArrayList<>();
         for (MemberDTO member : members) {
 
             List<MatchResultDTO> matchResultOfEachUsers = new ArrayList<>();
@@ -59,10 +61,17 @@ public class MatchResultBUS {
                 firstname = member.getFirstname();
                 lastname = member.getLastname();
                 maxChainWinOfUser = chainWinOfUser;
+                StatiscalWinChainModel model = new StatiscalWinChainModel(firstname, lastname, maxChainWinOfUser);
+                tam.add(model);
             }
 
         }
-
+        for(StatiscalWinChainModel model: tam) {
+            if(model.getWinChain() == maxChainWinOfUser) {
+                result.add(model);
+            }
+        }
+        return result;
     }
 
     public int findMaxChainOfWin(List<MatchResultDTO> results) {

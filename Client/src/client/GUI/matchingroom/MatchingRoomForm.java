@@ -1040,7 +1040,6 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
             } catch (ConnectException e) {
                 handleLostConnection();
-                exit();
             } catch (IOException e) {
                 System.out.println(e.getMessage());
             } catch (NullPointerException e) {
@@ -1096,7 +1095,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     public void handleLostConnection() {
         // internet going off suddenly when playing
         if (currentQuestion <= Const.QUESTION_NUMBER) {
-            JOptionPane.showMessageDialog(null, "Có lỗi internet sảy ra không thẻ tiếp tục trận đấu");
+            JOptionPane.showMessageDialog(null, "Có lỗi internet sảy ra không thể tiếp tục trận đấu");
           
             resetAllVariable();
 

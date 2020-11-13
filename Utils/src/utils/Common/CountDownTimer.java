@@ -92,7 +92,7 @@ public class CountDownTimer {
     }
 
     public void startWithActionForClient(final int second, Job job) {
-        ExecutorService executor = Executors.newFixedThreadPool(4);
+        ExecutorService executor = Executors.newCachedThreadPool();
         Future<Integer> result = executor.submit(() -> {
             int s = second;
             while (s >= 0) {

@@ -50,9 +50,9 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
     public ParingForm() {
         initComponents();
         customInitComponents();
-        
+
         //auto check internet 
-        checkInternet();
+//        checkInternet();
     }
 
     /**
@@ -175,7 +175,6 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
                             System.out.println("Yêu cầu bỏ người dùng khỏi pending queue được gửi ");
                         } catch (IOException e) {
                         } catch (NullPointerException e) {
-                            e.printStackTrace();
                         }
                         JOptionPane.showMessageDialog(null, "Không tìm được đối thủ", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
                         showOptionsDialog();
@@ -232,8 +231,7 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
             JOptionPane.showMessageDialog(null, options[0]);
             this.dispose();
         } else {
-            this.dispose();
-            new WaitingRoomForm().setVisible(true);
+           exit();
         }
     }
 
@@ -267,26 +265,20 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
 
     @Override
     public void checkInternet() {
-        ExecutorService service = Executors.newCachedThreadPool();
-        service.execute(new Runnable() {
+        executorCheckInternet = Executors.newCachedThreadPool();
+        executorCheckInternet.execute(new Runnable() {
 
             @Override
             public void run() {
-                while(true) {
+                while (true) {
                     try {
                         WaitingRoomForm.send.write("0");
                         WaitingRoomForm.send.newLine();
                         WaitingRoomForm.send.flush();
-                        if(isPaired) {
-                            break;
-                        }
-                        if(timeUp) {
-                            break;
-                        }
+                        haveInternet = true;
                     } catch (IOException ex) {
-                        timeUp = true;
-                        JOptionPane.showMessageDialog(null, "Không có kết nối internet vui lòng kiểm tra lại");
-                        exit();
+                        haveInternet = false;
+                        JOptionPane.showMessageDialog(null, "Không có kết nối internet");
                         break;
                     }
                     try {
@@ -295,15 +287,20 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
                         Logger.getLogger(ParingForm.class.getName()).log(Level.SEVERE, null, ex);
                     }
                 }
+                exit();
             }
+
         });
-        service.shutdown();
+
     }
 
     public void exit() {
         this.dispose();
+        timeUp = true;
+//        executorCheckInternet.shutdownNow();
         new WaitingRoomForm().setVisible(true);
     }
+
     /**
      * @param args the command line arguments
      */
@@ -321,6 +318,8 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
     private int mouseX;
     private int mouseY;
     private MemberDTO member;
+    private ExecutorService executorCheckInternet;
+    private volatile boolean haveInternet = false;
     // end of custom variables
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
