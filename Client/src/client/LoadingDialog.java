@@ -92,7 +92,7 @@ public class LoadingDialog extends JDialog {
 
     public void close() {
         if(this.isVisible()) {
-            this.dispose();
+            this.setVisible(false);
         }
     }
 

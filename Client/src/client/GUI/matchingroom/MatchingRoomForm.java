@@ -492,28 +492,54 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             System.out.println("----Điểm sau khi chơi: " + newPoint);
 
             //2. send request give up to server
-            try {
-                RequestModel data = new RequestModel(Request.GIVE_UP, String.valueOf(pointUser1) + ";" + String.valueOf(winner));
-                sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
+            if(!isOpponentGiveUp) {
+                try {
+                    RequestModel data = new RequestModel(Request.GIVE_UP, String.valueOf(pointUser1) + ";" + String.valueOf(winner));
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
 
-                //3. reset all variable
-                resetAllVariable();
+                    //3. reset all variable
+                    resetAllVariable();
 
-                //4. back to waiting room
-                exit();
+                    //4. back to waiting room
+                    exit();
 
-                System.out.println("=======Người chơi" + WaitingRoomForm.member.getFullName() + " đã dừng cuộc chơi=======");
-            } catch (UnknownHostException e) {
-                System.out.println("Host không hợp lệ");
-                JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
-            } catch (ConnectException e) {
-                System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
-                JOptionPane.showMessageDialog(null, "Kết thúc trận đấu do kết nối mạng bị gián đoạn");
-                exit();
-            } catch (IOException e) {
-                System.out.println(e.getMessage());
-            } catch (NullPointerException e) {
-                // do nothing 
+                    System.out.println("=======Người chơi" + WaitingRoomForm.member.getFullName() + " đã dừng cuộc chơi=======");
+                } catch (UnknownHostException e) {
+                    System.out.println("Host không hợp lệ");
+                    JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+                } catch (ConnectException e) {
+                    System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
+                    JOptionPane.showMessageDialog(null, "Kết thúc trận đấu do kết nối mạng bị gián đoạn");
+                    exit();
+                } catch (IOException e) {
+                    System.out.println(e.getMessage());
+                } catch (NullPointerException e) {
+                    // do nothing 
+                }
+            } else {
+                 try {
+                    RequestModel data = new RequestModel(Request.QUIT, String.valueOf(pointUser1) + ";" + String.valueOf(winner));
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
+
+                    //3. reset all variable
+                    resetAllVariable();
+
+                    //4. back to waiting room
+                    exit();
+
+                    System.out.println("=======Người chơi" + WaitingRoomForm.member.getFullName() + " đã dừng cuộc chơi=======");
+                } catch (UnknownHostException e) {
+                    System.out.println("Host không hợp lệ");
+                    JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+                } catch (ConnectException e) {
+                    System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
+                    JOptionPane.showMessageDialog(null, "Kết thúc trận đấu do kết nối mạng bị gián đoạn");
+                    exit();
+                } catch (IOException e) {
+                    System.out.println(e.getMessage());
+                } catch (NullPointerException e) {
+                    // do nothing 
+                }
             }
 
         }
@@ -808,7 +834,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         if (choice == JOptionPane.OK_OPTION) {
             countDownTimer.setPause(false);
             isOpponentGiveUp = true;
-
+            
         } else {
             // save user point and quit
             RequestModel request = new RequestModel(Request.QUIT, String.valueOf(pointUser1) + ";" + String.valueOf(winner));
