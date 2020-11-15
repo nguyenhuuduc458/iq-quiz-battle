@@ -36,6 +36,7 @@ import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
 import javax.swing.SwingConstants;
+import org.joda.time.DateTime;
 import utils.Common.CountDownTimer;
 import utils.Common.MD5;
 import utils.DTO.MemberDTO;
@@ -492,7 +493,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             System.out.println("----Điểm sau khi chơi: " + newPoint);
 
             //2. send request give up to server
-            if(!isOpponentGiveUp) {
+            if (!isOpponentGiveUp) {
                 try {
                     RequestModel data = new RequestModel(Request.GIVE_UP, String.valueOf(pointUser1) + ";" + String.valueOf(winner));
                     sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
@@ -501,7 +502,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                     resetAllVariable();
 
                     //4. back to waiting room
-                    exit();
+                   // exit();
 
                     System.out.println("=======Người chơi" + WaitingRoomForm.member.getFullName() + " đã dừng cuộc chơi=======");
                 } catch (UnknownHostException e) {
@@ -517,7 +518,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                     // do nothing 
                 }
             } else {
-                 try {
+                try {
                     RequestModel data = new RequestModel(Request.QUIT, String.valueOf(pointUser1) + ";" + String.valueOf(winner));
                     sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
 
@@ -609,26 +610,31 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     }
 
     private void requestLoadQuestion(int position) {
-        new Thread(() -> {
-            try {
-                // mỗi lần request thêm câu hỏi thì gửi xuống server 
-                // vị trí của câu hỏi cần lấy và điểm số hiện tại của người chơi
-                RequestModel data = new RequestModel(Request.LOAD_QUESTION, String.valueOf(position) + ";" + String.valueOf(pointUser1));
-                System.out.println("Gửi request load thêm câu hỏi" + MatchingRoomForm.currentQuestion);
-                sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
-                receiveMessage(WaitingRoomForm.receive);
-            } catch (UnknownHostException e) {
-                System.out.println("Host không hợp lệ");
-                JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
-            } catch (ConnectException e) {
-                System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
-                handleLostConnection();
-            } catch (IOException e) {
-                System.out.println(e.getMessage());
-            } catch (NullPointerException e) {
-                // do nothing 
+        MatchingRoomForm.deadline = timer.setStartCountDownAfter(1998);
+
+        requestLoadQuestionExecutorService.execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    // mỗi lần request thêm câu hỏi thì gửi xuống server 
+                    // vị trí của câu hỏi cần lấy và điểm số hiện tại của người chơi
+                    RequestModel data = new RequestModel(Request.LOAD_QUESTION, String.valueOf(position) + ";" + String.valueOf(pointUser1));
+                    System.out.println("Gửi request load thêm câu hỏi" + MatchingRoomForm.currentQuestion);
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
+                    receiveMessage(WaitingRoomForm.receive);
+                } catch (UnknownHostException e) {
+                    System.out.println("Host không hợp lệ");
+                    JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+                } catch (ConnectException e) {
+                    System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
+                } catch (IOException e) {
+                    System.out.println(e.getMessage());
+                    handleLostConnection();
+                } catch (NullPointerException e) {
+                    // do nothing 
+                }
             }
-        }).start();
+        });
     }
 
     private void receiveMessage(BufferedReader receive) {
@@ -637,7 +643,16 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
             ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
             if (responseModel.getType().equals(Request.LOAD_QUESTION)) {
-                System.out.println("Nhận được câu hỏi từ server");
+                System.out.println("-------Nhận được câu hỏi từ server: " + MatchingRoomForm.currentQuestion);
+
+                // set time to show question
+                DateTime timeToShowQuestion = timer.getAutomicTime();
+                while (timeToShowQuestion.compareTo(deadline) < 0) {
+                    timeToShowQuestion = timer.getAutomicTime();
+                    if(timeToShowQuestion.compareTo(deadline) == 0) {
+                        break;
+                    }
+                }
 
                 // 1. reset form
                 resetAnswer();
@@ -648,7 +663,9 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 // 3. waiting answer from opponent in case opponent is still playing
                 if (!isOpponentGiveUp) {
                     new Thread(() -> {
+                        System.out.println("Truowcs");
                         receiveMessage(WaitingRoomForm.receive);
+                        System.out.println("Sau");
                     }).start();
                 }
 
@@ -664,6 +681,8 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
             } else if (responseModel.getType().equals(Request.GIVE_UP)) {
                 handleGiveUp(responseModel.getData());
+            }else if (responseModel.getType().equals(Request.GIVE_UP_OK)) {
+                exit();
             }
         } catch (IOException e) {
 
@@ -756,11 +775,14 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
                     ++MatchingRoomForm.currentQuestion;
 
+                    // send cancel waiting for another player 
+                    sendUserWithoutAnswerAndScoreNoReceive();
+
                     handleRequestLoadQuestion();
 
                 } else if (MatchingRoomForm.timeAnswer1 == 0 && MatchingRoomForm.opponentAnswerPosition != 0) { // người chơi 2 có câu trả lời nhưng người chơi 1 không có
 
-                    System.out.println("2. do after countdown ");
+                    System.out.println("2. do after countdown  ");
 
                     // show the selected answer of opponent and update opponent's scores
                     showOppnentAnswer(MatchingRoomForm.opponentAnswerPosition);
@@ -801,7 +823,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
             } catch (ConnectException e) {
                 System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
-                handleLostConnection();
+//                handleLostConnection();
             } catch (IOException e) {
                 System.out.println(e.getMessage());
             } catch (NullPointerException e) {
@@ -815,7 +837,6 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             exit();
         } else if (MatchingRoomForm.currentQuestion + 1 <= Const.QUESTION_NUMBER) {
             requestLoadQuestion(MatchingRoomForm.currentQuestion);
-            System.out.println("yêu cầu gửi thêm câu hỏi vị trí số " + MatchingRoomForm.currentQuestion + " khi không nhận được câu trả lời của cả hai người chơi");
         }
 
     }
@@ -834,7 +855,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         if (choice == JOptionPane.OK_OPTION) {
             countDownTimer.setPause(false);
             isOpponentGiveUp = true;
-            
+
         } else {
             // save user point and quit
             RequestModel request = new RequestModel(Request.QUIT, String.valueOf(pointUser1) + ";" + String.valueOf(winner));
@@ -864,7 +885,8 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     private void delayTimeBeforeLoadNewQuestion() {
         try {
             System.out.println("Delay trong luồng của người chơi " + WaitingRoomForm.member.getFullName());
-            Thread.sleep(2000);
+            Thread.sleep(500);
+//            Thread.sleep(0);
         } catch (InterruptedException ex) {
             Logger.getLogger(MatchingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
         }
@@ -1031,49 +1053,83 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
     // send user's answer and score for opponent 
     private void sendUserAnswerAndScore(int number) {
-        new Thread(() -> {
-            try {
-                RequestModel data = new RequestModel(Request.ANSWER, String.valueOf(number) + ";" + String.valueOf(MatchingRoomForm.pointUser1));
-                sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
-                System.out.println("Gửi đáp án và điểm cho đối thủ: " + competitor.getFullName());
-            } catch (UnknownHostException e) {
-                System.out.println("Host không hợp lệ");
-                JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
-                countDownTimer.setStop(true);
-            } catch (ConnectException e) {
-                System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
-                handleLostConnection();
-            } catch (IOException e) {
-                System.out.println(e.getMessage());
-                countDownTimer.setStop(true);
-            } catch (NullPointerException e) {
-                // do nothing 
+        sendUserAnswerAndScoreExecutor.execute(new Runnable() {
+
+            @Override
+            public void run() {
+                try {
+                    RequestModel data = new RequestModel(Request.ANSWER, String.valueOf(number) + ";" + String.valueOf(MatchingRoomForm.pointUser1));
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
+                    System.out.println("Gửi đáp án và điểm cho đối thủ: " + competitor.getFullName());
+                } catch (UnknownHostException e) {
+                    System.out.println("Host không hợp lệ");
+                    JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+                    countDownTimer.setStop(true);
+                } catch (ConnectException e) {
+                    System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
+                    handleLostConnection();
+                } catch (IOException e) {
+                    System.out.println(e.getMessage());
+                    countDownTimer.setStop(true);
+                } catch (NullPointerException e) {
+                    // do nothing 
+                }
             }
-        }).start();
+        });
     }
 
     // send message to opponent to inform that user have no answer
     private void sendUserWithoutAnswerAndScore() {
-        new Thread(() -> {
-            try {
-                // 0 là default no answer 
-                RequestModel data = new RequestModel(Request.ANSWER, String.valueOf(0) + ";" + String.valueOf(MatchingRoomForm.pointUser1));
-                sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
-                System.out.println("Gửi đáp án và điểm cho đối thủ: " + competitor.getFullName());
-                receiveMessage(WaitingRoomForm.receive);
-            } catch (UnknownHostException e) {
-                System.out.println("Host không hợp lệ");
-                JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
-            } catch (ConnectException e) {
-                handleLostConnection();
-            } catch (IOException e) {
-                System.out.println(e.getMessage());
-            } catch (NullPointerException e) {
-                // do nothing 
+        sendUserAnswerAndScoreExecutor.execute(new Runnable() {
+
+            @Override
+            public void run() {
+                try {
+                    // 0 là default no answer 
+                    RequestModel data = new RequestModel(Request.ANSWER, String.valueOf(0) + ";" + String.valueOf(MatchingRoomForm.pointUser1));
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
+                    System.out.println("Gửi đáp án và điểm cho đối thủ: " + competitor.getFullName());
+//                    receiveMessage(WaitingRoomForm.receive);
+                } catch (UnknownHostException e) {
+                    System.out.println("Host không hợp lệ");
+                    JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+                } catch (ConnectException e) {
+                    handleLostConnection();
+                } catch (IOException e) {
+                    System.out.println(e.getMessage());
+                } catch (NullPointerException e) {
+                    // do nothing 
+                }
             }
-        }).start();
+        });
     }
 
+       private void sendUserWithoutAnswerAndScoreNoReceive() {
+        sendUserAnswerAndScoreExecutor.execute(new Runnable() {
+
+            @Override
+            public void run() {
+                try {
+                    // 0 là default no answer 
+                    RequestModel data = new RequestModel(Request.ANSWER, String.valueOf(0) + ";" + String.valueOf(MatchingRoomForm.pointUser1));
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
+                    System.out.println("Gửi đáp án và điểm cho đối thủ: " + competitor.getFullName());
+//                    receiveMessage(WaitingRoomForm.receive);
+                } catch (UnknownHostException e) {
+                    System.out.println("Host không hợp lệ");
+                    JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+                } catch (ConnectException e) {
+                    handleLostConnection();
+                } catch (IOException e) {
+                    System.out.println(e.getMessage());
+                } catch (NullPointerException e) {
+                    // do nothing 
+                }
+            }
+        });
+    }
+
+    
     // show winner noitification and update accumulate point of user 
     public void showWinnerNotification() {
         if (pointUser1 > pointUser2) {
@@ -1112,9 +1168,10 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
         competitor = null;
         isOpponentGiveUp = false;
-        
+
         countDownTimer.setStop(true);
         countDownTimer = null;
+               
 
     }
 
@@ -1122,7 +1179,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         // internet going off suddenly when playing
         if (currentQuestion <= Const.QUESTION_NUMBER) {
             JOptionPane.showMessageDialog(null, "Có lỗi internet sảy ra không thể tiếp tục trận đấu");
-          
+
             resetAllVariable();
 
             exit();
@@ -1131,8 +1188,11 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
     // close form and back to waiting room
     public void exit() {
+        requestLoadQuestionExecutorService.shutdown();
+        sendUserAnswerAndScoreExecutor.shutdown();
         this.dispose();
         new WaitingRoomForm().setVisible(true);
+
     }
 
     /**
@@ -1174,6 +1234,11 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
     public static volatile boolean isOpponentGiveUp = false;
     private volatile CountDownTimer countDownTimer;
+
+    private volatile ExecutorService requestLoadQuestionExecutorService = Executors.newSingleThreadExecutor();
+    private volatile ExecutorService sendUserAnswerAndScoreExecutor = Executors.newFixedThreadPool(2);
+    private volatile CountDownTimer timer = new CountDownTimer();
+    private static volatile DateTime deadline;
 
     // end of custom variables
 

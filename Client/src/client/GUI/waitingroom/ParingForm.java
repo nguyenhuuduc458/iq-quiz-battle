@@ -5,13 +5,19 @@
  */
 package client.GUI.waitingroom;
 
+import client.GUI.main.LoginForm;
 import client.GUI.matchingroom.MatchingRoomForm;
 import client.Socket.CheckInternetConnection;
+import client.Socket.ClientManager;
 import com.google.gson.Gson;
 import java.awt.event.ActionEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.net.ConnectException;
+import java.net.UnknownHostException;
 import java.util.Timer;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -52,7 +58,7 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
         customInitComponents();
 
         //auto check internet 
-//        checkInternet();
+        checkInternet();
     }
 
     /**
@@ -71,9 +77,6 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Tìm trận");
         addWindowListener(new java.awt.event.WindowAdapter() {
-            public void windowClosing(java.awt.event.WindowEvent evt) {
-                formWindowClosing(evt);
-            }
             public void windowOpened(java.awt.event.WindowEvent evt) {
                 formWindowOpened(evt);
             }
@@ -124,12 +127,6 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
-        this.dispose();
-        new WaitingRoomForm().setVisible(true);
-        timeUp = true;
-    }//GEN-LAST:event_formWindowClosing
-
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
         countDownTimer();
     }//GEN-LAST:event_formWindowOpened
@@ -138,74 +135,113 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
         this.setLocationRelativeTo(null);   // set the form in the screen center
 
         lblCountDownTimer.setText("1:00");
-        this.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
 
+        this.addWindowListener(new WindowAdapter() {
+
+            @Override
+            public void windowClosing(WindowEvent e) {
+                Object[] options = {"Thoát", "Không"};
+
+                // get choice from user
+                int choice = JOptionPane.showOptionDialog(null, "Bạn có chắc muốn thoát hay không ?", "Thông báo",
+                        JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
+
+                if (choice == JOptionPane.OK_OPTION) {
+                    try {
+                        sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.STOP_PAIRING, WaitingRoomForm.member.getId())));
+                        System.out.println("Yêu cầu bỏ người dùng khỏi pending queue được gửi ");
+                    } catch (IOException ex) {
+                        
+                    } catch (NullPointerException ex) {
+                        
+                    }
+                    countDownExecutorService.shutdownNow();
+                }
+            }
+
+        });
     }
 
     // count down timer 
     private void countDownTimer() {
         System.out.println("Start countdown");
-        new Thread(() -> {
-            CountDownTimer timer = new CountDownTimer();
-            timer.startWithActionForClient(Const.WAIT_JOIN_INTERVAL, new Job() {
-                int seconds = Const.WAIT_JOIN_INTERVAL;
-                String time;
+        countDownExecutorService.execute(new Runnable() {
 
-                @Override
-                public boolean doDuringCountdown() {
-                    seconds--;
-                    time = String.format("%02d:%02d", seconds / 60, seconds % 60);
-                    lblCountDownTimer.setText(time);
-                    if (isPaired == true) {
-//                        timer.stop();
-                        return false;
-                    }
-                    if (timeUp) {
-                        return false;
-                    }
-                    return true;
-                }
+            @Override
+            public void run() {
+                CountDownTimer timer = new CountDownTimer();
+                timer.startWithActionForClient(Const.WAIT_JOIN_INTERVAL, new Job() {
+                    int seconds = Const.WAIT_JOIN_INTERVAL;
+                    String time;
 
-                @Override
-                public void doAfterCountdown() {
-                    if (seconds == 0) {
-                        lblLoadingImage.setVisible(false);
-                        try {
-                            sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.STOP_PAIRING, WaitingRoomForm.member.getId())));
-                            System.out.println("Yêu cầu bỏ người dùng khỏi pending queue được gửi ");
-                        } catch (IOException e) {
-                        } catch (NullPointerException e) {
+                    @Override
+                    public boolean doDuringCountdown() {
+                        seconds--;
+                        time = String.format("%02d:%02d", seconds / 60, seconds % 60);
+                        lblCountDownTimer.setText(time);
+
+                        if (isPaired == true) {
+                            return false;
                         }
-                        JOptionPane.showMessageDialog(null, "Không tìm được đối thủ", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
-                        showOptionsDialog();
-                        timeUp = true;
+                        if (timeUp) {
+                            return false;
+                        }
+                        return true;
                     }
-                }
-            });
-        }).start();
-        new Thread(() -> {
-            try {
-                receiveMessage(WaitingRoomForm.receive);
-            } catch (IOException ex) {
-            }
-        }).start();
 
+                    @Override
+                    public void doAfterCountdown() {
+                        if (seconds == 0) {
+                            lblLoadingImage.setVisible(false);
+                            try {
+                                sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.STOP_PAIRING, WaitingRoomForm.member.getId())));
+                                System.out.println("Yêu cầu bỏ người dùng khỏi pending queue được gửi ");
+                            } catch (IOException e) {
+                            } catch (NullPointerException e) {
+                            }
+                            JOptionPane.showMessageDialog(null, "Không tìm được đối thủ", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+                            showOptionsDialog();
+                            timeUp = true;
+                        }
+                    }
+                });
+            }
+        });
+
+        countDownExecutorService.execute(new Runnable() {
+
+            @Override
+            public void run() {
+                try {
+                    receiveMessage(WaitingRoomForm.receive);
+                } catch (IOException ex) {
+                }
+            }
+        });
+        countDownExecutorService.shutdown();
     }
 
     public void receiveMessage(BufferedReader receive) throws IOException {
         String decryptData = new TripleDES().decrypt(receive.readLine());
+        System.out.println("Đã nhận yêu cầu gép cặp: " + decryptData);
         ResponseModel response = new Gson().fromJson(decryptData, ResponseModel.class);
         if (response.getType().equals(Request.PAIRING)) {
             if (response.isStatus()) {
                 isPaired = true;
                 this.competitor = new Gson().fromJson(response.getData(), MemberDTO.class);
                 showOpponentInfo(competitor);
+
+                countDownExecutorService.shutdown();
                 this.dispose();
                 MatchingRoomForm form = new MatchingRoomForm(competitor);
                 form.setVisible(true);
             } else {
                 System.out.println("Hết thời gian nhận");
             }
+        } else if (response.getType().equals(Request.STOP_PAIRING)) {
+            timeUp = true;
+            this.dispose();
+            new WaitingRoomForm().setVisible(true);
         }
     }
 
@@ -231,7 +267,7 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
             JOptionPane.showMessageDialog(null, options[0]);
             this.dispose();
         } else {
-           exit();
+            exit();
         }
     }
 
@@ -295,6 +331,7 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
     }
 
     public void exit() {
+        countDownExecutorService.shutdownNow();
         this.dispose();
         timeUp = true;
 //        executorCheckInternet.shutdownNow();
@@ -320,6 +357,7 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
     private MemberDTO member;
     private ExecutorService executorCheckInternet;
     private volatile boolean haveInternet = false;
+    private ExecutorService countDownExecutorService = Executors.newFixedThreadPool(2);
     // end of custom variables
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

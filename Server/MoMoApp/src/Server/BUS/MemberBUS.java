@@ -33,6 +33,7 @@ public class MemberBUS {
     }
 
     public MemberDTO loginCheck(String username, String password) {
+        loadData();
         for (String id : members.keySet()) {
             String usernameIn = members.get(id).getUsername();
             String passwordIn = members.get(id).getPassword();
@@ -106,6 +107,10 @@ public class MemberBUS {
         return memberDAO.getList();
     }
 
+    public void lockUser(MemberDTO memberDTO) {
+        if(memberDTO == null) return;
+        memberDAO.lockUser(memberDTO);
+    }
     public static void main(String[] args) {
         MemberBUS ser = new MemberBUS(); 
         

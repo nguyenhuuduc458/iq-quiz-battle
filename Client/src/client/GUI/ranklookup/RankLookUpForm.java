@@ -362,7 +362,7 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
         });
 
         //auto check internet
-        // checkInternet();
+        checkInternet();
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -401,6 +401,7 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
         int row = tblUserRank.getSelectedRow();
         try {
             // lấy vị trí thật sự của dòng khi nhấn click tại dòng đó
+            executorCheckInternet.shutdown();
             row = tblUserRank.convertRowIndexToModel(row);
             new UserDetailForm(tblModel.getValueAt(row, 0).toString()).setVisible(true);
         } catch (Exception e) {
@@ -458,9 +459,7 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
         try {
             sendMessage(WaitingRoomForm.send, new Gson().toJson(requestModel));
             receiveMessage(WaitingRoomForm.receive);
-            if(dialog != null) {
-                dialog.close();
-            }
+
         } catch (UnknownHostException e) {
             System.out.println("Host không hợp lệ");
             JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
@@ -472,7 +471,7 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
         } catch (NullPointerException e) {
             // do nothing 
         }
-        if(dialog != null) {
+        if (dialog != null) {
             dialog.close();
         }
 
@@ -567,7 +566,7 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
     private TableRowSorter<TableModel> rowSorter;
     private volatile List<RankingModel> ranks;
     private volatile ExecutorService executorCheckInternet = Executors.newCachedThreadPool();
-    private static volatile LoadingDialog dialog;
+    private volatile LoadingDialog dialog = null;
     // end of custom variables
 
 

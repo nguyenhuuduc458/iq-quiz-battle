@@ -37,6 +37,7 @@ public class ClientManager {
             synchronized (ClientManager.class) {
                 if (INSTANCE == null) {
                     INSTANCE = new ClientManager();
+
                 }
             }
         }
@@ -56,9 +57,9 @@ public class ClientManager {
     public void openConnection() {
         try {
             socket = new Socket(Const.HOSTNAME, Const.PORT);
-            socket.setOOBInline(true);
             socket.setTcpNoDelay(true);
-            
+            socket.setOOBInline(true);
+
             receive = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             send = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
             System.out.println("Client is listenning on port: " + socket.getLocalPort());
@@ -84,7 +85,7 @@ public class ClientManager {
             if (send != null) {
                 send.close();
             }
-            if (!socket.isClosed() && socket != null) {
+            if (socket.isConnected() && socket != null) {
                 socket.close();
             }
             System.out.println("Client quit!");
@@ -96,7 +97,7 @@ public class ClientManager {
     }
 
     public Socket getSocket() {
-        return socket;
+        return this.socket;
     }
 
 }

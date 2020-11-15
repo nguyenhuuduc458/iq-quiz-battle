@@ -43,8 +43,8 @@ public class LoadingDialog extends JDialog {
     private void initComponents() {
 
         mainFrame = new javax.swing.JPanel();
-        lblLoadingImage1 = new javax.swing.JLabel();
         txtLoading = new javax.swing.JLabel();
+        lblImageLoading = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
@@ -56,13 +56,12 @@ public class LoadingDialog extends JDialog {
         mainFrame.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         mainFrame.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        lblLoadingImage1.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        lblLoadingImage1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/Spinner-1s-71px.gif"))); // NOI18N
-        mainFrame.add(lblLoadingImage1, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 10, -1, 50));
-
         txtLoading.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         txtLoading.setText("Đang tải dữ liệu vui lòng đợi...");
-        mainFrame.add(txtLoading, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 60, -1, -1));
+        mainFrame.add(txtLoading, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 50, -1, -1));
+
+        lblImageLoading.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/Spinner-1s-71px.gif"))); // NOI18N
+        mainFrame.add(lblImageLoading, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 10, -1, 40));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -84,6 +83,7 @@ public class LoadingDialog extends JDialog {
 
     private void customInitComponent() {
         this.setLocationRelativeTo(null);
+        lblImageLoading.setVisible(true);
     }
 
     public void Show() {
@@ -92,7 +92,7 @@ public class LoadingDialog extends JDialog {
 
     public void close() {
         if(this.isVisible()) {
-            this.setVisible(false);
+            this.dispose();
         }
     }
 
@@ -132,7 +132,7 @@ public class LoadingDialog extends JDialog {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel lblLoadingImage1;
+    private javax.swing.JLabel lblImageLoading;
     private javax.swing.JPanel mainFrame;
     private javax.swing.JLabel txtLoading;
     // End of variables declaration//GEN-END:variables

@@ -295,7 +295,7 @@ public class EnterOTPForm extends javax.swing.JFrame {
                 ClientManager.getInstance().runClient(new HandleMessage() {
                     @Override
                     public void sendMessage(BufferedWriter send, String message) throws IOException {
-                        // encrypt data before sending
+                      // encrypt data before sending
                         String encryptData = new TripleDES().encrypt(message);
                         send.write(encryptData);
                         send.newLine();

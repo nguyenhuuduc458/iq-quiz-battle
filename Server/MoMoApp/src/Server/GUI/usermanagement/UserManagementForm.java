@@ -427,7 +427,7 @@ public class UserManagementForm extends javax.swing.JFrame {
 //        member.setBirthday(birthday);
 //        member.setActive(isActive);
         
-        memberBUS.updateItem(memberDTO);
+        memberBUS.lockUser(memberDTO);
         
         // update view 
         tblUserListModel.setValueAt(memberDTO.isActive()? "Đã kích hoạt" : "Đã khóa", index, 7);

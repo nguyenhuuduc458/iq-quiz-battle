@@ -20,14 +20,10 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutionException;
@@ -36,16 +32,19 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import org.joda.time.DateTime;
-import utils.Common.CountDownTimer;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.select.Elements;
 import utils.DTO.MatchResultDTO;
-import utils.Interfaces.Job;
+import utils.Models.IQTestModel;
 
 public class ServerMsgProcessor extends Thread {
 
     public static volatile ConcurrentHashMap<String, SessionProfile> SESSION_POOL = new ConcurrentHashMap<>();
     public static volatile ConcurrentLinkedQueue<String> PENDING_QUEUE = new ConcurrentLinkedQueue<>();
     private static volatile ConcurrentLinkedQueue<SessionProfile> UNDEFINED_QUEUE = new ConcurrentLinkedQueue<>();
+    public static volatile LinkedHashMap<String, IQTestModel> IQ_TEST_QUESTION = new LinkedHashMap<>();
 
     public ServerMsgProcessor() {
         MemberBUS service = new MemberBUS();
@@ -69,17 +68,16 @@ public class ServerMsgProcessor extends Thread {
 
             // auto run pairing player after 1 seconds
             pairing();
-            
-            
-            //auto check connectoin 
-//            new CheckConnection().start();
+
+            //auto load iq test
+            loadIQQuestion();
             
             // accept connection
             ExecutorService service = Executors.newFixedThreadPool(20);
             while (true) {
                 Socket socket = serverSocket.accept();
                 System.out.println("Client " + socket.getRemoteSocketAddress() + " connected to server...");
-                String ip=(((InetSocketAddress) socket.getRemoteSocketAddress()).getAddress()).toString().replace("/","");
+                String ip = (((InetSocketAddress) socket.getRemoteSocketAddress()).getAddress()).toString().replace("/", "");
                 System.out.println(ip);
                 SessionProfile userThread = new SessionProfile(socket, this);
                 UNDEFINED_QUEUE.offer(userThread);
@@ -96,32 +94,28 @@ public class ServerMsgProcessor extends Thread {
     }
 
     public void broadcast(ResponseModel data, SessionProfile sessionProfile) {
-        for (SessionProfile session : UNDEFINED_QUEUE) {
-            if (session == sessionProfile) {
-                session.sendMessage(data);
-            }
-        }
+        UNDEFINED_QUEUE.stream().filter((session) -> (session == sessionProfile)).forEach((session) -> {
+            session.sendMessage(data);
+        });
     }
 
     public void broadcastMessageToOnlineUser(ResponseModel data, SessionProfile sessionProfile) {
         ExecutorService service = Executors.newCachedThreadPool();
         service.execute(() -> {
-            for (String session : SESSION_POOL.keySet()) {
-                if (SESSION_POOL.get(session).equals(sessionProfile)) {
-                    sessionProfile.sendMessage(data);
-                    System.out.println("Send message " + data.getType() + " to online user: " + SESSION_POOL.get(session).getMember().getFullName());
-                }
-            }
+            SESSION_POOL.keySet().stream().filter((session) -> (SESSION_POOL.get(session).equals(sessionProfile))).forEach((session) -> {
+                sessionProfile.sendMessage(data);
+                System.out.println("Send message " + data.getType() + " to online user: " + SESSION_POOL.get(session).getMember().getFullName());
+            });
         });
-        service.shutdown();
     }
 
     public void broadcastMessageToCompetitor(String competitorId, ResponseModel responseModel) {
         ExecutorService service = Executors.newCachedThreadPool();
         service.execute(() -> {
-            SESSION_POOL.get(competitorId)
-                    .getSessionProfile()
-                    .sendMessage(responseModel);
+            SESSION_POOL.keySet().stream().filter((key) -> (key.equals(competitorId))).forEach((key) -> {
+                SESSION_POOL.get(key)
+                        .sendMessage(responseModel);
+            });
         });
         service.shutdown();
     }
@@ -138,20 +132,23 @@ public class ServerMsgProcessor extends Thread {
     }
 
     public void transitOnlineUserToPending(String data) {
-        new Thread(() -> {
+        ExecutorService service = Executors.newCachedThreadPool();
+        service.execute(() -> {
             MemberDTO member = new Gson().fromJson(data, MemberDTO.class);
             System.out.println(member);
             for (String ssid : SESSION_POOL.keySet()) {
                 if (SESSION_POOL.get(ssid).getMember().getId().equals(member.getId())) {
                     PENDING_QUEUE.add(ssid);
                     System.out.println("user:  " + member.getFullName() + " được add vào pending queue");
+                    System.out.println("Số lượng user trong pending queue: " + PENDING_QUEUE.size());
                 }
             }
-        }).start();
+        });
     }
 
     public void pairing() {
-        new Thread(() -> {
+        ExecutorService pairingExecutorService = Executors.newSingleThreadExecutor();
+        pairingExecutorService.execute(() -> {
             while (true) {
                 try {
                     Thread.sleep(1000);
@@ -192,13 +189,14 @@ public class ServerMsgProcessor extends Thread {
                     updateCompetitorInfo(player1, player2);
                     updateCompetitorInfo(player2, player1);
 
-                    // tạo một trận đấu và lưu xuống csdl 
+                    // tạo một trận đấu và lưu xuống csdl
                     MatchBUS matchBUS = new MatchBUS();
                     MatchDTO match = new MatchDTO(matchId, "Đấu giao hữu");
                     matchBUS.addItem(match);
                 }
             }
-        }).start();
+        });
+
     }
 
     public void updateCompetitorInfo(String userId, String competitorId) {
@@ -244,7 +242,7 @@ public class ServerMsgProcessor extends Thread {
             if (member != null) {
                 if (isOnlineUser(member.getId())) {
                     return new ResponseModel(Request.LOGIN, false, "Người dùng hiện đang online trên một thiết bị khác");
-                } else if(!member.isActive()) {
+                } else if (!member.isActive()) {
                     return new ResponseModel(Request.LOGIN, false, "Tài khoản bị khóa");
                 }
                 return new ResponseModel(Request.LOGIN, true, new Gson().toJson(member));
@@ -286,7 +284,7 @@ public class ServerMsgProcessor extends Thread {
 
     public void handleLogout(String userId) {
         SESSION_POOL.remove(userId);
-        System.out.println(SESSION_POOL.size());
+        System.out.println("Online user: " + SESSION_POOL.size());
     }
 
     public ResponseModel updateRuleInServerAndBroadcastToClient() {
@@ -328,4 +326,60 @@ public class ServerMsgProcessor extends Thread {
 
     }
 
+    // tải bộ câu hỏi iq từ trang web về
+    public void loadIQQuestion() {
+        ExecutorService service = Executors.newSingleThreadExecutor();
+        service.execute(() -> {
+            try {
+                String userAgent = "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/43.0.2357.130 Safari/537.36";
+                Document doc = Jsoup.connect("https://hoaky68.com/chude/iq/kiem-tra-iq/")
+                        .userAgent(userAgent)
+                        .ignoreHttpErrors(true)
+                        .ignoreContentType(true)
+                        .get();
+
+                // get question text
+                List<String> questions = new ArrayList<>();
+                Elements questionTexts = doc.getElementsByTag("p");
+                for (Element questionText : questionTexts) {
+                    Element q = questionText.tagName("strong");
+                    if (q.text().contains("Câu") && q.text().contains(":")) {
+                        questions.add(q.text());
+                    }
+                }
+
+                // get question image
+                List<String> questionImages = new ArrayList<>();
+                Elements figureTagHtml = doc.getElementsByTag("figure");
+                Elements imgLinkUrlHtml = figureTagHtml.select("img");
+                for (Element url : imgLinkUrlHtml) {
+                    questionImages.add(url.absUrl("src"));
+                }
+
+                // get answers
+                List<String> answers = new ArrayList<>();
+                Elements answersHtml = doc.getElementsByClass("divNoiDung");
+                for (Element element : answersHtml) {
+                    answers.add(element.text().split(":")[1]);
+                }
+
+                // create set of iq test
+                for (int i = 0; i < questions.size(); i++) {
+                    IQTestModel model = new IQTestModel();
+                    model.setContent(questions.get(i));
+                    model.setImgQuestionUrl(questionImages.get(i));
+                    model.setAnswer(answers.get(i));
+                    IQ_TEST_QUESTION.put(UUID.randomUUID().toString(), model);
+                }
+
+                if (IQ_TEST_QUESTION.size() > 0) {
+                    System.out.println("=====Khởi tạo thành công bộ câu hỏi iq=====");
+                }
+
+            } catch (IOException e) {
+                System.out.println("Không truy cập được vào trang web để lấy bộ câu hỏi iq");
+            }
+        });
+        service.shutdown();
+    }
 }

@@ -23,6 +23,7 @@ public enum Request {
     LOAD_QUESTION, // KHI ĐỐI THỦ TRẢ LỜI XONG CÂU HỎI VÀ LOAD LÊN TIẾP CÂU MỚI
     KEEP_PLAYING, // TIẾP TỤC TRẬN ĐẤU
     GIVE_UP, // ĐỐI THỦ TỪ BỎ CUỘC CHƠI
+    GIVE_UP_OK, // CHAP NHAN YEU CAU HUY
     QUIT // HẾT MỘT TRẬN ĐẤU
     
     

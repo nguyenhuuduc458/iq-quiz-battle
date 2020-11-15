@@ -336,6 +336,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
                 JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
 
         if (choice == JOptionPane.OK_OPTION) {
+            service.shutdownNow();
             this.dispose();
             try {
                 RequestModel requestModel = new RequestModel(Request.LOGOUT, null);
@@ -344,8 +345,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
                 System.out.println("Host không hợp lệ");
                 JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
             } catch (ConnectException e) {
-                JOptionPane.showMessageDialog(null, "Không thể kết nối đến server vui lòng kiểm tra kết nối mạng");
-                JOptionPane.showMessageDialog(null, "Hệ thống tự động đăng xuất khỏi thiết bị");
+              
             } catch (IOException e) {
                 System.out.println(e.getMessage());
             } catch (NullPointerException e) {
@@ -353,7 +353,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
             }
             ClientManager.getInstance().closeConnection();
             new LoginForm().setVisible(true);
-            
+
         }
     }//GEN-LAST:event_btnCloseActionPerformed
 
@@ -378,90 +378,20 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     }
 
     public void doInBackground(BufferedWriter send, BufferedReader receive) {
-        new Thread(() -> {
-            try {
-                RequestModel rq = new RequestModel(Request.PAIRING, new Gson().toJson(member));
-                sendMessage(send, new Gson().toJson(rq));
-            } catch (UnknownHostException e) {
-                System.out.println("Host không hợp lệ");
-                JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
-            } catch (ConnectException e) {
-            } catch (IOException e) {
-            } catch (NullPointerException e) {
-                // do nothing 
-            }
-        }).start();
-        new Thread(() -> {
-            try {
-                receiveMessage(receive);
-            } catch (UnknownHostException e) {
-                System.out.println("Host không hợp lệ");
-                JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
-            } catch (ConnectException e) {
-                JOptionPane.showMessageDialog(null, "Không thể kết nối đến server vui lòng kiểm tra kết nối mạng");
-                JOptionPane.showMessageDialog(null, "Hệ thống tự động đăng xuất khỏi thiết bị");
-            } catch (IOException e) {
-            } catch (NullPointerException e) {
-                // do nothing 
-            }
-        }).start();
-
-    }
-
-    public void requestUpdateRule() {
         try {
-            RequestModel request = new RequestModel(Request.UPDATE_RULE, null);
-            String encryptData = new TripleDES().encrypt(new Gson().toJson(request));
-            send.write(encryptData);
-            send.newLine();
-            send.flush();
+            RequestModel rq = new RequestModel(Request.PAIRING, new Gson().toJson(member));
+            sendMessage(send, new Gson().toJson(rq));
+            receiveMessage(WaitingRoomForm.receive);
         } catch (UnknownHostException e) {
             System.out.println("Host không hợp lệ");
             JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
         } catch (ConnectException e) {
-            JOptionPane.showMessageDialog(null, "Không thể kết nối đến server vui lòng kiểm tra kết nối mạng");
-            JOptionPane.showMessageDialog(null, "Hệ thống tự động đăng xuất khỏi thiết bị");
         } catch (IOException e) {
         } catch (NullPointerException e) {
             // do nothing 
         }
     }
-
-    public void responseUpdateRule() {
-        try {
-            String response = new TripleDES().decrypt(WaitingRoomForm.receive.readLine());
-            ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
-            if (responseModel.getType().equals(Request.UPDATE_RULE)) {
-                //update rule in client
-                updateRule(new Gson().fromJson(responseModel.getData(), new TypeToken<ConcurrentHashMap<String, RuleDTO>>() {
-                }.getType()));
-                System.out.println("Update rule thành công");
-            }
-        } catch (UnknownHostException e) {
-            System.out.println("Host không hợp lệ");
-            JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
-        } catch (ConnectException e) {
-            JOptionPane.showMessageDialog(null, "Không thể kết nối đến server vui lòng kiểm tra kết nối mạng");
-            JOptionPane.showMessageDialog(null, "Hệ thống tự động đăng xuất khỏi thiết bị");
-        } catch (IOException e) {
-            System.out.println(e.getMessage());
-        } catch (NullPointerException e) {
-            // do nothing 
-        }
-    }
-
-    public void updateRule(ConcurrentHashMap<String, RuleDTO> rules) {
-        rules.keySet().stream().forEach((key) -> {
-            if (rules.get(key).getContent().equals(rule.QUESTION_NUMBER.toString())) {
-                Const.QUESTION_NUMBER = rules.get(key).getValue();
-            } else if (rules.get(key).getContent().equals(rule.POINT_PLUS.toString())) {
-                Const.POINT_PLUS = rules.get(key).getValue();
-            } else if (rules.get(key).getContent().equals(rule.TIME_ANSWER.toString())) {
-                Const.TIME_ANSWER = rules.get(key).getValue();
-            }
-        });
-    }
-
+    
     private void topPanelMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_topPanelMousePressed
         mouseX = evt.getX();
         mouseY = evt.getY();
@@ -489,6 +419,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     private void btnRankLookUpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRankLookUpActionPerformed
         this.dispose();
         new RankLookUpForm().setVisible(true);
+        service.shutdownNow();
     }//GEN-LAST:event_btnRankLookUpActionPerformed
 
     private void btnTestIQActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTestIQActionPerformed
@@ -499,11 +430,52 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         lblUserFullName.setText(member == null ? "Unknown user" : member.getFullName());
 
         // send request update rule
-        new Thread(() -> {
-            requestUpdateRule();
-            responseUpdateRule();
-        }).start();
+        service.execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    requestUpdateRule();
+                    responseUpdateRule();
+                } catch (IOException ex) {
+                    handleLostConnect();
+                }
+            }
+        });
+        service.shutdown();
     }//GEN-LAST:event_formWindowOpened
+
+    public void requestUpdateRule() throws IOException {
+        RequestModel request = new RequestModel(Request.UPDATE_RULE, null);
+        String encryptData = new TripleDES().encrypt(new Gson().toJson(request));
+        send.write(encryptData);
+        send.newLine();
+        send.flush();
+
+    }
+
+    public void responseUpdateRule() throws IOException {
+        String response = new TripleDES().decrypt(WaitingRoomForm.receive.readLine());
+        ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
+        if (responseModel.getType().equals(Request.UPDATE_RULE)) {
+            //update rule in client
+            updateRule(new Gson().fromJson(responseModel.getData(), new TypeToken<ConcurrentHashMap<String, RuleDTO>>() {
+            }.getType()));
+            System.out.println("Update rule thành công");
+        }
+
+    }
+
+    public void updateRule(ConcurrentHashMap<String, RuleDTO> rules) {
+        rules.keySet().stream().forEach((key) -> {
+            if (rules.get(key).getContent().equals(rule.QUESTION_NUMBER.toString())) {
+                Const.QUESTION_NUMBER = rules.get(key).getValue();
+            } else if (rules.get(key).getContent().equals(rule.POINT_PLUS.toString())) {
+                Const.POINT_PLUS = rules.get(key).getValue();
+            } else if (rules.get(key).getContent().equals(rule.TIME_ANSWER.toString())) {
+                Const.TIME_ANSWER = rules.get(key).getValue();
+            }
+        });
+    }
 
     private void optUpdateProfileActionPerformed(java.awt.event.ActionEvent evt) {
         this.dispose();
@@ -512,11 +484,11 @@ public class WaitingRoomForm extends javax.swing.JFrame {
 
     private void optLogoutActionPerformed(java.awt.event.ActionEvent evt) {
         this.dispose();
+        service.shutdownNow();
         try {
             RequestModel requestModel = new RequestModel(Request.LOGOUT, null);
             sendMessage(WaitingRoomForm.send, new Gson().toJson(requestModel));
         } catch (IOException ex) {
-            JOptionPane.showMessageDialog(null, "Không kết nối được với server");
         }
         ClientManager.getInstance().closeConnection();
         new LoginForm().setVisible(true);
@@ -544,8 +516,17 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     }
 
     public void switchForm() {
+        service.shutdownNow();
         exitForm();
         new ParingForm().setVisible(true);
+    }
+
+    public void handleLostConnect() {
+        JOptionPane.showMessageDialog(null, "Mất kết nối internet phiên đăng nhập đã hết hạn vui lòng đăng nhập lại");
+        ClientManager.getInstance().closeConnection();
+        service.shutdownNow();
+        this.dispose();
+        new LoginForm().setVisible(true);
     }
 
     /**
@@ -568,6 +549,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     private JMenuItem optUpdateProfile, optLogout;
     private Component component;
     private Point point;
+    private volatile ExecutorService service = Executors.newFixedThreadPool(2);
     // end of custom variables
 
 

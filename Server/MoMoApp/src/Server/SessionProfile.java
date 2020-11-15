@@ -54,6 +54,7 @@ public class SessionProfile implements Runnable {
     private volatile MatchResultDTO resultDTO;
 
     private volatile boolean isPlaying = false;
+    private volatile boolean isParing = false;
 
     public SessionProfile(Socket socket, ServerMsgProcessor serverProcessor) {
         this.socket = socket;
@@ -95,21 +96,17 @@ public class SessionProfile implements Runnable {
             case LOGIN: {
                 handleLogin(requestModel.getData());
                 if (isLogin) {
-//                    new Thread(() -> {
-//                        while(true) {
-//                            sendHeartBeat();
-//                            try {
-//                                Thread.sleep(2000);
-//                            } catch (InterruptedException ex) {
-//                                Logger.getLogger(SessionProfile.class.getName()).log(Level.SEVERE, null, ex);
-//                            }
-//                        }
-//                    }).start();
                     while (true) {
 
                         try {
                             // encrypt data receive from client
                             String encryptData = receive.readLine();
+
+                            if (encryptData == null) {
+                                handleLostConnect();
+                                handleLogout();
+                                break;
+                            }
 
                             // decrypt data 
                             String decryptData = new TripleDES().decrypt(encryptData);
@@ -138,6 +135,9 @@ public class SessionProfile implements Runnable {
                                 case SEARCH_RANK:
                                     handleSearchRank();
                                     break;
+                                case TEST_IQ:
+                                    handleTestIQ();
+                                    break;
                                 case GET_USER_DETAIL:
                                     handleLoadUserDetail(rq.getData());
                                     break;
@@ -160,10 +160,10 @@ public class SessionProfile implements Runnable {
                         } catch (SocketTimeoutException e) {
                             // check whether user lost internet connection
                             if (isConnected()) {
-                                // do nothing 
-                                    //1. pwait user click ok confirm opponent give up
+                                System.out.println("vo tam out");
                             } else {
                                 handleLostConnect();
+                                handleLogout();
                             }
                         } catch (SocketException e) {
                             handleLostConnect();
@@ -174,7 +174,9 @@ public class SessionProfile implements Runnable {
                             }
                             break;
                         } catch (IOException e) {
-                            e.printStackTrace();
+                            handleLostConnect();
+                            handleLogout();
+                            break;
                         } catch (NullPointerException e) {
                         } catch (UnknownError e) {
                             e.printStackTrace();
@@ -244,7 +246,7 @@ public class SessionProfile implements Runnable {
 
     // tải từng câu hỏi lên cho người chơi
     public QuestionModel loadNewQuestion(int position) {
-        System.out.println("Số lượng câu hỏi trong luồng của user: " + member.getFullName() + " là: " + setOfQuestions.size());
+//        System.out.println("Số lượng câu hỏi trong luồng của user: " + member.getFullName() + " là: " + setOfQuestions.size());
         try {
             int flag = 0;
             for (QuestionDTO question : setOfQuestions.keySet()) {
@@ -270,15 +272,15 @@ public class SessionProfile implements Runnable {
 
     // lưu bộ câu hỏi trong luồng của từng user
     public void createSetOfQuestion(LinkedHashMap<QuestionDTO, List<AnswerDTO>> setOfQuestions) {
-        System.out.println("============ Bộ câu hỏi trong luồng của user: " + member.getFullName() + " ==============");
+//        System.out.println("============ Bộ câu hỏi trong luồng của user: " + member.getFullName() + " ==============");
         this.setOfQuestions = setOfQuestions;
-        for (QuestionDTO key : setOfQuestions.keySet()) {
-            System.out.println(key.getContent());
-            System.out.println("Answer 1: " + setOfQuestions.get(key).get(0).getContent() + " status: " + setOfQuestions.get(key).get(0).isIsTrue());
-            System.out.println("Answer 2: " + setOfQuestions.get(key).get(1).getContent() + " status: " + setOfQuestions.get(key).get(1).isIsTrue());
-            System.out.println("Answer 3: " + setOfQuestions.get(key).get(2).getContent() + " status: " + setOfQuestions.get(key).get(2).isIsTrue());
-            System.out.println("Answer 4: " + setOfQuestions.get(key).get(3).getContent() + " status: " + setOfQuestions.get(key).get(3).isIsTrue());
-        }
+//        for (QuestionDTO key : setOfQuestions.keySet()) {
+//            System.out.println(key.getContent());
+//            System.out.println("Answer 1: " + setOfQuestions.get(key).get(0).getContent() + " status: " + setOfQuestions.get(key).get(0).isIsTrue());
+//            System.out.println("Answer 2: " + setOfQuestions.get(key).get(1).getContent() + " status: " + setOfQuestions.get(key).get(1).isIsTrue());
+//            System.out.println("Answer 3: " + setOfQuestions.get(key).get(2).getContent() + " status: " + setOfQuestions.get(key).get(2).isIsTrue());
+//            System.out.println("Answer 4: " + setOfQuestions.get(key).get(3).getContent() + " status: " + setOfQuestions.get(key).get(3).isIsTrue());
+//        }
     }
 
     /**
@@ -324,6 +326,9 @@ public class SessionProfile implements Runnable {
             handleQuit(String.valueOf(currentPoint) + ";" + String.valueOf(false));
             handleGiveUp();
             System.out.println("Member: " + member.getFullName() + " lost internet connection and still playing");
+        } else if (isParing) {
+            ServerMsgProcessor.PENDING_QUEUE.remove(member.getId());
+            System.out.println("Remove member when pairing: " + ServerMsgProcessor.PENDING_QUEUE.size());
         } else {
             System.out.println("Member: " + member.getFullName() + " lost internet connection and not playing ");
         }
@@ -331,11 +336,21 @@ public class SessionProfile implements Runnable {
 
     public void handleParing(String data) {
         serverProcessor.transitOnlineUserToPending(data); // data: memberDTO;
+        isParing = true;
     }
 
     public void handleStopPairing(String data) {
-        ServerMsgProcessor.PENDING_QUEUE.remove(data); // data: user id
-        System.out.println("User: " + data + " được remove khỏi pending queue");
+//        ServerMsgProcessor.PENDING_QUEUE.remove(data); // data: user id
+        for (String key : ServerMsgProcessor.PENDING_QUEUE) {
+            if (key.equals(data)) {
+                ServerMsgProcessor.PENDING_QUEUE.remove(key);
+                System.out.println("User: " + data + " được remove khỏi pending queue");
+            }
+        }
+
+        //cacel 
+        ResponseModel message2 = new ResponseModel(Request.STOP_PAIRING, true, "");
+        serverProcessor.broadcastMessageToOnlineUser(message2, getSessionProfile());
     }
 
     public void handleLoadQuestion(String data) throws SocketException {
@@ -355,8 +370,7 @@ public class SessionProfile implements Runnable {
         isPlaying = true;
 
         //check socket alive
-        socket.setSoTimeout(20 * 1000);
-
+        socket.setSoTimeout(15 * 1000);
     }
 
     public void handleAnswer(String data) {
@@ -390,6 +404,7 @@ public class SessionProfile implements Runnable {
         serverProcessor.saveMatchResult(resultDTO);
 
         isPlaying = false;
+        isParing = false;
 
         //reset timeout connection 
         try {
@@ -398,13 +413,17 @@ public class SessionProfile implements Runnable {
         } catch (SocketException ex) {
             Logger.getLogger(SessionProfile.class.getName()).log(Level.SEVERE, null, ex);
         }
-        
+
     }
 
     public void handleGiveUp() {
         //broadcast message to inform give up for opponenent
         ResponseModel message = new ResponseModel(Request.GIVE_UP, true, "Đối thủ " + member.getFullName() + " đã thoát khỏi trận đấu");
         serverProcessor.broadcastMessageToCompetitor(competitor, message);
+
+        //cacel 
+        ResponseModel message2 = new ResponseModel(Request.GIVE_UP_OK, true, "");
+        serverProcessor.broadcastMessageToOnlineUser(message2, getSessionProfile());
 
     }
 
@@ -420,6 +439,18 @@ public class SessionProfile implements Runnable {
         }
         sendMessage(responseModel);
         System.out.println("Gửi dữ liệu search rank");
+    }
+
+    public void handleTestIQ() {
+        ResponseModel model;
+        Gson gson = new Gson();
+        if (ServerMsgProcessor.IQ_TEST_QUESTION.size() > 0) {
+            model = new ResponseModel(Request.TEST_IQ, true, gson.toJson(ServerMsgProcessor.IQ_TEST_QUESTION));
+        } else {
+            model = new ResponseModel(Request.TEST_IQ, false, "Trang chủ IQ đang được bảo trì!");
+        }
+
+        sendMessage(model);
     }
 
     public void handleLoadUserDetail(String userId) { //data: userId;

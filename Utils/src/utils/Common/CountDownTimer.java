@@ -51,7 +51,7 @@ public class CountDownTimer {
             DateTime time = new DateTime(serverTime);
             return time;
         } catch (UnknownHostException ex) {
-            System.out.println("Unknown host exception: ");
+            System.out.println("Không kết nối được với NTP server");
         } catch (IOException ex) {
             System.out.println("Error when transfer data" + ex.getLocalizedMessage());
         }
@@ -123,10 +123,8 @@ public class CountDownTimer {
         try {
             int r = result.get();
         } catch (InterruptedException ex) {
-            Logger.getLogger(CountDownTimer.class.getName()).log(Level.SEVERE, null, ex);
             System.out.println("Error when countdown timer");
         } catch (ExecutionException ex) {
-            Logger.getLogger(CountDownTimer.class.getName()).log(Level.SEVERE, null, ex);
             System.out.println("Error when countdown timer");
         }
     }

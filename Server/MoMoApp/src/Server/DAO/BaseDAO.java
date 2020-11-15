@@ -85,12 +85,14 @@ public abstract class BaseDAO<T> {
         for (Field f : fields) {
             //TRUE FALSE
             String name = f.getName();
-            if (int.class.isAssignableFrom(f.getType())) {
-                sb.append(name + " = " + mapEntity.get(name) + ",");
-            } else if (String.class.isAssignableFrom(f.getType())) {
-                sb.append(name + " = '" + mapEntity.get(name) + "',");
-            } else {
-                sb.append(name + " = " + mapEntity.get(name) + ",");
+            if(!name.equals("is_active")) {
+                if (int.class.isAssignableFrom(f.getType())) {
+                    sb.append(name + " = " + mapEntity.get(name) + ",");
+                } else if (String.class.isAssignableFrom(f.getType())) {
+                    sb.append(name + " = '" + mapEntity.get(name) + "',");
+                } else {
+                    sb.append(name + " = " + mapEntity.get(name) + ",");
+                }
             }
         }
         //Remove ,
@@ -230,7 +232,7 @@ public abstract class BaseDAO<T> {
                     dto = clazz.getConstructor().newInstance();
                     for (Field field : fields) {
                         String name = field.getName();
-
+                        
                         try {
                             if (int.class.isAssignableFrom(field.getType())) {
                                 int value = resultSet.getInt(name);
@@ -268,8 +270,9 @@ public abstract class BaseDAO<T> {
 //        dao.insert(dto);
 
         List<MemberDTO> list = dao.getList();
-        for (MemberDTO mem : list) {
-            System.out.println(mem.getFullName());
-        }
+        MemberDTO memberDTO = list.get(3);
+        memberDTO.setIQpoint(1);
+        memberDTO.setActive(false);
+        dao.update(memberDTO);
     }
 }

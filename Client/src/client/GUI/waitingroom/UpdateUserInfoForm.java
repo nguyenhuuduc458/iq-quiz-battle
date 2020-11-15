@@ -430,7 +430,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame implements CheckInter
         lblImageLoadingUpdatePasswordInfo.setVisible(false);
 
         //auto checkinternt connection 
-//        checkInternet();
+        checkInternet();
 
     }
 
