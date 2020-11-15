@@ -17,4 +17,19 @@ public class AnswerDAO extends BaseDAO<AnswerDTO> {
         super(tableName, clazz);
     }
     
+    public boolean deleteAnswerByQuestionId(String questionId) {
+        DatabaseManager databaseManager = new DatabaseManager();
+        
+        try {
+            String query = "DELETE FROM tblAnswer "
+                         + "WHERE question_id=\'" + questionId + "\'";
+            System.out.println(query);
+            databaseManager.executeUpdate(query);
+        }
+        catch (Exception e) {
+            return false;
+        }
+        
+        return true;
+    }
 }

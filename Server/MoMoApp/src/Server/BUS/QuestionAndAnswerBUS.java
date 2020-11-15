@@ -56,7 +56,7 @@ public class QuestionAndAnswerBUS {
     public LinkedHashMap<QuestionDTO, List<AnswerDTO>> getSetOfQuestions() {
         return setOfQuestions;
     }
-
+    
     public List<AnswerDTO> getAnswersOfQuestion(String questionId) {
         List<AnswerDTO> aw = new ArrayList<>();
         for (int i = 0; i < answers.size(); i++) {
@@ -89,4 +89,28 @@ public class QuestionAndAnswerBUS {
         }
     }
     
+    public boolean deleteQuestion(String questionId) {
+        if (questionId == null)
+            return false;
+        
+        boolean check = answerDAO.deleteAnswerByQuestionId(questionId);
+        
+        return check;
+    }
+    
+    public List<QuestionDTO> getQuestionList() {
+        return this.questions;
+    }
+    
+    public List<AnswerDTO> getAnswerList(String questionId) {
+        List<AnswerDTO> answerList = new ArrayList<>();
+        
+        for (AnswerDTO answerDTO: answers) {
+            if (answerDTO.getQuestionId().equals(questionId)) {
+                answerList.add(answerDTO);
+            }
+        }
+        
+        return answerList;
+    }
 }
