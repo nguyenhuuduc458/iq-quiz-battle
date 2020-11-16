@@ -58,7 +58,7 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
         customInitComponents();
 
         //auto check internet 
-        checkInternet();
+//        checkInternet();
     }
 
     /**

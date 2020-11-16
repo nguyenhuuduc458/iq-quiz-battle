@@ -104,7 +104,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
         lblAnswer = new javax.swing.JLabel();
         txtAnswer = new javax.swing.JTextField();
         lblAnswerResult = new javax.swing.JLabel();
-        cbAnswerResult = new javax.swing.JComboBox<>();
+        cbAnswerResult = new javax.swing.JComboBox<String>();
         answerListPanel = new javax.swing.JPanel();
         answerListScrollPane = new javax.swing.JScrollPane();
         tblAnswerList = new javax.swing.JTable();
@@ -223,7 +223,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
 
         btnSaveQuestion.setBackground(new java.awt.Color(204, 204, 204));
         btnSaveQuestion.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnSaveQuestion.setText("Lưu câu hỏi");
+        btnSaveQuestion.setText("Lưu database");
         btnSaveQuestion.setToolTipText("");
         btnSaveQuestion.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnSaveQuestion.addActionListener(new java.awt.event.ActionListener() {
@@ -389,7 +389,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
         lblAnswerResult.setText("Kết quả:");
 
         cbAnswerResult.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        cbAnswerResult.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Chọn kết quả", "Đúng", "Sai" }));
+        cbAnswerResult.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Chọn kết quả", "Đúng", "Sai" }));
 
         javax.swing.GroupLayout answersPanelLayout = new javax.swing.GroupLayout(answersPanel);
         answersPanel.setLayout(answersPanelLayout);
@@ -539,76 +539,75 @@ public class QuestionManagementForm extends javax.swing.JFrame {
         btnMinimize.setBorderPainted(false);
         btnMinimize.setFocusPainted(false);
         btnMinimize.setContentAreaFilled(false);
-        
+
         btnClose.setBorderPainted(false);
         btnClose.setFocusPainted(false);
         btnClose.setContentAreaFilled(false);
-        
+
         btnBackToMain.setOpaque(false);
         btnBackToMain.setContentAreaFilled(false);
         btnBackToMain.setBorderPainted(false);
         btnBackToMain.setFocusPainted(false);
-        
+
         btnInsertQuestion.setBorderPainted(false);
         btnInsertQuestion.setFocusPainted(false);
-        
+
         btnDeleteQuestion.setBorderPainted(false);
         btnDeleteQuestion.setFocusPainted(false);
-        
+
         btnInsertAnswer.setBorderPainted(false);
         btnInsertAnswer.setFocusPainted(false);
-                
+
         txtQuestion.setColumns(20);
         txtQuestion.setRows(2);
         txtQuestion.setWrapStyleWord(true);
         txtQuestion.setLineWrap(true);
-        
+
         /* question list table's configurations */
-        
-        tblQuestionListModel = new DefaultTableModel(new String[] {"Mã câu hỏi", "Số thứ tự", "Nội dung"}, 0) {
+        tblQuestionListModel = new DefaultTableModel(new String[]{"Mã câu hỏi", "Số thứ tự", "Nội dung"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 // all cells false
                 return false;
             }
         };
-        
+
         tblQuestionList.setModel(tblQuestionListModel);
         tblQuestionList.setFillsViewportHeight(true);
         tblQuestionList.setRowHeight(30);
 
         // set the first column to invisible from view
         tblQuestionList.removeColumn(tblQuestionList.getColumnModel().getColumn(0));
-        
+
         // set width the content column
         tblQuestionList.getColumnModel().getColumn(1).setPreferredWidth(500);
-        
+
         // center cells
         DefaultTableCellRenderer tblQuestionListCellRenderer = new DefaultTableCellRenderer();
         tblQuestionListCellRenderer.setHorizontalAlignment(SwingConstants.CENTER);
-        
+
         int tblQuestionListColumns = tblQuestionListModel.getColumnCount() - 1; // because the first column is removed from view
-                
+
         for (int columnIndex = 0; columnIndex < tblQuestionListColumns; columnIndex++) {
 
             tblQuestionList.getColumnModel().getColumn(columnIndex).setCellRenderer(tblQuestionListCellRenderer);
 
         }
-        
+
         // search question
         txtSearchQuestion.getDocument().addDocumentListener(new DocumentListener() {
             public void changedUpdate(DocumentEvent e) {
                 search();
             }
-            
+
             public void removeUpdate(DocumentEvent e) {
                 search();
             }
-            
+
             public void insertUpdate(DocumentEvent e) {
                 search();
             }
-            
+
             public void search() {
                 String keyword = txtSearchQuestion.getText();
                 if (tblQuestionListModel.getRowCount() == 0) {
@@ -621,17 +620,17 @@ public class QuestionManagementForm extends javax.swing.JFrame {
             }
         });
         /* end */
-        
+
         /* answer list table's configurations */
-        tblAnswerListModel = new DefaultTableModel(new String[] {"Mã câu trả lời", "Số thứ tự", "Nội dung",
-                                                    "Kết quả"}, 0) {
+        tblAnswerListModel = new DefaultTableModel(new String[]{"Mã câu trả lời", "Số thứ tự", "Nội dung",
+            "Kết quả"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 // all cells false
                 return false;
             }
         };
-        
+
         tblAnswerList.setModel(tblAnswerListModel);
         tblAnswerList.setRowHeight(30);
 
@@ -640,11 +639,11 @@ public class QuestionManagementForm extends javax.swing.JFrame {
 
         // set width the content column
         tblAnswerList.getColumnModel().getColumn(1).setPreferredWidth(500);
-        
+
         // center cells
         DefaultTableCellRenderer tblAnswerListCellRenderer = new DefaultTableCellRenderer();
         tblAnswerListCellRenderer.setHorizontalAlignment(SwingConstants.CENTER);
-        
+
         int tblAnswerListColumns = tblAnswerListModel.getColumnCount() - 1; // because the first column is removed from view
 
         for (int columnIndex = 0; columnIndex < tblAnswerListColumns; columnIndex++) {
@@ -671,7 +670,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     }//GEN-LAST:event_topPanelMouseDragged
 
     private void btnBackToMainActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackToMainActionPerformed
-        if (!isAnswerListEmpty() || questionDTO != null) {
+        if (newSetOfQuestion.size() > 0 || questionDeleted.size() >0) {
             Object[] options = {"Có", "Không"};
 
             // get choice from user
@@ -680,10 +679,9 @@ public class QuestionManagementForm extends javax.swing.JFrame {
 
             if (choice == JOptionPane.OK_OPTION) {
                 this.dispose();
-                new MainForm().setVisible(true);                
+                new MainForm().setVisible(true);
             }
-        }
-        else {
+        } else {
             this.dispose();
             new MainForm().setVisible(true);
         }
@@ -711,10 +709,15 @@ public class QuestionManagementForm extends javax.swing.JFrame {
             rowCount = rowCount + 1;                        // update row count
             tblQuestionList.clearSelection();               // clear selected row if any
             scrollToLast(tblQuestionList, rowCount - 1);    // row - 1 is the last index
-            
+
             questionDTO = new QuestionDTO(questionId, questionContent);
-            
+            newSetOfQuestion.put(questionDTO, new ArrayList<>());
+
+            //remove answer table to add answer for this question
+            removeAllAnswerTable();
+
             JOptionPane.showMessageDialog(null, "Thêm câu hỏi mới thành công!");
+
         }
     }//GEN-LAST:event_btnInsertQuestionActionPerformed
 
@@ -726,14 +729,12 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     private void btnDeleteQuestionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteQuestionActionPerformed
         int rowIndex = tblQuestionList.getSelectedRow();
         rowIndex = tblQuestionList.convertRowIndexToModel(rowIndex);
-        
+
         if (tblQuestionListModel.getRowCount() == 0) {
             JOptionPane.showMessageDialog(null, "Bảng chưa hiển thị dữ liệu.");
-        }
-        else if (rowIndex < 0) {
+        } else if (rowIndex < 0) {
             JOptionPane.showMessageDialog(null, "Vui lòng chọn dòng cần xóa.");
-        }
-        else {
+        } else {
             Object[] options = {"Có", "Không"};
 
             // get choice from user
@@ -743,18 +744,22 @@ public class QuestionManagementForm extends javax.swing.JFrame {
             if (choice == JOptionPane.OK_OPTION) {
                 // remove from table and array list
                 String questionId = tblQuestionListModel.getValueAt(rowIndex, 0).toString();
-            
-                QuestionAndAnswerBUS questionAndAnswerBUS = new QuestionAndAnswerBUS();
-
-                boolean check = questionAndAnswerBUS.deleteQuestion(questionId);
-
-                if (check) {
-                    tblQuestionList.remove(rowIndex);
-                    JOptionPane.showMessageDialog(null, "Xóa câu hỏi thành công!");
+                if (!isQuestionContainInSetOfNewQuestion(questionId)) {
+                    questionDeleted.add(questionId);
+                } else {
+                    for (QuestionDTO questionDTO : newSetOfQuestion.keySet()) {
+                        if (questionDTO.getId().equals(questionId)) {
+                            newSetOfQuestion.remove(questionDTO);
+                            break;
+                        }
+                    }
                 }
-                else {
-                    JOptionPane.showMessageDialog(null, "Xóa câu hỏi thất bại.");
-                }
+
+                removeAllAnswerTable();
+                tblQuestionListModel.removeRow(rowIndex);
+
+                JOptionPane.showMessageDialog(null, "Xóa câu hỏi thành công!");
+
             }
         }
     }//GEN-LAST:event_btnDeleteQuestionActionPerformed
@@ -762,143 +767,132 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     private void btnInsertAnswerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInsertAnswerActionPerformed
         // get answer list row count
         int rowCount = tblAnswerListModel.getRowCount();
-        
+
         // get question selected row index for getting question id
         int questionSelectedRowIndex = tblQuestionList.getSelectedRow();
         questionSelectedRowIndex = tblQuestionList.convertRowIndexToModel(questionSelectedRowIndex);
-        
+
         // mapping from view
         String answerResult = cbAnswerResult.getSelectedItem().toString();
         String answerContent = txtAnswer.getText();
 
         // generate UUID
         String answerId = UUID.randomUUID().toString();
-        
+
         // for answer DTO
         boolean isAnswerTrue = answerResult.equals("Đúng") ? true : false;
         String questionId = tblQuestionListModel.getValueAt(questionSelectedRowIndex, 0).toString();
-        
+
         if (validateInputForAnswers()) {
-            
-            if (isHavingFourAnswers()) {
+
+            if (isHavingFourAnswers(questionId)) {
                 JOptionPane.showMessageDialog(null, "Không thể thêm câu trả lời được nữa. "
-                                            + "Số lượng câu trả lời tối đa là 4");
+                        + "Số lượng câu trả lời tối đa là 4");
                 return;
             }
-            
+
+            if (!checkRightAnswers(getAnswerOfNewQuestion(questionId), isAnswerTrue)) {
+                return;
+            }
+
             // create a new row in table
             Vector row = new Vector();
-            
+
             // set datas to row
             row.add(answerId);            // id
             row.add(rowCount + 1);        // new ordinal number
             row.add(answer);              // answer content
             row.add(answerResult);
-            
+
             // add to model
             tblAnswerListModel.addRow(row);
             tblAnswerList.setModel(tblAnswerListModel);
-            
+
             // add to answer array list
             AnswerDTO answerDTO = new AnswerDTO(answerId, answerContent, isAnswerTrue, questionId);
-            answerDTOs.add(answerDTO);
-            
+            addAnswerToSetOfQuestion(questionId, answerDTO);
+
             // set the table to select the last row
             rowCount = rowCount + 1;                    // update row count
             tblAnswerList.clearSelection();             // clear selected row if any
             scrollToLast(tblAnswerList, rowCount - 1);
-            
+            txtAnswer.setText("");
+            cbAnswerResult.setSelectedIndex(0);
+
             JOptionPane.showMessageDialog(null, "Thêm câu trả lời mới thành công!");
         }
     }//GEN-LAST:event_btnInsertAnswerActionPerformed
-    
+
     private void tblQuestionListMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblQuestionListMouseClicked
         // get row index
         int row = tblQuestionList.getSelectedRow();
-        
+
         // convert row index to model
         row = tblQuestionList.convertRowIndexToModel(row);
-        
+
         // mapping to textbox
         questionContent = tblQuestionListModel.getValueAt(row, 2).toString(); // 2 - content column
-        
+
         txtQuestion.setText(questionContent);
-        
+
         String questionId = tblQuestionListModel.getValueAt(row, 0).toString();
-        
+
         loadAnswerListData(questionId);
     }//GEN-LAST:event_tblQuestionListMouseClicked
 
     private void tblAnswerListMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblAnswerListMouseClicked
         // get row index
         int row = tblAnswerList.getSelectedRow();
-        
+
         // convert row index to model
         row = tblAnswerList.convertRowIndexToModel(row);
-        
+
         // mapping to textbox
         answer = tblAnswerListModel.getValueAt(row, 2).toString(); // 2 - content column
         answerResult = tblAnswerListModel.getValueAt(row, 3).toString(); // 3 - answer result
-        
+
         txtAnswer.setText(answer);
         cbAnswerResult.setSelectedItem(answerResult);
     }//GEN-LAST:event_tblAnswerListMouseClicked
 
     private void btnSaveQuestionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveQuestionActionPerformed
-        if (validateInputForQuestion() && checkRightAnswers()) {
-            
-            QuestionAndAnswerBUS questionAndAnswerBUS = new QuestionAndAnswerBUS();
-            
-            boolean checkAddQuestion = questionAndAnswerBUS.addQuestion(questionDTO);
-            boolean checkAddAnswers = questionAndAnswerBUS.addAnswer(answerDTOs);
-            
-            if (checkAddQuestion && checkAddAnswers) {
-                resetQuestionAndAnswers();
-                JOptionPane.showMessageDialog(null, "Lưu câu hỏi và câu trả lời thành công!");
-            }
-            else {
-                JOptionPane.showMessageDialog(null, "Lưu câu hỏi và câu trả lời thất bại.");
+        if (validateInputForQuestion()) {
+            if(isEnoughAnswerForEachQuestion()) {
+                QuestionAndAnswerBUS questionAndAnswerBUS = new QuestionAndAnswerBUS();
+                boolean check = questionAndAnswerBUS.saveSetOfQuestion(newSetOfQuestion, questionDeleted);
+
+                if (check) {
+                    resetQuestionAndAnswers();
+                    JOptionPane.showMessageDialog(null, "Lưu câu hỏi và câu trả lời thành công!");
+                } else {
+                    JOptionPane.showMessageDialog(null, "Lưu câu hỏi và câu trả lời thất bại.");
+                }
+                
+                newSetOfQuestion.clear();
+                questionDeleted.clear();
+                
             }
         }
     }//GEN-LAST:event_btnSaveQuestionActionPerformed
-    
-    private void sendMessage(BufferedWriter send, String message) throws IOException {
-//        String encryptData = new TripleDES().encrypt(message);
-//        send.write(encryptData);
-//        send.newLine();
-//        send.flush();
-    }
-    
-    private void receiveMessage(BufferedReader receive) throws IOException {
-//        String response = new TripleDES().decrypt(receive.readLine());
-//        ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
-//        if (responseModel.getType().equals(Request.SEARCH_RANK)) {
-//            if (responseModel.isStatus()) {
-//                loadData(responseModel.getData());
-//            } else {
-//                JOptionPane.showMessageDialog(null, responseModel.getData());
-//            }
-//        }
-    }
-    
-    private void loadQuestionListData() {  
+
+    private void loadQuestionListData() {
         QuestionAndAnswerBUS questionAndAnswerBUS = new QuestionAndAnswerBUS();
-        
+
         List<QuestionDTO> questionList = questionAndAnswerBUS.getQuestionList();
         int count = 0;
-        
-        for (QuestionDTO questionDTO: questionList) {
+
+        for (QuestionDTO questionDTO : questionList) {
             count++;
-            
+
             // row
             Vector row = new Vector();
             row.add(questionDTO.getId());       // question id
             row.add(count);                     // ordinal number
             row.add(questionDTO.getContent());  // question content
-            
+
             tblQuestionListModel.addRow(row);
         }
-        
+
         tblQuestionList.setModel(tblQuestionListModel);
 
         // set row sorter
@@ -906,116 +900,195 @@ public class QuestionManagementForm extends javax.swing.JFrame {
         rowQuestionSorter.setComparator(1, Comparator.naturalOrder());
         tblQuestionList.setRowSorter(rowQuestionSorter);
     }
-    
+
     private void loadAnswerListData(String questionId) {
         // clear after every question clicked
         if (tblAnswerListModel.getRowCount() > 0) {
             tblAnswerListModel.setRowCount(0);
         }
-        
+
         QuestionAndAnswerBUS questionAndAnswerBUS = new QuestionAndAnswerBUS();
-        
-        List<AnswerDTO> answerList = questionAndAnswerBUS.getAnswerList(questionId);
-        int count = 0;
-        
-        for (AnswerDTO answerDTO: answerList) {
-            count++;
-            
-            // row
-            Vector row = new Vector();
-            row.add(answerDTO.getId());         // answer id
-            row.add(count);                     // ordinal number
-            row.add(answerDTO.getContent());    // answer content
-            row.add(answerDTO.isIsTrue() ? "Đúng" : "Sai");
-            
-            tblAnswerListModel.addRow(row);
+
+        List<AnswerDTO> answerListDB = questionAndAnswerBUS.getAnswerList(questionId);
+        List<AnswerDTO> answerNewList = getAnswerOfNewQuestion(questionId);
+
+        if (answerListDB.size() > 0) {
+            int count = 0;
+
+            for (AnswerDTO answerDTO : answerListDB) {
+                count++;
+
+                // row
+                Vector row = new Vector();
+                row.add(answerDTO.getId());         // answer id
+                row.add(count);                     // ordinal number
+                row.add(answerDTO.getContent());    // answer content
+                row.add(answerDTO.isIsTrue() ? "Đúng" : "Sai");
+
+                tblAnswerListModel.addRow(row);
+            }
+
+            tblAnswerList.setModel(tblAnswerListModel);
+        } else {
+            if(answerNewList != null && answerNewList.size() > 0) {
+                int count = 0;
+
+                for (AnswerDTO answerDTO : answerNewList) {
+                    count++;
+
+                    // row
+                    Vector row = new Vector();
+                    row.add(answerDTO.getId());         // answer id
+                    row.add(count);                     // ordinal number
+                    row.add(answerDTO.getContent());    // answer content
+                    row.add(answerDTO.isIsTrue() ? "Đúng" : "Sai");
+
+                    tblAnswerListModel.addRow(row);
+                }
+
+                tblAnswerList.setModel(tblAnswerListModel);
+            }
         }
-        
-        tblAnswerList.setModel(tblAnswerListModel);
 
         // set row sorter
         rowAnswerSorter = new TableRowSorter<TableModel>(tblAnswerList.getModel());
         rowAnswerSorter.setComparator(1, Comparator.naturalOrder());
         tblAnswerList.setRowSorter(rowAnswerSorter);
     }
-    
+
+    public void removeAllAnswerTable() {
+        //reset input field
+        txtAnswer.setText("");
+        cbAnswerResult.setSelectedIndex(0);
+
+        //reset table 
+        tblAnswerList.removeAll();
+        tblAnswerListModel.setRowCount(0);
+        answerDTOs.clear();
+    }
+
     private boolean validateInputForQuestion() {
         questionContent = txtQuestion.getText();
-        
+
         if (InputChecker.isEmpty(questionContent)) {
             JOptionPane.showMessageDialog(null, "Vui lòng nhập câu hỏi.");
             txtQuestion.requestFocus();
             return false;
         }
-        
+
         return true;
     }
 
     private boolean validateInputForAnswers() {
         answer = txtAnswer.getText();
         answerResultIndex = cbAnswerResult.getSelectedIndex();
-        
+
         if (InputChecker.isEmpty(answer)) {
             JOptionPane.showMessageDialog(null, "Vui lòng nhập câu trả lời.");
             txtAnswer.requestFocus();
             return false;
-        }
-        else if (answerResultIndex == 0) {
+        } else if (answerResultIndex == 0) {
             JOptionPane.showMessageDialog(null, "Vui lòng chọn kết quả của câu trả lời là đúng hay sai.");
             return false;
         }
-        
+
         return true;
     }
-    
-    private boolean isHavingFourAnswers() {
-        int size = answerDTOs.size();
-        int rowCount = tblAnswerListModel.getRowCount();
-        
-        return (size == 4 || rowCount == 4) ? true : false;
+
+    private boolean isHavingFourAnswers(String questionId) {
+        for (QuestionDTO questionDTO : newSetOfQuestion.keySet()) {
+            if (questionDTO.getId().equals(questionId)) {
+                if (newSetOfQuestion.get(questionDTO).size() == 4) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
-    
-    // check if answers table has more than two right answers or no any right answer (four answers are false)
-    private boolean checkRightAnswers() {
+
+    private boolean isEnoughAnswerForEachQuestion() {
+        int totalAnswer = 0;
+        int totalQuestion = 0;
+        for (QuestionDTO questionDTO : newSetOfQuestion.keySet()) {
+            totalQuestion++;
+            totalAnswer += newSetOfQuestion.get(questionDTO).size();
+        }
+
+        if (totalQuestion * 4 == totalAnswer) {
+            return true;
+        } else {
+            JOptionPane.showMessageDialog(null, "Số lượng câu trả lời cho mỗi câu hỏi chưa đủ vui lòng kiểm tra lại");
+            return false;
+        }
+    }
+
+    private boolean checkRightAnswers(List<AnswerDTO> answerDTOs, boolean isTrueOfNewAnswer) {
+        if (answerDTOs.isEmpty()) {
+            return true;
+        }
         int count = 0;
-        
-        for (AnswerDTO answerDTO: answerDTOs) {
+        for (AnswerDTO answerDTO : answerDTOs) {
             if (answerDTO.isIsTrue()) {
                 count++;
             }
         }
-        
-        if (count == 0) {
-            JOptionPane.showMessageDialog(null, "Bạn phải chọn một câu trả lời đúng trong danh sách các câu trả lời.");
+        if (isTrueOfNewAnswer) {
+            ++count;
+        }
+        if (count == 0 && answerDTOs.size() + 1 == 4) {
+            JOptionPane.showMessageDialog(null, "Phải có ít nhất một câu trả lời đúng");
             return false;
         }
-        else if (count >= 2) {
+         
+        if (count >= 2) {
             JOptionPane.showMessageDialog(null, "Không được có hai câu trả lời đúng trở lên.");
             return false;
         }
-        
         return true;
     }
-    
-    private boolean isAnswerListEmpty() {
-        return (answerDTOs == null || answerDTOs.size() == 0) ? true : false; 
+
+    private boolean isQuestionContainInSetOfNewQuestion(String questionId) {
+        for (QuestionDTO questionDTO : newSetOfQuestion.keySet()) {
+            if (questionDTO.getId().equals(questionId)) {
+                newSetOfQuestion.remove(questionDTO);
+                return true;
+            }
+        }
+        return false;
     }
-    
+
     private void resetQuestionAndAnswers() {
         txtQuestion.setText("");
         txtAnswer.setText("");
         cbAnswerResult.setSelectedIndex(0);
-        
+
         questionDTO = null;
         answerDTOs.clear();
     }
-    
+
+    private void addAnswerToSetOfQuestion(String questionId, AnswerDTO answerDTO) {
+        for (QuestionDTO questionDTO : newSetOfQuestion.keySet()) {
+            if (questionDTO.getId().equals(questionId)) {
+                newSetOfQuestion.get(questionDTO).add(answerDTO);
+            }
+        }
+    }
+
+    private List<AnswerDTO> getAnswerOfNewQuestion(String questionId) {
+        for (QuestionDTO questionDTO : newSetOfQuestion.keySet()) {
+            if (questionDTO.getId().equals(questionId)) {
+                return newSetOfQuestion.get(questionDTO);
+            }
+        }
+        return null;
+    }
+
     private void scrollToLast(JTable table, int row) {
         Rectangle bounds = table.getCellRect(row, 0, true);
         table.scrollRectToVisible(bounds);
         table.addRowSelectionInterval(row, row);
     }
-    
+
     /**
      * @param args the command line arguments
      */
@@ -1038,6 +1111,8 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     private String answerResult;
     private QuestionDTO questionDTO;
     private List<AnswerDTO> answerDTOs = new ArrayList<AnswerDTO>();
+    private ConcurrentHashMap<QuestionDTO, List<AnswerDTO>> newSetOfQuestion = new ConcurrentHashMap<QuestionDTO, List<AnswerDTO>>();
+    private List<String> questionDeleted = new ArrayList<>();
     private DefaultTableModel tblQuestionListModel;
     private TableRowSorter<TableModel> rowQuestionSorter;
     private DefaultTableModel tblAnswerListModel;

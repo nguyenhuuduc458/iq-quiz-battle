@@ -1104,7 +1104,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         });
     }
 
-       private void sendUserWithoutAnswerAndScoreNoReceive() {
+    private void sendUserWithoutAnswerAndScoreNoReceive() {
         sendUserAnswerAndScoreExecutor.execute(new Runnable() {
 
             @Override
@@ -1129,7 +1129,6 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         });
     }
 
-    
     // show winner noitification and update accumulate point of user 
     public void showWinnerNotification() {
         if (pointUser1 > pointUser2) {

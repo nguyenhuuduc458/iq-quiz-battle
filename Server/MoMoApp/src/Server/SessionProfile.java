@@ -370,7 +370,7 @@ public class SessionProfile implements Runnable {
         isPlaying = true;
 
         //check socket alive
-        socket.setSoTimeout(15 * 1000);
+//        socket.setSoTimeout(15 * 1000);
     }
 
     public void handleAnswer(String data) {

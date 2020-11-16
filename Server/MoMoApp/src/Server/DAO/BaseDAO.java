@@ -61,7 +61,7 @@ public abstract class BaseDAO<T> {
     public void delete(String id) {
         try {
             String query = "DELETE FROM " + tableName
-                    + " WHERE " + fields.get(0).getName().toString() + "=" + id;
+                    + " WHERE " + fields.get(0).getName().toString() + "='" + id +"'";
             System.out.println(query);
             databaseManager.executeUpdate(query);
 

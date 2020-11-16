@@ -79,6 +79,7 @@ public class QuestionAndAnswerBUS {
     }
     
     public boolean addAnswer(List<AnswerDTO> answers) {
+        System.out.println("snsdf" + answers.size());
         try {
             for(int i = 0; i < answers.size(); i++) {
                 answerDAO.insert(answers.get(i));
@@ -89,7 +90,7 @@ public class QuestionAndAnswerBUS {
         }
     }
     
-    public boolean deleteQuestion(String questionId) {
+    public boolean deleteAnswer(String questionId) {
         if (questionId == null)
             return false;
         
@@ -98,6 +99,34 @@ public class QuestionAndAnswerBUS {
         return check;
     }
     
+    public boolean deleteQuestion(String questionId) {
+         if (questionId == null)
+            return false;
+        
+        questionDAO.delete(questionId);
+        
+        return true;
+    }
+    
+    public boolean saveSetOfQuestion(ConcurrentHashMap<QuestionDTO, List<AnswerDTO>> setOfNewQuestion, List<String> deletedQuesiton) {
+        try {
+            // save new question and answer
+            for(QuestionDTO questionDTO : setOfNewQuestion.keySet()) {
+                addQuestion(questionDTO);
+                addAnswer(setOfNewQuestion.get(questionDTO));
+            }
+
+            // delete question and answer
+            for(String questionId : deletedQuesiton) {
+                deleteAnswer(questionId);
+                deleteQuestion(questionId);
+            }
+
+            return true;
+        } catch (Exception e) {
+        }
+        return false;
+    }
     public List<QuestionDTO> getQuestionList() {
         return this.questions;
     }
