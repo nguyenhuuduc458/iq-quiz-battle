@@ -373,7 +373,7 @@ public class ServerMsgProcessor extends Thread {
                 }
 
                 if (IQ_TEST_QUESTION.size() > 0) {
-                    System.out.println("=====Khởi tạo thành công bộ câu hỏi iq=====");
+                    System.out.println("Khởi tạo thành công bộ câu hỏi iq");
                 }
 
             } catch (IOException e) {

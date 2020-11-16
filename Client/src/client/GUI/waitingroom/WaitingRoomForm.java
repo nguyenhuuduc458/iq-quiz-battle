@@ -5,6 +5,7 @@
  */
 package client.GUI.waitingroom;
 
+import client.GUI.iqtest.IQTestForm;
 import client.GUI.main.LoginForm;
 import client.GUI.ranklookup.RankLookUpForm;
 import client.Socket.ClientManager;
@@ -424,6 +425,8 @@ public class WaitingRoomForm extends javax.swing.JFrame {
 
     private void btnTestIQActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTestIQActionPerformed
         // TODO add your handling code here:
+        this.dispose();
+        new IQTestForm().setVisible(true);
     }//GEN-LAST:event_btnTestIQActionPerformed
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened

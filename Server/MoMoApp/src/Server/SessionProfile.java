@@ -137,6 +137,7 @@ public class SessionProfile implements Runnable {
                                     break;
                                 case TEST_IQ:
                                     handleTestIQ();
+                                    System.out.println("nhan test iq");
                                     break;
                                 case GET_USER_DETAIL:
                                     handleLoadUserDetail(rq.getData());

@@ -7,23 +7,30 @@ package client.GUI.iqtest;
 
 import client.GUI.waitingroom.*;
 import client.GUI.main.LoginForm;
+import client.GUI.tam;
 import client.Socket.ClientManager;
 import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;
+import java.awt.Image;
 import java.awt.Point;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
+import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.net.ConnectException;
+import java.net.MalformedURLException;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
+import java.net.URL;
 import java.net.UnknownHostException;
+import java.util.LinkedHashMap;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,6 +38,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.imageio.ImageIO;
 import javax.swing.ButtonGroup;
 import javax.swing.ImageIcon;
 import javax.swing.JMenuItem;
@@ -38,6 +46,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
 import javax.swing.SwingConstants;
 import utils.Common.CountDownTimer;
+import utils.Common.ImageHelper;
 import utils.Common.MD5;
 import utils.DTO.MemberDTO;
 import utils.DTO.QuestionDTO;
@@ -45,6 +54,7 @@ import utils.Encrypt.TripleDES;
 import utils.Env.Const;
 import utils.Interfaces.Job;
 import utils.Interfaces.Request;
+import utils.Models.IQTestModel;
 import utils.Models.QuestionModel;
 import utils.Models.RequestModel;
 import utils.Models.ResponseModel;
@@ -285,7 +295,7 @@ public class IQTestForm extends javax.swing.JFrame {
 
         btnNextQuestion.setBorderPainted(false);
         btnNextQuestion.setFocusPainted(false);
-        
+
         lblCountDownTimer.setHorizontalAlignment(SwingConstants.CENTER);
 
         lblQuestionAndAnswersImg.setHorizontalAlignment(SwingConstants.CENTER);
@@ -315,14 +325,57 @@ public class IQTestForm extends javax.swing.JFrame {
     }//GEN-LAST:event_topPanelMouseDragged
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
+        lblCountDownTimer.setText("Thời gian còn lại: 30:00");
         showLabel();
-        countDownTimer();
+        requestLoadQuestion();
     }//GEN-LAST:event_formWindowOpened
 
     private void btnNextQuestionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNextQuestionActionPerformed
         // TODO add your handling code here:
+
+        if ("Nhập câu trả lời của bạn".equals(txtYourAnswer.getText())) {
+            Object[] options = {"Có", "Không"};
+
+            // get choice from user
+            int choice = JOptionPane.showOptionDialog(null, "Bạn có chưa trả lời câu hỏi, bạn có chắc muốn sang câu tiếp theo?", "Thông báo",
+                    JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
+
+            if (choice == JOptionPane.OK_OPTION) {
+                handleNextQuestion();
+            }
+        } else {
+            handleNextQuestion();
+        }
     }//GEN-LAST:event_btnNextQuestionActionPerformed
 
+    private void handleNextQuestion() {
+        // show currentQuestion
+        if (!setOfIQTestQuestion.isEmpty()) {
+            int currentQuestion = IQTestForm.currentQuestion + 1;
+            lblCurrentQuestion.setText("Câu hỏi số: " + currentQuestion + "/" + setOfIQTestQuestion.size());
+
+            // store number of right answer
+            if (rightAnswer.equalsIgnoreCase(txtYourAnswer.getText())) {
+                numberRightAnswer = numberRightAnswer + 1;
+            }
+
+            // show new question 
+            showQuestionOnView();
+        } else {
+            // caculate iq point and udpate user info
+            int iqPoint = Integer.parseInt(String.valueOf(numberRightAnswer*155/totalQuestion));
+            WaitingRoomForm.member.setIQpoint(iqPoint);
+            
+            //send request update user info
+            
+            try {
+                RequestModel model = new RequestModel(Request.UPDATE_INFO, new Gson().toJson(WaitingRoomForm.member));
+                sendMessage(WaitingRoomForm.send, new Gson().toJson(model));
+            } catch (IOException e) {
+                handleLostConnection();
+            }
+        }
+    }
     private void txtYourAnswerFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtYourAnswerFocusGained
         if (txtYourAnswer.getText().equals("Nhập câu trả lời của bạn")) {
             txtYourAnswer.setText("");
@@ -345,108 +398,131 @@ public class IQTestForm extends javax.swing.JFrame {
     // show question and answer when server load successfull
     public void showLabel() {
         lblQuestionAndAnswersImg.setVisible(true);
-        
+
         // show currentQuestion
         int currentQuestion = IQTestForm.currentQuestion + 1;
-        lblCurrentQuestion.setText("Câu hỏi số: " + currentQuestion + "/" + 15);
-    }
-
-    // set value for question and answer label on view
-    public void setValueForQuestionAndAnswer(String data) {
-//        System.out.println(data);
-//        Gson gson = new Gson();
-//        QuestionModel model = gson.fromJson(data, QuestionModel.class);
-//
-//        // question
-//        lblQuestion.setText(String.format(html, 300, model.getQuestion().getContent()));
-//
-//        // answers
-//        rdbtnFirstAnswer.setText(model.getAnswer().get(0).getContent());
-//        rdbtnSecondAnswer.setText(model.getAnswer().get(1).getContent());
-//        rdbtnThirdAnswer.setText(model.getAnswer().get(2).getContent());
-//        rdbtnFourthAnswer.setText(model.getAnswer().get(3).getContent());
-//
-//        // get right answer position
-//        IQTestForm.rightAnswerPosition = model.getRightAnswerPos();
-//        showLabel();
+        lblCurrentQuestion.setText("Câu hỏi số: " + currentQuestion + "/" + totalQuestion);
     }
 
     private void sendMessage(BufferedWriter send, String message) throws IOException {
-//        String encryptData = new TripleDES().encrypt(message);
-//        send.write(encryptData);
-//        send.newLine();
-//        send.flush();
+        String encryptData = new TripleDES().encrypt(message);
+        send.write(encryptData);
+        send.newLine();
+        send.flush();
     }
 
-    private void requestLoadQuestion(int position) {
-//        new Thread(() -> {
-//            try {
-//                // mỗi lần request thêm câu hỏi thì gửi xuống server 
-//                // vị trí của câu hỏi cần lấy và điểm số hiện tại của người chơi
-//                RequestModel data = new RequestModel(Request.LOAD_QUESTION, String.valueOf(position) + ";" + String.valueOf(pointUser1));
-//                System.out.println("Gửi request load thêm câu hỏi" + IQTestForm.currentQuestion);
-//                sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
-//                receiveMessage(WaitingRoomForm.receive);
-//            } catch (UnknownHostException e) {
-//                System.out.println("Host không hợp lệ");
-//                JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
-//            } catch (ConnectException e) {
-//                System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
-//                handleLostConnection();
-//            } catch (IOException e) {
-//                System.out.println(e.getMessage());
-//            } catch (NullPointerException e) {
-//                // do nothing 
-//            }
-//        }).start();
+    private void requestLoadQuestion() {
+        loadquestion.execute(() -> {
+            try {
+                System.out.println("GỬi yêu câu load iq");
+                RequestModel data = new RequestModel(Request.TEST_IQ, null);
+                sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
+                receiveMessage(WaitingRoomForm.receive);
+            } catch (UnknownHostException e) {
+                System.out.println("Host không hợp lệ");
+                JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+            } catch (ConnectException e) {
+                System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
+                handleLostConnection();
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            } catch (NullPointerException e) {
+                // do nothing 
+            }
+        });
+        loadquestion.shutdown();
     }
 
     private void receiveMessage(BufferedReader receive) {
-//        try {
-//            String response = new TripleDES().decrypt(receive.readLine());
-//
-//            ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
-//            if (responseModel.getType().equals(Request.LOAD_QUESTION)) {
-//                System.out.println("Nhận được câu hỏi từ server");
-//
-//                // 1. reset form
-//                resetAnswer();
-//
-//                // 2. set text for question and answer
-//                setValueForQuestionAndAnswer(responseModel.getData());
-//
-//                // 3. waiting answer from opponent in case opponent is still playing
-//                if (!isOpponentGiveUp) {
-//                    new Thread(() -> {
-//                        receiveMessage(WaitingRoomForm.receive);
-//                    }).start();
-//                }
-//
-//                // 4. start count down
-//                countDownTimer();
-//
-//            } else if (responseModel.getType().equals(Request.ANSWER)) {
-//                String data[] = responseModel.getData().split(";");
-//                IQTestForm.opponentAnswerPosition = Integer.parseInt(data[0]);    // opponent's answer position
-//                IQTestForm.pointUser2 = Integer.parseInt(data[1]); // opponent's scores
-//
-//                System.out.println("Answer of opponent: " + String.valueOf(data[0]));
-//
-//            } else if (responseModel.getType().equals(Request.GIVE_UP)) {
-//                handleGiveUp(responseModel.getData());
-//            }
-//        } catch (IOException e) {
-//
-//        } catch (NullPointerException e) {
-//
-//        }
+        try {
+            String response = new TripleDES().decrypt(receive.readLine());
+
+            ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
+            if (responseModel.getType().equals(Request.TEST_IQ)) {
+                if (responseModel.isStatus()) {
+                    Gson gson = new Gson();
+
+                    //lưu giữ bộ câu hỏi lấy từ server trên view
+                    setOfIQTestQuestion = gson.fromJson(responseModel.getData(),
+                            new TypeToken<LinkedHashMap<String, IQTestModel>>() {
+                            }.getType());
+
+                    totalQuestion = setOfIQTestQuestion.size();
+
+                    //hiển thị câu hỏi lên view
+                    showQuestionOnView();
+
+                    //start count down
+                    countDownTimer();
+                } else {
+                    timer.cancel();
+                    JOptionPane.showMessageDialog(null, responseModel.getData());
+                    exit();
+                }
+
+            }
+        } catch (IOException e) {
+            handleLostConnection();
+        } catch (NullPointerException e) {
+
+        }
+    }
+
+    // hiển thị câu hỏi trên view
+    private void showQuestionOnView() {
+
+        String currentQuestion = "";
+        for (String key : setOfIQTestQuestion.keySet()) {
+            currentQuestion = key;
+            IQTestModel model = setOfIQTestQuestion.get(key);
+
+            //set question
+            lblQuestionNumber.setText(model.getContent());
+
+            //set image of question and answer
+            lblQuestionAndAnswersImg.setText("");
+            ImageIcon image = new ImageHelper().scaleImage(getImageFromUrl(model.getImgQuestionUrl()), 400, 400);
+            lblQuestionAndAnswersImg.setIcon(image);
+
+            // set right answer;
+            rightAnswer = model.getAnswer();
+
+            showLabel();
+
+            break;
+        }
+
+        // remove current question after show on view
+        if (!currentQuestion.equals("")) {
+            setOfIQTestQuestion.remove(currentQuestion);
+        }
+
+        //update current question 
+        IQTestForm.currentQuestion++;
+
+    }
+
+    // lấy hình ảnh từ link trên internet
+    private ImageIcon getImageFromUrl(String imgLink) {
+        try {
+            URL url = new URL(imgLink);
+            BufferedImage bufferedImage = ImageIO.read(url);
+
+            ImageIcon icon = new ImageIcon(bufferedImage);
+            return icon;
+        } catch (MalformedURLException ex) {
+            Logger.getLogger(tam.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (IOException ex) {
+            handleLostConnection();
+        }
+        return null;
     }
 
     // count down timer 
     private void countDownTimer() {
         timer = new Timer();
         timer.scheduleAtFixedRate(new TimerTask() {
-            int seconds = 901;  // 15mins + 1 second for delay
+            int seconds = 1801;  // 30mins + 1 second for delay
             String time;
 
             @Override
@@ -464,65 +540,9 @@ public class IQTestForm extends javax.swing.JFrame {
         }, 0, 1000);
     }
 
-    private void handleRequestLoadQuestion() {
-//        if (IQTestForm.currentQuestion + 1 > Const.QUESTION_NUMBER) {
-//            showWinnerNotification();
-//            RequestModel request = new RequestModel(Request.QUIT, String.valueOf(pointUser1) + ";" + String.valueOf(winner));
-//            try {
-//                sendMessage(WaitingRoomForm.send, new Gson().toJson(request));
-//            } catch (UnknownHostException e) {
-//                System.out.println("Host không hợp lệ");
-//                JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
-//            } catch (ConnectException e) {
-//                System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
-//                handleLostConnection();
-//            } catch (IOException e) {
-//                System.out.println(e.getMessage());
-//            } catch (NullPointerException e) {
-//                // do nothing 
-//            }
-//
-//            //reset all variable
-//            resetAllVariable();
-//
-//            // back to waiting room
-//            exit();
-//        } else if (IQTestForm.currentQuestion + 1 <= Const.QUESTION_NUMBER) {
-//            requestLoadQuestion(IQTestForm.currentQuestion);
-//            System.out.println("yêu cầu gửi thêm câu hỏi vị trí số " + IQTestForm.currentQuestion + " khi không nhận được câu trả lời của cả hai người chơi");
-//        }
-    }
-
-//    private void delayTimeBeforeLoadNewQuestion() {
-//        try {
-//            System.out.println("Delay trong luồng của người chơi " + WaitingRoomForm.member.getFullName());
-//            Thread.sleep(2000);
-//        } catch (InterruptedException ex) {
-//            Logger.getLogger(IQTestForm.class.getName()).log(Level.SEVERE, null, ex);
-//        }
-//    }
-
-    // reset all variable
-    public void resetAllVariable() {
-//        pointUser1 = 0;
-//        pointUser2 = 0;
-//
-//        timeAnswer1 = 0;
-//        opponentAnswerPosition = 0;
-//
-//        rightAnswerPosition = 0;
-//        currentQuestion = 0;
-//
-//        competitor = null;
-//        isOpponentGiveUp = false;
-//        
-//        countDownTimer.setStop(true);
-//        countDownTimer = null;
-
-    }
-
     // close form and back to waiting room
     private void exit() {
+        resetAllVariable();
         this.dispose();
         new WaitingRoomForm().setVisible(true);
     }
@@ -531,7 +551,20 @@ public class IQTestForm extends javax.swing.JFrame {
     private void stopCountDown() {
         timer.cancel();
     }
-    
+
+    private void handleLostConnection() {
+        JOptionPane.showMessageDialog(null, "Không có kết nối internet không thể tiếp tục test iq");
+        exit();
+    }
+
+    private void resetAllVariable() {
+        IQTestForm.currentQuestion = 0;
+        setOfIQTestQuestion.clear();
+        numberRightAnswer = 0;
+        rightAnswer = "";
+        totalQuestion = 0;
+    }
+
     /**
      * @param args the command line arguments
      */
@@ -550,9 +583,13 @@ public class IQTestForm extends javax.swing.JFrame {
     private int mouseY;
     private Timer timer;
     private ImageIcon questionImg;
-//    private String html = "<html><p style=\"width: %1spx; text-align: center;\">%1s</p></html>";
     private ButtonGroup rdBtnGroup;
     public static volatile int currentQuestion = 0;
+    private ExecutorService loadquestion = Executors.newSingleThreadExecutor();
+    private LinkedHashMap<String, IQTestModel> setOfIQTestQuestion = new LinkedHashMap<>();
+    private int numberRightAnswer = 0;
+    private String rightAnswer;
+    private int totalQuestion = 0;
     // end of custom variables
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
