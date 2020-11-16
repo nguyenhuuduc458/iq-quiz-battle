@@ -78,18 +78,13 @@ public class IQTestForm extends javax.swing.JFrame {
         btnMinimize = new javax.swing.JButton();
         mainPanel = new javax.swing.JPanel();
         lblCountDownTimer = new javax.swing.JLabel();
-        panelQuestion = new javax.swing.JPanel();
-        lblQuestion = new javax.swing.JLabel();
-        panelAnswers = new javax.swing.JPanel();
-        panelAnswerOptions = new javax.swing.JPanel();
-        rdbtnFirstAnswer = new javax.swing.JRadioButton();
-        rdbtnSecondAnswer = new javax.swing.JRadioButton();
-        rdbtnThirdAnswer = new javax.swing.JRadioButton();
-        rdbtnFourthAnswer = new javax.swing.JRadioButton();
-        rdbtnFifthAnswer = new javax.swing.JRadioButton();
-        rdbtnSixthAnswer = new javax.swing.JRadioButton();
         btnNextQuestion = new javax.swing.JButton();
         lblCurrentQuestion = new javax.swing.JLabel();
+        lblQuestionNumber = new javax.swing.JLabel();
+        panelQuestionAndAnswersImg = new javax.swing.JPanel();
+        lblQuestionAndAnswersImg = new javax.swing.JLabel();
+        lblYourAnswer = new javax.swing.JLabel();
+        txtYourAnswer = new javax.swing.JTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Kiểm tra IQ");
@@ -163,56 +158,6 @@ public class IQTestForm extends javax.swing.JFrame {
         lblCountDownTimer.setFont(new java.awt.Font("Segoe UI", 3, 22)); // NOI18N
         lblCountDownTimer.setText("countdowntimer");
 
-        lblQuestion.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        lblQuestion.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/questions_40px.png"))); // NOI18N
-        lblQuestion.setText("lblQuestionImg");
-
-        javax.swing.GroupLayout panelQuestionLayout = new javax.swing.GroupLayout(panelQuestion);
-        panelQuestion.setLayout(panelQuestionLayout);
-        panelQuestionLayout.setHorizontalGroup(
-            panelQuestionLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelQuestionLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblQuestion, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        panelQuestionLayout.setVerticalGroup(
-            panelQuestionLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(panelQuestionLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblQuestion)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-
-        panelAnswers.setLayout(new java.awt.BorderLayout());
-
-        panelAnswerOptions.setLayout(new java.awt.GridLayout(3, 2, 0, 30));
-
-        rdbtnFirstAnswer.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        rdbtnFirstAnswer.setText("rdbtnFirstAnswerImg");
-        panelAnswerOptions.add(rdbtnFirstAnswer);
-
-        rdbtnSecondAnswer.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        rdbtnSecondAnswer.setText("rdbtnSecondAnswerImg");
-        panelAnswerOptions.add(rdbtnSecondAnswer);
-
-        rdbtnThirdAnswer.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        rdbtnThirdAnswer.setText("rdbtnThirdAnswerImg");
-        panelAnswerOptions.add(rdbtnThirdAnswer);
-
-        rdbtnFourthAnswer.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        rdbtnFourthAnswer.setText("rdbtnFourthAnswerImg");
-        panelAnswerOptions.add(rdbtnFourthAnswer);
-
-        rdbtnFifthAnswer.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        rdbtnFifthAnswer.setText("rdbtnFifthAnswerImg");
-        panelAnswerOptions.add(rdbtnFifthAnswer);
-
-        rdbtnSixthAnswer.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        rdbtnSixthAnswer.setText("rdbtnSixthAnswerImg");
-        panelAnswerOptions.add(rdbtnSixthAnswer);
-
-        panelAnswers.add(panelAnswerOptions, java.awt.BorderLayout.CENTER);
-
         btnNextQuestion.setBackground(new java.awt.Color(204, 204, 204));
         btnNextQuestion.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnNextQuestion.setText("Câu thỏi iếp theo >");
@@ -227,33 +172,84 @@ public class IQTestForm extends javax.swing.JFrame {
         lblCurrentQuestion.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         lblCurrentQuestion.setText("currentquestion");
 
+        lblQuestionNumber.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        lblQuestionNumber.setText("questionNumber:");
+
+        lblQuestionAndAnswersImg.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        lblQuestionAndAnswersImg.setIcon(new javax.swing.ImageIcon(getClass().getResource("/client/GUI/img/questions_40px.png"))); // NOI18N
+        lblQuestionAndAnswersImg.setText("lblQuestionImg");
+
+        javax.swing.GroupLayout panelQuestionAndAnswersImgLayout = new javax.swing.GroupLayout(panelQuestionAndAnswersImg);
+        panelQuestionAndAnswersImg.setLayout(panelQuestionAndAnswersImgLayout);
+        panelQuestionAndAnswersImgLayout.setHorizontalGroup(
+            panelQuestionAndAnswersImgLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelQuestionAndAnswersImgLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblQuestionAndAnswersImg, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        panelQuestionAndAnswersImgLayout.setVerticalGroup(
+            panelQuestionAndAnswersImgLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelQuestionAndAnswersImgLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblQuestionAndAnswersImg, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE))
+        );
+
+        lblYourAnswer.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblYourAnswer.setText("Nhập câu trả lời của bạn");
+
+        txtYourAnswer.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtYourAnswer.setForeground(new java.awt.Color(204, 204, 204));
+        txtYourAnswer.setText("Nhập câu trả lời của bạn");
+        txtYourAnswer.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        txtYourAnswer.setName(""); // NOI18N
+        txtYourAnswer.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                txtYourAnswerFocusGained(evt);
+            }
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                txtYourAnswerFocusLost(evt);
+            }
+        });
+
         javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(mainPanel);
         mainPanel.setLayout(mainPanelLayout);
         mainPanelLayout.setHorizontalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(panelAnswers, javax.swing.GroupLayout.DEFAULT_SIZE, 618, Short.MAX_VALUE)
             .addComponent(lblCountDownTimer, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addGroup(mainPanelLayout.createSequentialGroup()
-                .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(panelQuestion, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
+                .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(mainPanelLayout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(txtYourAnswer))
+                    .addGroup(mainPanelLayout.createSequentialGroup()
                         .addGap(0, 0, Short.MAX_VALUE)
                         .addComponent(btnNextQuestion))
-                    .addComponent(lblCurrentQuestion, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(panelQuestionAndAnswersImg, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
+            .addComponent(lblCurrentQuestion, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(mainPanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblYourAnswer)
+                    .addComponent(lblQuestionNumber, javax.swing.GroupLayout.PREFERRED_SIZE, 614, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         mainPanelLayout.setVerticalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
                 .addGap(15, 15, 15)
                 .addComponent(lblCountDownTimer, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(lblCurrentQuestion)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(panelQuestion, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(panelAnswers, javax.swing.GroupLayout.DEFAULT_SIZE, 441, Short.MAX_VALUE)
-                .addGap(18, 18, 18)
+                .addComponent(lblCurrentQuestion)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblQuestionNumber)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(panelQuestionAndAnswersImg, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(lblYourAnswer)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(txtYourAnswer, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 72, Short.MAX_VALUE)
                 .addComponent(btnNextQuestion)
                 .addGap(25, 25, 25))
         );
@@ -272,8 +268,6 @@ public class IQTestForm extends javax.swing.JFrame {
                 .addGap(4, 4, 4)
                 .addComponent(mainPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
-
-        getAccessibleContext().setAccessibleName("Kiểm tra IQ");
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -294,35 +288,10 @@ public class IQTestForm extends javax.swing.JFrame {
         
         lblCountDownTimer.setHorizontalAlignment(SwingConstants.CENTER);
 
-        lblQuestion.setHorizontalAlignment(SwingConstants.CENTER);
+        lblQuestionAndAnswersImg.setHorizontalAlignment(SwingConstants.CENTER);
 
         lblCurrentQuestion.setHorizontalAlignment(SwingConstants.CENTER);
 
-        // radio buttons
-        rdbtnFirstAnswer.setActionCommand("1");
-        rdbtnSecondAnswer.setActionCommand("2");
-        rdbtnThirdAnswer.setActionCommand("3");
-        rdbtnFourthAnswer.setActionCommand("4");
-        rdbtnFifthAnswer.setActionCommand("5");
-        rdbtnSixthAnswer.setActionCommand("6");
-        
-        ActionListener actionListener = new AnswerItemListener();
-        rdbtnFirstAnswer.addActionListener(actionListener);
-        rdbtnSecondAnswer.addActionListener(actionListener);
-        rdbtnThirdAnswer.addActionListener(actionListener);
-        rdbtnFourthAnswer.addActionListener(actionListener);
-        rdbtnFifthAnswer.addActionListener(actionListener);
-        rdbtnSixthAnswer.addActionListener(actionListener);
-
-        // radio button group
-        rdBtnGroup = new ButtonGroup();
-        rdBtnGroup.add(rdbtnFirstAnswer);
-        rdBtnGroup.add(rdbtnSecondAnswer);
-        rdBtnGroup.add(rdbtnThirdAnswer);
-        rdBtnGroup.add(rdbtnFourthAnswer);
-        rdBtnGroup.add(rdbtnFifthAnswer);
-        rdBtnGroup.add(rdbtnSixthAnswer);
-        
         // user's selection
 //        hideLabel();
     }
@@ -332,6 +301,7 @@ public class IQTestForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnMinimizeActionPerformed
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
+        stopCountDown();
         exit();
     }//GEN-LAST:event_btnCloseActionPerformed
 
@@ -353,26 +323,28 @@ public class IQTestForm extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_btnNextQuestionActionPerformed
 
+    private void txtYourAnswerFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtYourAnswerFocusGained
+        if (txtYourAnswer.getText().equals("Nhập câu trả lời của bạn")) {
+            txtYourAnswer.setText("");
+            txtYourAnswer.setForeground(Color.BLACK);
+        }
+    }//GEN-LAST:event_txtYourAnswerFocusGained
+
+    private void txtYourAnswerFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtYourAnswerFocusLost
+        if (txtYourAnswer.getText().isEmpty()) {
+            txtYourAnswer.setForeground(new Color(204, 204, 204));
+            txtYourAnswer.setText("Nhập câu trả lời của bạn");
+        }
+    }//GEN-LAST:event_txtYourAnswerFocusLost
+
     // hide question and answer when upload question
     public void hideLabel() {
-        lblQuestion.setVisible(false);
-        rdbtnFirstAnswer.setVisible(false);
-        rdbtnSecondAnswer.setVisible(false);
-        rdbtnThirdAnswer.setVisible(false);
-        rdbtnFourthAnswer.setVisible(false);
-        rdbtnFifthAnswer.setVisible(false);
-        rdbtnSixthAnswer.setVisible(false);
+        lblQuestionAndAnswersImg.setVisible(false);
     }
 
     // show question and answer when server load successfull
     public void showLabel() {
-        lblQuestion.setVisible(true);
-        rdbtnFirstAnswer.setVisible(true);
-        rdbtnSecondAnswer.setVisible(true);
-        rdbtnThirdAnswer.setVisible(true);
-        rdbtnFourthAnswer.setVisible(true);
-        rdbtnFifthAnswer.setVisible(true);
-        rdbtnSixthAnswer.setVisible(true);
+        lblQuestionAndAnswersImg.setVisible(true);
         
         // show currentQuestion
         int currentQuestion = IQTestForm.currentQuestion + 1;
@@ -470,23 +442,6 @@ public class IQTestForm extends javax.swing.JFrame {
 //        }
     }
 
-    class AnswerItemListener implements ActionListener {
-
-        @Override
-        public void actionPerformed(ActionEvent e) {
-            String actionCommand = rdBtnGroup.getSelection().getActionCommand();
-            int number = Integer.parseInt(actionCommand);
-            System.out.println("You have choosen " + actionCommand);
-
-            //1.  disable other answers but the selected one of user
-            disableRadioButton();
-
-            //2. set the selected answer enabled
-            showUserAnswer(number);
-        }
-
-    }
-
     // count down timer 
     private void countDownTimer() {
         timer = new Timer();
@@ -501,6 +456,7 @@ public class IQTestForm extends javax.swing.JFrame {
                 lblCountDownTimer.setText(time);
 
                 if (seconds == 0) {
+                    stopCountDown();
                     JOptionPane.showMessageDialog(null, "Thời gian đã hết!");
                     exit();
                 }
@@ -537,47 +493,14 @@ public class IQTestForm extends javax.swing.JFrame {
 //        }
     }
 
-    private void delayTimeBeforeLoadNewQuestion() {
-        try {
-            System.out.println("Delay trong luồng của người chơi " + WaitingRoomForm.member.getFullName());
-            Thread.sleep(2000);
-        } catch (InterruptedException ex) {
-            Logger.getLogger(IQTestForm.class.getName()).log(Level.SEVERE, null, ex);
-        }
-    }
-
-    // prevent users from choosing other answers
-    public void disableRadioButton() {
-        // disable radiobuttons
-        rdbtnFirstAnswer.setEnabled(false);
-        rdbtnSecondAnswer.setEnabled(false);
-        rdbtnThirdAnswer.setEnabled(false);
-        rdbtnFourthAnswer.setEnabled(false);
-        rdbtnFifthAnswer.setEnabled(false);
-        rdbtnSixthAnswer.setEnabled(false);
-    }
-
-    public void resetAnswer() {
-        // clear all selections
-        rdBtnGroup.clearSelection();
-
-        // set enable for radio buttons
-        rdbtnFirstAnswer.setEnabled(true);
-        rdbtnSecondAnswer.setEnabled(true);
-        rdbtnThirdAnswer.setEnabled(true);
-        rdbtnFourthAnswer.setEnabled(true);
-        rdbtnFifthAnswer.setEnabled(true);
-        rdbtnSixthAnswer.setEnabled(true);
-    }
-
-    public void restrictUserClick() {
-        rdbtnFirstAnswer.setEnabled(false);
-        rdbtnSecondAnswer.setEnabled(false);
-        rdbtnThirdAnswer.setEnabled(false);
-        rdbtnFourthAnswer.setEnabled(false);
-        rdbtnFifthAnswer.setEnabled(false);
-        rdbtnSixthAnswer.setEnabled(false);
-    }
+//    private void delayTimeBeforeLoadNewQuestion() {
+//        try {
+//            System.out.println("Delay trong luồng của người chơi " + WaitingRoomForm.member.getFullName());
+//            Thread.sleep(2000);
+//        } catch (InterruptedException ex) {
+//            Logger.getLogger(IQTestForm.class.getName()).log(Level.SEVERE, null, ex);
+//        }
+//    }
 
     // reset all variable
     public void resetAllVariable() {
@@ -597,37 +520,18 @@ public class IQTestForm extends javax.swing.JFrame {
 //        countDownTimer = null;
 
     }
-    public void showUserAnswer(int number) {
-        switch (number) {
-            case 1:
-                rdbtnFirstAnswer.setEnabled(true);
-                break;
-            case 2:
-                rdbtnSecondAnswer.setEnabled(true);
-                break;
-            case 3:
-                rdbtnThirdAnswer.setEnabled(true);
-                break;
-            case 4:
-                rdbtnFourthAnswer.setEnabled(true);
-                break;
-            case 5:
-                rdbtnFifthAnswer.setEnabled(true);
-                break;
-            case 6:
-                rdbtnSixthAnswer.setEnabled(true);
-                break;
-            default:
-                break;
-        }
-    }
 
     // close form and back to waiting room
-    public void exit() {
+    private void exit() {
         this.dispose();
         new WaitingRoomForm().setVisible(true);
     }
 
+    // stop coutdown
+    private void stopCountDown() {
+        timer.cancel();
+    }
+    
     /**
      * @param args the command line arguments
      */
@@ -658,17 +562,12 @@ public class IQTestForm extends javax.swing.JFrame {
     private javax.swing.JLabel lblCountDownTimer;
     private javax.swing.JLabel lblCurrentQuestion;
     private javax.swing.JLabel lblForm;
-    private javax.swing.JLabel lblQuestion;
+    private javax.swing.JLabel lblQuestionAndAnswersImg;
+    private javax.swing.JLabel lblQuestionNumber;
+    private javax.swing.JLabel lblYourAnswer;
     private javax.swing.JPanel mainPanel;
-    private javax.swing.JPanel panelAnswerOptions;
-    private javax.swing.JPanel panelAnswers;
-    private javax.swing.JPanel panelQuestion;
-    private javax.swing.JRadioButton rdbtnFifthAnswer;
-    private javax.swing.JRadioButton rdbtnFirstAnswer;
-    private javax.swing.JRadioButton rdbtnFourthAnswer;
-    private javax.swing.JRadioButton rdbtnSecondAnswer;
-    private javax.swing.JRadioButton rdbtnSixthAnswer;
-    private javax.swing.JRadioButton rdbtnThirdAnswer;
+    private javax.swing.JPanel panelQuestionAndAnswersImg;
     private javax.swing.JPanel topPanel;
+    private javax.swing.JTextField txtYourAnswer;
     // End of variables declaration//GEN-END:variables
 }
