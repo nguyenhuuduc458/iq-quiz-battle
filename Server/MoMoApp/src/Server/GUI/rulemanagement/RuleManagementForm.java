@@ -55,12 +55,12 @@ import utils.Models.ResponseModel;
  *
  * @author mvhix
  */
-public class RuleManagement extends javax.swing.JFrame {
+public class RuleManagementForm extends javax.swing.JFrame {
 
     /**
      * Creates new form Demo
      */
-    public RuleManagement() {
+    public RuleManagementForm() {
         initComponents();
         customInitComponents();
     }
@@ -714,7 +714,7 @@ public class RuleManagement extends javax.swing.JFrame {
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                new RuleManagement().setVisible(true);
+                new RuleManagementForm().setVisible(true);
             }
         });
     }
