@@ -19,19 +19,24 @@ public class ImageHelper {
     }
 
     public ImageIcon scaleImage(ImageIcon icon, int w, int h) {
-        int nw = icon.getIconWidth();
-        int nh = icon.getIconHeight();
+        try {
+            if(icon == null) return null;
+            int nw = icon.getIconWidth();
+            int nh = icon.getIconHeight();
 
-        if (icon.getIconWidth() > w) {
-            nw = w;
-            nh = (nw * icon.getIconHeight()) / icon.getIconWidth();
+            if (icon.getIconWidth() > w) {
+                nw = w;
+                nh = (nw * icon.getIconHeight()) / icon.getIconWidth();
+            }
+
+            if (nh > h) {
+                nh = h;
+                nw = (icon.getIconWidth() * nh) / icon.getIconHeight();
+            }
+
+            return new ImageIcon(icon.getImage().getScaledInstance(nw, nh, Image.SCALE_DEFAULT));
+        } catch (NullPointerException e) {
+            return null;
         }
-
-        if (nh > h) {
-            nh = h;
-            nw = (icon.getIconWidth() * nh) / icon.getIconHeight();
-        }
-
-        return new ImageIcon(icon.getImage().getScaledInstance(nw, nh, Image.SCALE_DEFAULT));
     }
 }

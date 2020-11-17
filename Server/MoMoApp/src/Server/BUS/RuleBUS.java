@@ -59,12 +59,6 @@ public class RuleBUS {
     }
     
     public boolean ConfigureRule(RuleDTO rule) {
-//        try {
-//            ruleDAO.update(rule);
-//            return true;
-//        } catch (Exception e) {
-//            return true;
-//        }
         try {
             for (String key : rules.keySet()) {
                  ruleDAO.update(rules.get(key));
@@ -75,9 +69,15 @@ public class RuleBUS {
         }
     }
 
-    public void saveRuleInDB(List<RuleDTO> rules) {
-        for(RuleDTO ruleDTO : rules) {
-            
+    public boolean saveRuleInDB(List<RuleDTO> rules) {
+        
+        try{
+            for(RuleDTO ruleDTO : rules) {
+                ruleDAO.update(ruleDTO);
+            }
+            return true;
+        } catch(Exception e){
+            return false;
         }
     }
     public List<RuleDTO> getList() {

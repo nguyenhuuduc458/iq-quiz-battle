@@ -103,6 +103,7 @@ public class SessionProfile implements Runnable {
                             String encryptData = receive.readLine();
 
                             if (encryptData == null) {
+                                System.out.println("Encrypt data == null");
                                 handleLostConnect();
                                 handleLogout();
                                 break;
@@ -300,11 +301,14 @@ public class SessionProfile implements Runnable {
 
     public void sendHeartBeat() {
         try {
-            send.write("Send check");
-            send.newLine();
-            send.flush();
+//            send.write("Send check");
+//            send.newLine();
+//            send.flush();
+            socket.setKeepAlive(true);
             socket.sendUrgentData(0xff);
-            sendMessage(new ResponseModel(Request.CHECK_CONNECTION, true, "CheckConnect"));
+            socket.setOOBInline(true);
+            
+//            sendMessage(new ResponseModel(Request.CHECK_CONNECTION, true, "CheckConnect"));
             System.out.println("Send check");
         } catch (IOException e) {
             handleLostConnect();

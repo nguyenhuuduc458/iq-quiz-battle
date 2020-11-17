@@ -17,11 +17,13 @@ public class RuleDAO extends BaseDAO<RuleDTO> {
         super(tableName, clazz);
     }
 
-    public void updateByContent(String content, int value) {
+    public boolean updateByContent(String content, int value) {
         DatabaseManager db = new DatabaseManager();
         try {
-            String query = "UPDATE tblrule SET where content='" + content + "'";
+            String query = "UPDATE tblrule SET VALUE = '" + value + "'where content='" + content + "'";
+            return true;
         } catch (Exception e) {
+            return false;
         }
     }
 }

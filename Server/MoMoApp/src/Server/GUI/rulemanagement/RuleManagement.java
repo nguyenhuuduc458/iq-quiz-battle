@@ -5,6 +5,7 @@
  */
 package Server.GUI.rulemanagement;
 
+import Server.BUS.QuestionAndAnswerBUS;
 import Server.BUS.RuleBUS;
 import Server.GUI.main.MainForm;
 import com.google.gson.Gson;
@@ -166,6 +167,12 @@ public class RuleManagement extends javax.swing.JFrame {
 
         txtQuestionNumber.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         txtQuestionNumber.setText("1. Số câu hỏi trong mỗi trận (QUESTION_NUMBER):");
+
+        cbQuestionNumber.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+                cbQuestionNumberItemStateChanged(evt);
+            }
+        });
 
         txtTimeAnswer.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         txtTimeAnswer.setText("2. Thời gian trả lời cho mỗi câu hỏi (TIME_ANSWER):");
@@ -432,6 +439,14 @@ public class RuleManagement extends javax.swing.JFrame {
     }//GEN-LAST:event_topPanelMouseDragged
 
     private void btnSaveRulesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveRulesActionPerformed
+        RuleBUS service = new RuleBUS();
+        boolean check = service.saveRuleInDB(rules);
+        if (check) {
+            JOptionPane.showMessageDialog(null, "Cập nhật dữ liệu thành công");
+            isChange = false;
+        } else {
+            JOptionPane.showMessageDialog(null, "Cập nhật dữ liệu không thành công");
+        }
 
     }//GEN-LAST:event_btnSaveRulesActionPerformed
 
@@ -441,43 +456,79 @@ public class RuleManagement extends javax.swing.JFrame {
     }//GEN-LAST:event_formWindowOpened
 
     private void btnReturnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReturnActionPerformed
-        exit();
+        if (isChange) {
+            Object[] options = {"Có", "Không"};
+
+            // get choice from user
+            int choice = JOptionPane.showOptionDialog(null, "Dữ liệu chưa được lưu vào csdl. Bạn có chắc muốn thoát hay không ?", "Thông báo",
+                    JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
+
+            if (choice == JOptionPane.OK_OPTION) {
+                this.dispose();
+                new MainForm().setVisible(true);
+            }
+        } else {
+            this.dispose();
+            new MainForm().setVisible(true);
+        }
     }//GEN-LAST:event_btnReturnActionPerformed
 
     private void lblEditQuestionICMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblEditQuestionICMouseClicked
         // TODO add your handling code here:
-        String input = (String) JOptionPane.showInputDialog(
-                this,
-                "Số lượng câu hỏi cho một trận đấu",
-                "Thông báo",
-                JOptionPane.PLAIN_MESSAGE,
-                null,
-                null, cbQuestionNumber.getSelectedItem().toString());
+        InputDialog dialog = new InputDialog("Số lượng câu hỏi cho một trận đấu");
+        dialog.setVisible(true);
+        if (dialog.isStatus()) {
 
-        if (valideInputForDialog(input)) {
             // add value into combobox
-            cbQuestionNumber.addItem(input);
-            cbQuestionNumber.setSelectedItem(input);
+            cbQuestionNumber.addItem(String.valueOf(InputDialog.value));
+            cbQuestionNumber.setSelectedItem(String.valueOf(InputDialog.value));
 
             //update value into list
-            updateRuleInListByContent("QUESTION_NUMBER", Integer.parseInt(input));
+            updateRuleInListByContent("QUESTION_NUMBER", InputDialog.value);
 
             //reload table 
             reloadData();
+
+            // set isChange 
+            isChange = true;
         }
     }//GEN-LAST:event_lblEditQuestionICMouseClicked
 
     private void cbTimeAnswerItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_cbTimeAnswerItemStateChanged
         // TODO add your handling code here:
-        int input = cbTimeAnswer.getSelectedIndex();
-        
+        int input = Integer.parseInt(cbTimeAnswer.getSelectedItem().toString());
+
         //update value into list
         updateRuleInListByContent("TIME_ANSWER", input);
 
         //reload table 
         reloadData();
 
+        // set isChange 
+        isChange = true;
+
     }//GEN-LAST:event_cbTimeAnswerItemStateChanged
+
+    private void cbQuestionNumberItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_cbQuestionNumberItemStateChanged
+        // TODO add your handling code here:
+        // TODO add your handling code here:
+        int input = Integer.parseInt(cbQuestionNumber.getSelectedItem().toString());
+        QuestionAndAnswerBUS service = new QuestionAndAnswerBUS();
+        if (service.getNumberQuestion() < input) {
+            JOptionPane.showMessageDialog(null, "Câu hỏi trong csdl không đủ");
+        } else {
+
+            //update value into list
+            updateRuleInListByContent("QUESTION_NUMBER", input);
+
+            //reload table 
+            reloadData();
+
+            // set isChange 
+            isChange = true;
+        }
+
+    }//GEN-LAST:event_cbQuestionNumberItemStateChanged
 
     private void loadData() {
         RuleBUS ruleBUS = new RuleBUS();
@@ -569,20 +620,6 @@ public class RuleManagement extends javax.swing.JFrame {
         return true;
     }
 
-    private boolean valideInputForDialog(String input) {
-        if (input.isEmpty()) {
-            JOptionPane.showMessageDialog(null, "Vui lòng nhập giá trị");
-            return false;
-        } else if (!InputChecker.isNumber(input)) {
-            JOptionPane.showMessageDialog(null, "Giá trị nhập phải là số nguyên");
-            return false;
-        } else if (Integer.parseInt(input) > rules.size()) {
-            JOptionPane.showMessageDialog(null, "Dữ liệu nhập vượt quá số lượng câu hỏi trong csdl");
-            return false;
-        }
-        return true;
-    }
-
     private void setDefaultValue() {
         String questionNum = tblModel.getValueAt(0, 3).toString();  // 3 - the value column
         String answerTime = tblModel.getValueAt(1, 3).toString();
@@ -617,6 +654,7 @@ public class RuleManagement extends javax.swing.JFrame {
     private DefaultTableModel tblModel;
     private TableRowSorter<TableModel> rowSorter;
     private List<RuleDTO> rules = new ArrayList<>();
+    private boolean isChange = false;
     // end of custom variables
 
 

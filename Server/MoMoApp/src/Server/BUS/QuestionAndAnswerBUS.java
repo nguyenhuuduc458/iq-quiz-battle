@@ -142,4 +142,8 @@ public class QuestionAndAnswerBUS {
         
         return answerList;
     }
+    
+    public int getNumberQuestion() {
+        return this.questions.size();
+    }
 }
