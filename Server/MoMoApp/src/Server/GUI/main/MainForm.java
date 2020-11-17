@@ -6,8 +6,9 @@
 package Server.GUI.main;
 
 import Server.GUI.questionmanagement.QuestionManagementForm;
-import Server.GUI.rulemanagement.RuleManagement;
+import Server.GUI.rulemanagement.RuleManagementForm;
 import Server.GUI.usermanagement.UserManagementForm;
+import Server.GUI.userstatistic.UserStatistic;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import java.awt.Component;
@@ -295,12 +296,13 @@ public class MainForm extends javax.swing.JFrame {
     }//GEN-LAST:event_topPanelMouseDragged
 
     private void btnUserStatisticActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUserStatisticActionPerformed
-
+        this.dispose();
+        new UserStatistic().setVisible(true);
     }//GEN-LAST:event_btnUserStatisticActionPerformed
 
     private void btnRuleManagementActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRuleManagementActionPerformed
         this.dispose();
-        new RuleManagement().setVisible(true);
+        new RuleManagementForm().setVisible(true);
     }//GEN-LAST:event_btnRuleManagementActionPerformed
 
     private void btnUserManagementActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUserManagementActionPerformed
