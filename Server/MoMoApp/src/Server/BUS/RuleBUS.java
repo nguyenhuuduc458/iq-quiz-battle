@@ -6,6 +6,7 @@
 package Server.BUS;
 
 import Server.DAO.RuleDAO;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import utils.DTO.RuleDTO;
 import utils.Env.Const;
@@ -74,6 +75,15 @@ public class RuleBUS {
         }
     }
 
+    public void saveRuleInDB(List<RuleDTO> rules) {
+        for(RuleDTO ruleDTO : rules) {
+            
+        }
+    }
+    public List<RuleDTO> getList() {
+        return ruleDAO.getList();
+    }
+    
     public static void main(String[] args) {
         RuleBUS bus = new RuleBUS();
         bus.updateRule();

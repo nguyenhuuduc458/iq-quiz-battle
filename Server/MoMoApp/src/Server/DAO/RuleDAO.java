@@ -16,4 +16,12 @@ public class RuleDAO extends BaseDAO<RuleDTO> {
     public RuleDAO(String tableName, Class<RuleDTO> clazz) {
         super(tableName, clazz);
     }
+
+    public void updateByContent(String content, int value) {
+        DatabaseManager db = new DatabaseManager();
+        try {
+            String query = "UPDATE tblrule SET where content='" + content + "'";
+        } catch (Exception e) {
+        }
+    }
 }

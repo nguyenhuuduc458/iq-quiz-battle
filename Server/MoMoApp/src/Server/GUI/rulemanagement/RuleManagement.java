@@ -79,14 +79,15 @@ public class RuleManagement extends javax.swing.JFrame {
         mainPanel = new javax.swing.JPanel();
         ruleInfoPanel = new javax.swing.JPanel();
         txtQuestionNumber = new javax.swing.JLabel();
-        cbQuestionNumber = new javax.swing.JComboBox<>();
+        cbQuestionNumber = new javax.swing.JComboBox<String>();
         txtTimeAnswer = new javax.swing.JLabel();
-        cbTimeAnswer = new javax.swing.JComboBox<>();
+        cbTimeAnswer = new javax.swing.JComboBox<String>();
         lblSecond = new javax.swing.JLabel();
         lblPointPlus = new javax.swing.JLabel();
         txtPointPlus = new javax.swing.JTextField();
         lblPoint = new javax.swing.JLabel();
         btnSaveRules = new javax.swing.JButton();
+        lblEditQuestionIC = new javax.swing.JLabel();
         ruleListPanel = new javax.swing.JPanel();
         scrollPane = new javax.swing.JScrollPane();
         tblRuleList = new javax.swing.JTable();
@@ -170,6 +171,11 @@ public class RuleManagement extends javax.swing.JFrame {
         txtTimeAnswer.setText("2. Thời gian trả lời cho mỗi câu hỏi (TIME_ANSWER):");
 
         cbTimeAnswer.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        cbTimeAnswer.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+                cbTimeAnswerItemStateChanged(evt);
+            }
+        });
 
         lblSecond.setFont(new java.awt.Font("Segoe UI", 2, 12)); // NOI18N
         lblSecond.setText("(đơn vị: giây)");
@@ -196,47 +202,61 @@ public class RuleManagement extends javax.swing.JFrame {
             }
         });
 
+        lblEditQuestionIC.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Server/GUI/img/icons8_edit_16.png"))); // NOI18N
+        lblEditQuestionIC.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                lblEditQuestionICMouseClicked(evt);
+            }
+        });
+
         javax.swing.GroupLayout ruleInfoPanelLayout = new javax.swing.GroupLayout(ruleInfoPanel);
         ruleInfoPanel.setLayout(ruleInfoPanelLayout);
         ruleInfoPanelLayout.setHorizontalGroup(
             ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(ruleInfoPanelLayout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addGroup(ruleInfoPanelLayout.createSequentialGroup()
-                        .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(txtTimeAnswer)
-                            .addComponent(txtQuestionNumber))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(cbTimeAnswer, 0, 55, Short.MAX_VALUE)
-                            .addComponent(cbQuestionNumber, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                    .addGroup(ruleInfoPanelLayout.createSequentialGroup()
-                        .addComponent(lblPointPlus)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(txtPointPlus, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblSecond)
-                    .addComponent(lblPoint))
-                .addGap(156, 156, 156))
-            .addGroup(ruleInfoPanelLayout.createSequentialGroup()
-                .addGap(206, 206, 206)
-                .addComponent(btnSaveRules)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(ruleInfoPanelLayout.createSequentialGroup()
+                        .addContainerGap()
+                        .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addGroup(ruleInfoPanelLayout.createSequentialGroup()
+                                .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(txtTimeAnswer)
+                                    .addComponent(txtQuestionNumber))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(cbTimeAnswer, 0, 55, Short.MAX_VALUE)
+                                    .addComponent(cbQuestionNumber, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                            .addGroup(ruleInfoPanelLayout.createSequentialGroup()
+                                .addComponent(lblPointPlus)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(txtPointPlus, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblPoint)
+                            .addComponent(lblEditQuestionIC)
+                            .addComponent(lblSecond)))
+                    .addGroup(ruleInfoPanelLayout.createSequentialGroup()
+                        .addGap(206, 206, 206)
+                        .addComponent(btnSaveRules)))
+                .addContainerGap(38, Short.MAX_VALUE))
         );
         ruleInfoPanelLayout.setVerticalGroup(
             ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(ruleInfoPanelLayout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(txtQuestionNumber)
-                    .addComponent(cbQuestionNumber, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblEditQuestionIC, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(txtQuestionNumber)
+                        .addComponent(cbQuestionNumber, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(cbTimeAnswer, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtTimeAnswer)
-                    .addComponent(lblSecond))
+                .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblSecond, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(ruleInfoPanelLayout.createSequentialGroup()
+                        .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(cbTimeAnswer, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(txtTimeAnswer))
+                        .addGap(0, 0, Short.MAX_VALUE)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtPointPlus, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -244,7 +264,7 @@ public class RuleManagement extends javax.swing.JFrame {
                     .addComponent(lblPoint))
                 .addGap(18, 18, 18)
                 .addComponent(btnSaveRules)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap())
         );
 
         ruleListPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Danh sách các quy định", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
@@ -297,10 +317,10 @@ public class RuleManagement extends javax.swing.JFrame {
             .addGroup(mainPanelLayout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(ruleInfoPanel, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                    .addComponent(ruleInfoPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(mainPanelLayout.createSequentialGroup()
                         .addComponent(btnReturn)
-                        .addGap(0, 459, Short.MAX_VALUE))
+                        .addGap(0, 477, Short.MAX_VALUE))
                     .addComponent(ruleListPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
@@ -348,7 +368,7 @@ public class RuleManagement extends javax.swing.JFrame {
         btnReturn.setContentAreaFilled(false);
         btnReturn.setBorderPainted(false);
         btnReturn.setFocusPainted(false);
- 
+
         btnSaveRules.setBorderPainted(false);
         btnSaveRules.setFocusPainted(false);
 
@@ -371,7 +391,7 @@ public class RuleManagement extends javax.swing.JFrame {
 
         // set width for rule name
         tblRuleList.getColumnModel().getColumn(1).setPreferredWidth(400);
-        
+
         // center cells
         DefaultTableCellRenderer cellRenderer = new DefaultTableCellRenderer();
         cellRenderer.setHorizontalAlignment(SwingConstants.CENTER);
@@ -381,16 +401,15 @@ public class RuleManagement extends javax.swing.JFrame {
         for (int columnIndex = 0; columnIndex < columns; columnIndex++) {
             tblRuleList.getColumnModel().getColumn(columnIndex).setCellRenderer(cellRenderer);
         }
-        
+
         /* set pre-defined values for combo boxes */
-        
         // numbers of question
-        for (int questionNum = 5;questionNum <= 30;questionNum+=5) {
+        for (int questionNum = 5; questionNum <= 30; questionNum += 5) {
             cbQuestionNumber.addItem(String.valueOf(questionNum));
         }
-        
+
         // answer time for each question
-        for (int seconds = 10;seconds <= 60;seconds++) {
+        for (int seconds = 10; seconds <= 60; seconds++) {
             cbTimeAnswer.addItem(String.valueOf(seconds));
         }
     }
@@ -425,39 +444,142 @@ public class RuleManagement extends javax.swing.JFrame {
         exit();
     }//GEN-LAST:event_btnReturnActionPerformed
 
-    private void loadData() {     
-//        RuleBUS ruleBUS = new RuleBUS();
-//        
-//        List<RuleDTO> ruleList = ruleBUS.get
-//        
-//        for (int i = 0;i < ruleList.size();i++) {
-//            Vector row = new Vector();
-//            
-//            row.add(ruleList.get(i).getId());     // rule id
-//            row.add(i + 1);     // ordinal number
-//            row.add(ruleList.get(i).getContent());
-//            row.add(ruleList.get(i).getValue());
-//
-//            tblModel.addRow(row);
-//        }
-//        
-//        tblRuleList.setModel(tblModel);
-//        
-//        // set row sorter
-//        rowSorter = new TableRowSorter<TableModel>(tblRuleList.getModel());
-//        rowSorter.setComparator(1, Comparator.naturalOrder());
-//        rowSorter.setComparator(3, Comparator.naturalOrder());
+    private void lblEditQuestionICMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblEditQuestionICMouseClicked
+        // TODO add your handling code here:
+        String input = (String) JOptionPane.showInputDialog(
+                this,
+                "Số lượng câu hỏi cho một trận đấu",
+                "Thông báo",
+                JOptionPane.PLAIN_MESSAGE,
+                null,
+                null, cbQuestionNumber.getSelectedItem().toString());
+
+        if (valideInputForDialog(input)) {
+            // add value into combobox
+            cbQuestionNumber.addItem(input);
+            cbQuestionNumber.setSelectedItem(input);
+
+            //update value into list
+            updateRuleInListByContent("QUESTION_NUMBER", Integer.parseInt(input));
+
+            //reload table 
+            reloadData();
+        }
+    }//GEN-LAST:event_lblEditQuestionICMouseClicked
+
+    private void cbTimeAnswerItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_cbTimeAnswerItemStateChanged
+        // TODO add your handling code here:
+        int input = cbTimeAnswer.getSelectedIndex();
+        
+        //update value into list
+        updateRuleInListByContent("TIME_ANSWER", input);
+
+        //reload table 
+        reloadData();
+
+    }//GEN-LAST:event_cbTimeAnswerItemStateChanged
+
+    private void loadData() {
+        RuleBUS ruleBUS = new RuleBUS();
+
+        List<RuleDTO> ruleList = ruleBUS.getList();
+
+        for (int i = 0; i < ruleList.size(); i++) {
+            Vector row = new Vector();
+
+            row.add(ruleList.get(i).getId());     // rule id
+            row.add(i + 1);     // ordinal number
+
+            row.add(converter(ruleList.get(i).getContent()));
+            row.add(ruleList.get(i).getValue());
+
+            tblModel.addRow(row);
+
+            rules.add(new RuleDTO(ruleList.get(i).getId(), ruleList.get(i).getContent(), ruleList.get(i).getValue()));
+        }
+
+        tblRuleList.setModel(tblModel);
+
+        // set row sorter
+        rowSorter = new TableRowSorter<TableModel>(tblRuleList.getModel());
+        rowSorter.setComparator(1, Comparator.naturalOrder());
+        rowSorter.setComparator(3, Comparator.naturalOrder());
+    }
+
+    private void reloadData() {
+        if (tblModel.getRowCount() > 0) {
+            tblModel.setRowCount(0);
+        }
+        for (int i = 0; i < rules.size(); i++) {
+            Vector row = new Vector();
+
+            row.add(rules.get(i).getId());     // rule id
+            row.add(i + 1);     // ordinal number
+
+            row.add(converter(rules.get(i).getContent()));
+            row.add(rules.get(i).getValue());
+
+            tblModel.addRow(row);
+        }
+
+        tblRuleList.setModel(tblModel);
+
+        // set row sorter
+        rowSorter = new TableRowSorter<TableModel>(tblRuleList.getModel());
+        rowSorter.setComparator(1, Comparator.naturalOrder());
+        rowSorter.setComparator(3, Comparator.naturalOrder());
+
+    }
+
+    private void updateRuleInListByContent(String content, int value) {
+        for (RuleDTO ruleDTO : rules) {
+            if (ruleDTO.getContent().equalsIgnoreCase(content)) {
+                ruleDTO.setValue(value);
+                break;
+            } else if (ruleDTO.getContent().equalsIgnoreCase(content)) {
+                ruleDTO.setValue(value);
+                break;
+            } else if (ruleDTO.getContent().equalsIgnoreCase(content)) {
+                ruleDTO.setValue(value);
+                break;
+            }
+        }
+    }
+
+    private String converter(String content) {
+        if (content.equalsIgnoreCase("QUESTION_NUMBER")) {
+            return "Số lượng câu hỏi cho mỗi trận đấu";
+        } else if (content.equalsIgnoreCase("TIME_ANSWER")) {
+            return "Thời gian trả lời cho mỗi câu hỏi";
+        } else if (content.equalsIgnoreCase("POINT_PLUS")) {
+            return "Điểm cộng thêm cho người chơi khi trả lời đúng câu hỏi";
+        }
+        return null;
     }
 
     private boolean validateInput() {
-        
+
         String pointPlus = txtPointPlus.getText();
-        
+
         if (!InputChecker.isNumber(pointPlus)) {
             JOptionPane.showMessageDialog(null, "Điểm không hợp lệ.");
             return false;
         }
-        
+
+        return true;
+    }
+
+    private boolean valideInputForDialog(String input) {
+        if (input.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Vui lòng nhập giá trị");
+            return false;
+        } else if (!InputChecker.isNumber(input)) {
+            JOptionPane.showMessageDialog(null, "Giá trị nhập phải là số nguyên");
+            return false;
+        } else if (Integer.parseInt(input) > rules.size()) {
+            JOptionPane.showMessageDialog(null, "Dữ liệu nhập vượt quá số lượng câu hỏi trong csdl");
+            return false;
+        }
         return true;
     }
 
@@ -470,12 +592,12 @@ public class RuleManagement extends javax.swing.JFrame {
         cbTimeAnswer.setSelectedItem(answerTime);
         txtPointPlus.setText(pointPlus);
     }
-    
+
     public void exit() {
         this.dispose();
         new MainForm().setVisible(true);
     }
-    
+
     /**
      * @param args the command line arguments
      */
@@ -494,6 +616,7 @@ public class RuleManagement extends javax.swing.JFrame {
     private int mouseY;
     private DefaultTableModel tblModel;
     private TableRowSorter<TableModel> rowSorter;
+    private List<RuleDTO> rules = new ArrayList<>();
     // end of custom variables
 
 
@@ -504,6 +627,7 @@ public class RuleManagement extends javax.swing.JFrame {
     private javax.swing.JButton btnSaveRules;
     private javax.swing.JComboBox<String> cbQuestionNumber;
     private javax.swing.JComboBox<String> cbTimeAnswer;
+    private javax.swing.JLabel lblEditQuestionIC;
     private javax.swing.JLabel lblForm;
     private javax.swing.JLabel lblPoint;
     private javax.swing.JLabel lblPointPlus;
