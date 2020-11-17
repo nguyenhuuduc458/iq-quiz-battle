@@ -430,7 +430,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame implements CheckInter
         lblImageLoadingUpdatePasswordInfo.setVisible(false);
 
         //auto checkinternt connection 
-       // checkInternet();
+        checkInternet();
 
     }
 
@@ -600,8 +600,8 @@ public class UpdateUserInfoForm extends javax.swing.JFrame implements CheckInter
             System.out.println("Server đang offline vui lòng truy cập lại sau: " + e.getMessage());
             JOptionPane.showMessageDialog(null, "Vui lòng kiểm tra lại kết nối internet");
         } catch (IOException e) {
-            System.out.println(e.getMessage());
-            JOptionPane.showMessageDialog(null, "Vui lòng kiểm tra lại kết nối internet");
+            JOptionPane.showMessageDialog(null, "Không có kết nối internet");
+            exit();
         } catch (NullPointerException e) {
             // do nothing 
         }
@@ -671,31 +671,27 @@ public class UpdateUserInfoForm extends javax.swing.JFrame implements CheckInter
         }
     }
 
-     @Override
+    @Override
     public void checkInternet() {
-       
+
         executorCheckInternet.execute(new Runnable() {
 
             @Override
             public void run() {
-                while (true) {
-                    try {
-                        WaitingRoomForm.send.write("0");
-                        WaitingRoomForm.send.newLine();
-                        WaitingRoomForm.send.flush();
-                    } catch (IOException ex) {
-                        JOptionPane.showMessageDialog(null, "Không có kết nối internet");
-                        break;
-                    }
-                    try {
-                        Thread.sleep(2000);
-                    } catch (InterruptedException ex) {
-                        Logger.getLogger(ParingForm.class.getName()).log(Level.SEVERE, null, ex);
-                    }
+                try {
+                    WaitingRoomForm.send.write("0");
+                    WaitingRoomForm.send.newLine();
+                    WaitingRoomForm.send.flush();
+                } catch (IOException ex) {
+                    JOptionPane.showMessageDialog(null, "Không có kết nối internet");
+                    exit();
                 }
-                exit();
+                try {
+                    Thread.sleep(2000);
+                } catch (InterruptedException ex) {
+                    Logger.getLogger(ParingForm.class.getName()).log(Level.SEVERE, null, ex);
+                }
             }
-
         });
 
     }
@@ -705,7 +701,6 @@ public class UpdateUserInfoForm extends javax.swing.JFrame implements CheckInter
         executorCheckInternet.shutdownNow();
         new WaitingRoomForm().setVisible(true);
     }
-
 
     /**
      * @param args the command line arguments
@@ -732,7 +727,8 @@ public class UpdateUserInfoForm extends javax.swing.JFrame implements CheckInter
     private Date birthday;
     private String newPassword;
     private String confirmNewPassword;
-    private ExecutorService  executorCheckInternet = Executors.newCachedThreadPool();;
+    private ExecutorService executorCheckInternet = Executors.newCachedThreadPool();
+    ;
 
     // end of custom variables
 

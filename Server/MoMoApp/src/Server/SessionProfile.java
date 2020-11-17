@@ -67,7 +67,7 @@ public class SessionProfile implements Runnable {
     @Override
     public void run() {
         try {
-            socket.setKeepAlive(true);
+//            socket.setKeepAlive(true);
             socket.setTcpNoDelay(true);
 
             receive = new BufferedReader(new InputStreamReader(socket.getInputStream()));
@@ -139,6 +139,10 @@ public class SessionProfile implements Runnable {
                                     handleTestIQ();
                                     System.out.println("nhan test iq");
                                     break;
+                                case SAVE_IQ_POINT:
+                                    updateInfo(rq.getData());
+                                    serverProcessor.handleUpdateInfo(rq.getData());
+                                    break;
                                 case GET_USER_DETAIL:
                                     handleLoadUserDetail(rq.getData());
                                     break;
@@ -161,12 +165,13 @@ public class SessionProfile implements Runnable {
                         } catch (SocketTimeoutException e) {
                             // check whether user lost internet connection
                             if (isConnected()) {
-                                System.out.println("vo tam out");
+                                System.out.println("Vo timeout con song");
                             } else {
                                 handleLostConnect();
                                 handleLogout();
                             }
                         } catch (SocketException e) {
+                            System.out.println("vo day ");
                             handleLostConnect();
 
                             // logout for user when user login
@@ -371,7 +376,7 @@ public class SessionProfile implements Runnable {
         isPlaying = true;
 
         //check socket alive
-//        socket.setSoTimeout(15 * 1000);
+        this.socket.setSoTimeout(5 * 1000);
     }
 
     public void handleAnswer(String data) {

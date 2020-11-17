@@ -362,7 +362,7 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
         });
 
         //auto check internet
-        checkInternet();
+        //checkInternet();
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -419,19 +419,10 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
         service.execute(new Runnable() {
             @Override
             public void run() {
-                if (dialog == null) {
-                    dialog = new LoadingDialog();
-                    dialog.Show();
-                }
-            }
-        });
-        service.execute(new Runnable() {
-            @Override
-            public void run() {
                 requestLoadRankList();
             }
         });
-        service.shutdownNow();
+        service.shutdown();
     }//GEN-LAST:event_formWindowOpened
 
     private void sendMessage(BufferedWriter send, String message) throws IOException {
@@ -468,11 +459,9 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
         } catch (IOException e) {
             JOptionPane.showMessageDialog(null, "Không có kết nối internet vui lòng kiểm tra lại kết nối");
             System.out.println(e.getMessage());
+            exit();
         } catch (NullPointerException e) {
             // do nothing 
-        }
-        if (dialog != null) {
-            dialog.close();
         }
 
     }
@@ -527,13 +516,8 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
                         WaitingRoomForm.send.newLine();
                         WaitingRoomForm.send.flush();
                     } catch (IOException ex) {
-                        dialog.Show();
+//                        dialog.Show();
                         JOptionPane.showMessageDialog(null, "Không có kết nối internet");
-                    }
-                    try {
-                        Thread.sleep(2000);
-                    } catch (InterruptedException ex) {
-                        Logger.getLogger(ParingForm.class.getName()).log(Level.SEVERE, null, ex);
                     }
                 }
             }
@@ -566,7 +550,7 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
     private TableRowSorter<TableModel> rowSorter;
     private volatile List<RankingModel> ranks;
     private volatile ExecutorService executorCheckInternet = Executors.newCachedThreadPool();
-    private volatile LoadingDialog dialog = null;
+//    private volatile LoadingDialog dialog = null;
     // end of custom variables
 
 

@@ -502,8 +502,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                     resetAllVariable();
 
                     //4. back to waiting room
-                   // exit();
-
+                    //exit();
                     System.out.println("=======Người chơi" + WaitingRoomForm.member.getFullName() + " đã dừng cuộc chơi=======");
                 } catch (UnknownHostException e) {
                     System.out.println("Host không hợp lệ");
@@ -514,6 +513,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                     exit();
                 } catch (IOException e) {
                     System.out.println(e.getMessage());
+                    handleLostConnection();
                 } catch (NullPointerException e) {
                     // do nothing 
                 }
@@ -538,6 +538,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                     exit();
                 } catch (IOException e) {
                     System.out.println(e.getMessage());
+                    handleLostConnection();
                 } catch (NullPointerException e) {
                     // do nothing 
                 }
@@ -610,8 +611,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     }
 
     private void requestLoadQuestion(int position) {
-        MatchingRoomForm.deadline = timer.setStartCountDownAfter(1998);
-
+        MatchingRoomForm.deadline = timer.setStartCountDownAfter(5000);
         requestLoadQuestionExecutorService.execute(new Runnable() {
             @Override
             public void run() {
@@ -645,11 +645,11 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             if (responseModel.getType().equals(Request.LOAD_QUESTION)) {
                 System.out.println("-------Nhận được câu hỏi từ server: " + MatchingRoomForm.currentQuestion);
 
-                // set time to show question
-                DateTime timeToShowQuestion = timer.getAutomicTime();
-                while (timeToShowQuestion.compareTo(deadline) < 0) {
-                    timeToShowQuestion = timer.getAutomicTime();
-                    if(timeToShowQuestion.compareTo(deadline) == 0) {
+                // wait until time to show question 
+                while(true) {
+                    if(timer.getAutomicTime().withTimeAtStartOfDay().isEqual(deadline.withTimeAtStartOfDay()) 
+                            || timer.getAutomicTime().withTimeAtStartOfDay().isAfter(deadline.withTimeAtStartOfDay())) {
+                        System.out.println("=================================================");
                         break;
                     }
                 }
@@ -681,7 +681,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
             } else if (responseModel.getType().equals(Request.GIVE_UP)) {
                 handleGiveUp(responseModel.getData());
-            }else if (responseModel.getType().equals(Request.GIVE_UP_OK)) {
+            } else if (responseModel.getType().equals(Request.GIVE_UP_OK)) {
                 exit();
             }
         } catch (IOException e) {
@@ -813,6 +813,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     }
 
     private void handleRequestLoadQuestion() {
+
         if (MatchingRoomForm.currentQuestion + 1 > Const.QUESTION_NUMBER) {
             showWinnerNotification();
             RequestModel request = new RequestModel(Request.QUIT, String.valueOf(pointUser1) + ";" + String.valueOf(winner));
@@ -885,8 +886,8 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     private void delayTimeBeforeLoadNewQuestion() {
         try {
             System.out.println("Delay trong luồng của người chơi " + WaitingRoomForm.member.getFullName());
+//            Thread.sleep(500);
             Thread.sleep(500);
-//            Thread.sleep(0);
         } catch (InterruptedException ex) {
             Logger.getLogger(MatchingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
         }
@@ -1170,7 +1171,6 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
         countDownTimer.setStop(true);
         countDownTimer = null;
-               
 
     }
 

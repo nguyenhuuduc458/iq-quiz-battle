@@ -355,25 +355,31 @@ public class IQTestForm extends javax.swing.JFrame {
             lblCurrentQuestion.setText("Câu hỏi số: " + currentQuestion + "/" + setOfIQTestQuestion.size());
 
             // store number of right answer
-            if (rightAnswer.equalsIgnoreCase(txtYourAnswer.getText())) {
-                numberRightAnswer = numberRightAnswer + 1;
+            if (txtYourAnswer.getText().trim().equalsIgnoreCase(IQTestForm.rightAnswer.trim())) {
+                numberRightAnswer += 1;
+                System.out.println("So cau trả loi dung" + numberRightAnswer);
             }
 
             // show new question 
             showQuestionOnView();
         } else {
             // caculate iq point and udpate user info
-            int iqPoint = Integer.parseInt(String.valueOf(numberRightAnswer*155/totalQuestion));
+            int result = numberRightAnswer * 155 / totalQuestion;
+            int iqPoint = Integer.parseInt(String.valueOf(result));
             WaitingRoomForm.member.setIQpoint(iqPoint);
-            
+
             //send request update user info
-            
             try {
-                RequestModel model = new RequestModel(Request.UPDATE_INFO, new Gson().toJson(WaitingRoomForm.member));
+                RequestModel model = new RequestModel(Request.SAVE_IQ_POINT, new Gson().toJson(WaitingRoomForm.member));
                 sendMessage(WaitingRoomForm.send, new Gson().toJson(model));
             } catch (IOException e) {
                 handleLostConnection();
             }
+
+            // show notifiction 
+            JOptionPane.showMessageDialog(null, "Điểm iq của bạn là: " + iqPoint);
+
+            exit();
         }
     }
     private void txtYourAnswerFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtYourAnswerFocusGained
@@ -440,6 +446,7 @@ public class IQTestForm extends javax.swing.JFrame {
             ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
             if (responseModel.getType().equals(Request.TEST_IQ)) {
                 if (responseModel.isStatus()) {
+                    System.out.println("Nhan bo cau hoi");
                     Gson gson = new Gson();
 
                     //lưu giữ bộ câu hỏi lấy từ server trên view
@@ -486,6 +493,7 @@ public class IQTestForm extends javax.swing.JFrame {
 
             // set right answer;
             rightAnswer = model.getAnswer();
+            System.out.println("Đáp án cho test iq: " + rightAnswer);
 
             showLabel();
 
@@ -533,7 +541,9 @@ public class IQTestForm extends javax.swing.JFrame {
 
                 if (seconds == 0) {
                     stopCountDown();
-                    JOptionPane.showMessageDialog(null, "Thời gian đã hết!");
+                    if(!setOfIQTestQuestion.isEmpty()) {
+                        JOptionPane.showMessageDialog(null, "Thời gian đã hết! bạn chưa trả lời xong câu hỏi iq điểm số sẽ không được tính");
+                    }
                     exit();
                 }
             }
@@ -549,7 +559,9 @@ public class IQTestForm extends javax.swing.JFrame {
 
     // stop coutdown
     private void stopCountDown() {
-        timer.cancel();
+        if (timer != null) {
+            timer.cancel();
+        }
     }
 
     private void handleLostConnection() {
@@ -563,6 +575,8 @@ public class IQTestForm extends javax.swing.JFrame {
         numberRightAnswer = 0;
         rightAnswer = "";
         totalQuestion = 0;
+        stopCountDown();
+        loadquestion.shutdownNow();
     }
 
     /**
@@ -588,7 +602,7 @@ public class IQTestForm extends javax.swing.JFrame {
     private ExecutorService loadquestion = Executors.newSingleThreadExecutor();
     private LinkedHashMap<String, IQTestModel> setOfIQTestQuestion = new LinkedHashMap<>();
     private int numberRightAnswer = 0;
-    private String rightAnswer;
+    private static volatile String rightAnswer;
     private int totalQuestion = 0;
     // end of custom variables
 

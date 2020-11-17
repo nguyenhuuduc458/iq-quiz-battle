@@ -14,6 +14,7 @@ public enum Request {
     STOP_PAIRING,
     
     TEST_IQ,
+    SAVE_IQ_POINT,
     SEARCH_RANK,
     GET_USER_DETAIL,
     CHECK_CONNECTION,

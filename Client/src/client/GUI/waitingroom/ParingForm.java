@@ -57,8 +57,6 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
         initComponents();
         customInitComponents();
 
-        //auto check internet 
-//        checkInternet();
     }
 
     /**
@@ -129,6 +127,9 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
         countDownTimer();
+        
+        //auto check internet 
+        checkInternet();
     }//GEN-LAST:event_formWindowOpened
 
     private void customInitComponents() {
@@ -151,9 +152,9 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
                         sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.STOP_PAIRING, WaitingRoomForm.member.getId())));
                         System.out.println("Yêu cầu bỏ người dùng khỏi pending queue được gửi ");
                     } catch (IOException ex) {
-                        
+
                     } catch (NullPointerException ex) {
-                        
+
                     }
                     countDownExecutorService.shutdownNow();
                 }
