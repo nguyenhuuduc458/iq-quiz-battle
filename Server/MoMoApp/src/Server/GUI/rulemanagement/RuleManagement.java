@@ -10,6 +10,7 @@ import Server.BUS.RuleBUS;
 import Server.GUI.main.MainForm;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import java.awt.event.ItemEvent;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -80,9 +81,9 @@ public class RuleManagement extends javax.swing.JFrame {
         mainPanel = new javax.swing.JPanel();
         ruleInfoPanel = new javax.swing.JPanel();
         txtQuestionNumber = new javax.swing.JLabel();
-        cbQuestionNumber = new javax.swing.JComboBox<String>();
+        cbQuestionNumber = new javax.swing.JComboBox<>();
         txtTimeAnswer = new javax.swing.JLabel();
-        cbTimeAnswer = new javax.swing.JComboBox<String>();
+        cbTimeAnswer = new javax.swing.JComboBox<>();
         lblSecond = new javax.swing.JLabel();
         lblPointPlus = new javax.swing.JLabel();
         txtPointPlus = new javax.swing.JTextField();
@@ -166,7 +167,7 @@ public class RuleManagement extends javax.swing.JFrame {
         ruleInfoPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Thông tin các quy định", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
 
         txtQuestionNumber.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        txtQuestionNumber.setText("1. Số câu hỏi trong mỗi trận (QUESTION_NUMBER):");
+        txtQuestionNumber.setText("1. Số câu hỏi trong mỗi trận đấu (QUESTION_NUMBER):");
 
         cbQuestionNumber.addItemListener(new java.awt.event.ItemListener() {
             public void itemStateChanged(java.awt.event.ItemEvent evt) {
@@ -243,9 +244,9 @@ public class RuleManagement extends javax.swing.JFrame {
                             .addComponent(lblEditQuestionIC)
                             .addComponent(lblSecond)))
                     .addGroup(ruleInfoPanelLayout.createSequentialGroup()
-                        .addGap(206, 206, 206)
+                        .addGap(214, 214, 214)
                         .addComponent(btnSaveRules)))
-                .addContainerGap(38, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         ruleInfoPanelLayout.setVerticalGroup(
             ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -257,14 +258,11 @@ public class RuleManagement extends javax.swing.JFrame {
                         .addComponent(txtQuestionNumber)
                         .addComponent(cbQuestionNumber, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblSecond, javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(ruleInfoPanelLayout.createSequentialGroup()
-                        .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(cbTimeAnswer, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(txtTimeAnswer))
-                        .addGap(0, 0, Short.MAX_VALUE)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(cbTimeAnswer, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtTimeAnswer)
+                    .addComponent(lblSecond))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(ruleInfoPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtPointPlus, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblPointPlus)
@@ -327,7 +325,7 @@ public class RuleManagement extends javax.swing.JFrame {
                     .addComponent(ruleInfoPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(mainPanelLayout.createSequentialGroup()
                         .addComponent(btnReturn)
-                        .addGap(0, 477, Short.MAX_VALUE))
+                        .addGap(0, 488, Short.MAX_VALUE))
                     .addComponent(ruleListPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
@@ -440,14 +438,15 @@ public class RuleManagement extends javax.swing.JFrame {
 
     private void btnSaveRulesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveRulesActionPerformed
         RuleBUS service = new RuleBUS();
+        
         boolean check = service.saveRuleInDB(rules);
+        
         if (check) {
-            JOptionPane.showMessageDialog(null, "Cập nhật dữ liệu thành công");
+            JOptionPane.showMessageDialog(null, "Cập nhật dữ liệu thành công!");
             isChange = false;
         } else {
-            JOptionPane.showMessageDialog(null, "Cập nhật dữ liệu không thành công");
+            JOptionPane.showMessageDialog(null, "Cập nhật dữ liệu không thành công.");
         }
-
     }//GEN-LAST:event_btnSaveRulesActionPerformed
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
@@ -460,7 +459,7 @@ public class RuleManagement extends javax.swing.JFrame {
             Object[] options = {"Có", "Không"};
 
             // get choice from user
-            int choice = JOptionPane.showOptionDialog(null, "Dữ liệu chưa được lưu vào csdl. Bạn có chắc muốn thoát hay không ?", "Thông báo",
+            int choice = JOptionPane.showOptionDialog(null, "Dữ liệu chưa được lưu vào cơ sở dữ liệu. Bạn có chắc muốn thoát hay không ?", "Thông báo",
                     JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
 
             if (choice == JOptionPane.OK_OPTION) {
@@ -475,8 +474,10 @@ public class RuleManagement extends javax.swing.JFrame {
 
     private void lblEditQuestionICMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblEditQuestionICMouseClicked
         // TODO add your handling code here:
-        InputDialog dialog = new InputDialog("Số lượng câu hỏi cho một trận đấu");
+        InputDialog dialog = new InputDialog("Nhập số lượng câu hỏi cho mỗi trận đấu:");
+        
         dialog.setVisible(true);
+        
         if (dialog.isStatus()) {
 
             // add value into combobox
@@ -495,7 +496,6 @@ public class RuleManagement extends javax.swing.JFrame {
     }//GEN-LAST:event_lblEditQuestionICMouseClicked
 
     private void cbTimeAnswerItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_cbTimeAnswerItemStateChanged
-        // TODO add your handling code here:
         int input = Integer.parseInt(cbTimeAnswer.getSelectedItem().toString());
 
         //update value into list
@@ -506,28 +506,32 @@ public class RuleManagement extends javax.swing.JFrame {
 
         // set isChange 
         isChange = true;
-
     }//GEN-LAST:event_cbTimeAnswerItemStateChanged
 
     private void cbQuestionNumberItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_cbQuestionNumberItemStateChanged
-        // TODO add your handling code here:
-        // TODO add your handling code here:
-        int input = Integer.parseInt(cbQuestionNumber.getSelectedItem().toString());
-        QuestionAndAnswerBUS service = new QuestionAndAnswerBUS();
-        if (service.getNumberQuestion() < input) {
-            JOptionPane.showMessageDialog(null, "Câu hỏi trong csdl không đủ");
-        } else {
+        if (evt.getStateChange() == ItemEvent.SELECTED) {
+            int input = Integer.parseInt(cbQuestionNumber.getSelectedItem().toString());
+            
+            QuestionAndAnswerBUS service = new QuestionAndAnswerBUS();
 
-            //update value into list
-            updateRuleInListByContent("QUESTION_NUMBER", input);
+            int numbersOfQuestion = service.getNumberQuestion();
 
-            //reload table 
-            reloadData();
+            if (numbersOfQuestion < input) {
+                JOptionPane.showMessageDialog(null, "Số lượng câu hỏi bạn vừa nhập vượt "
+                                                    + "quá trong cơ sở dữ liệu (" + numbersOfQuestion + ").");
+            } 
+            else {
 
-            // set isChange 
-            isChange = true;
+                //update value into list
+                updateRuleInListByContent("QUESTION_NUMBER", input);
+
+                //reload table 
+                reloadData();
+
+                // set isChange 
+                isChange = true;
+            }
         }
-
     }//GEN-LAST:event_cbQuestionNumberItemStateChanged
 
     private void loadData() {
@@ -558,14 +562,16 @@ public class RuleManagement extends javax.swing.JFrame {
     }
 
     private void reloadData() {
+        // reset table datas
         if (tblModel.getRowCount() > 0) {
             tblModel.setRowCount(0);
         }
+        
         for (int i = 0; i < rules.size(); i++) {
             Vector row = new Vector();
 
             row.add(rules.get(i).getId());     // rule id
-            row.add(i + 1);     // ordinal number
+            row.add(i + 1);                    // ordinal number
 
             row.add(converter(rules.get(i).getContent()));
             row.add(rules.get(i).getValue());
@@ -599,7 +605,7 @@ public class RuleManagement extends javax.swing.JFrame {
 
     private String converter(String content) {
         if (content.equalsIgnoreCase("QUESTION_NUMBER")) {
-            return "Số lượng câu hỏi cho mỗi trận đấu";
+            return "Số lượng câu hỏi trong mỗi trận đấu";
         } else if (content.equalsIgnoreCase("TIME_ANSWER")) {
             return "Thời gian trả lời cho mỗi câu hỏi";
         } else if (content.equalsIgnoreCase("POINT_PLUS")) {

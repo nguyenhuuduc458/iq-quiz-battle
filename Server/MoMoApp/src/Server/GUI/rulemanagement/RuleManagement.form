@@ -138,7 +138,7 @@
                       <Component id="ruleInfoPanel" max="32767" attributes="0"/>
                       <Group type="102" attributes="0">
                           <Component id="btnReturn" min="-2" max="-2" attributes="0"/>
-                          <EmptySpace min="0" pref="477" max="32767" attributes="0"/>
+                          <EmptySpace min="0" pref="488" max="32767" attributes="0"/>
                       </Group>
                       <Component id="ruleListPanel" max="32767" attributes="0"/>
                   </Group>
@@ -204,11 +204,11 @@
                               </Group>
                           </Group>
                           <Group type="102" alignment="0" attributes="0">
-                              <EmptySpace min="-2" pref="206" max="-2" attributes="0"/>
+                              <EmptySpace min="-2" pref="214" max="-2" attributes="0"/>
                               <Component id="btnSaveRules" min="-2" max="-2" attributes="0"/>
                           </Group>
                       </Group>
-                      <EmptySpace pref="38" max="32767" attributes="0"/>
+                      <EmptySpace max="32767" attributes="0"/>
                   </Group>
               </Group>
             </DimensionLayout>
@@ -224,17 +224,12 @@
                           </Group>
                       </Group>
                       <EmptySpace max="-2" attributes="0"/>
-                      <Group type="103" groupAlignment="0" attributes="0">
-                          <Component id="lblSecond" alignment="1" min="-2" max="-2" attributes="0"/>
-                          <Group type="102" attributes="0">
-                              <Group type="103" groupAlignment="3" attributes="0">
-                                  <Component id="cbTimeAnswer" alignment="3" min="-2" pref="26" max="-2" attributes="0"/>
-                                  <Component id="txtTimeAnswer" alignment="3" min="-2" max="-2" attributes="0"/>
-                              </Group>
-                              <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
-                          </Group>
+                      <Group type="103" groupAlignment="3" attributes="0">
+                          <Component id="cbTimeAnswer" alignment="3" min="-2" pref="26" max="-2" attributes="0"/>
+                          <Component id="txtTimeAnswer" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="lblSecond" alignment="3" min="-2" max="-2" attributes="0"/>
                       </Group>
-                      <EmptySpace max="-2" attributes="0"/>
+                      <EmptySpace max="32767" attributes="0"/>
                       <Group type="103" groupAlignment="3" attributes="0">
                           <Component id="txtPointPlus" alignment="3" min="-2" pref="30" max="-2" attributes="0"/>
                           <Component id="lblPointPlus" alignment="3" min="-2" max="-2" attributes="0"/>
@@ -253,7 +248,7 @@
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="14" style="1"/>
                 </Property>
-                <Property name="text" type="java.lang.String" value="1. S&#x1ed1; c&#xe2;u h&#x1ecf;i trong m&#x1ed7;i tr&#x1ead;n (QUESTION_NUMBER):"/>
+                <Property name="text" type="java.lang.String" value="1. S&#x1ed1; c&#xe2;u h&#x1ecf;i trong m&#x1ed7;i tr&#x1ead;n &#x111;&#x1ea5;u (QUESTION_NUMBER):"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JComboBox" name="cbQuestionNumber">

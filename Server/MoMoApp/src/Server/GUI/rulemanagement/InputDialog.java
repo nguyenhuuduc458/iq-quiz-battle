@@ -25,17 +25,7 @@ public class InputDialog extends JDialog{
         initComponents();
         customComponent();
     }
-
-    private void customComponent() {
-        this.setLocationRelativeTo(null);
-        this.setTitle("Thông báo");
-        lbltitle.setText(title);
-        this.setModal(true);
-    }
-    private int getValue() {
-        return this.value;
-    }
-
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -51,9 +41,10 @@ public class InputDialog extends JDialog{
         lbltitle = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Nhập số câu hỏi");
 
         txtInput.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        txtInput.setForeground(new java.awt.Color(204, 204, 204));
+        txtInput.setForeground(new java.awt.Color(0, 0, 0));
         txtInput.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         txtInput.setName(""); // NOI18N
 
@@ -81,11 +72,11 @@ public class InputDialog extends JDialog{
                         .addGap(25, 25, 25)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(lbltitle)
-                            .addComponent(txtInput, javax.swing.GroupLayout.PREFERRED_SIZE, 288, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addComponent(txtInput, javax.swing.GroupLayout.PREFERRED_SIZE, 300, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(118, 118, 118)
+                        .addGap(127, 127, 127)
                         .addComponent(btnConfirm)))
-                .addContainerGap(46, Short.MAX_VALUE))
+                .addContainerGap(34, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -112,10 +103,21 @@ public class InputDialog extends JDialog{
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+    
+    private void customComponent() {
+        this.setLocationRelativeTo(null);
+        lbltitle.setText(title);
+        this.setModal(true);
+    }
+    
+    private int getValue() {
+        return this.value;
+    }
 
     private void btnConfirmActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConfirmActionPerformed
         // TODO add your handling code here:
         String input = txtInput.getText().trim();
+        
         if(valideInputForDialog(input)) {
             InputDialog.value = Integer.parseInt(input);
             this.status = true;
@@ -125,16 +127,24 @@ public class InputDialog extends JDialog{
 
     private boolean valideInputForDialog(String input) {
         QuestionAndAnswerBUS service = new QuestionAndAnswerBUS();
+        
+        int numbersOfQuestion = service.getNumberQuestion();
+
         if (input.isEmpty()) {
-            JOptionPane.showMessageDialog(null, "Vui lòng nhập giá trị");
+            JOptionPane.showMessageDialog(null, "Vui lòng nhập giá trị.");
+            txtInput.requestFocus();
             return false;
         } else if (!InputChecker.isNumber(input)) {
-            JOptionPane.showMessageDialog(null, "Giá trị nhập phải là số nguyên");
+            JOptionPane.showMessageDialog(null, "Giá trị nhập phải là số nguyên.");
+            txtInput.requestFocus();
             return false;
-        } else if (Integer.parseInt(input) > service.getNumberQuestion()) {
-            JOptionPane.showMessageDialog(null, "Dữ liệu nhập vượt quá số lượng câu hỏi trong csdl");
+        } else if (Integer.parseInt(input) > numbersOfQuestion) {
+            JOptionPane.showMessageDialog(null, "Dữ liệu nhập vượt quá số lượng "
+                                                + "câu hỏi trong cơ sở dữ liệu (" + numbersOfQuestion + ").");
+            txtInput.requestFocus();
             return false;
         }
+        
         return true;
     }
 

@@ -519,8 +519,8 @@ public class IQTestForm extends javax.swing.JFrame {
             ImageIcon icon = new ImageIcon(bufferedImage);
             return icon;
         } catch (MalformedURLException ex) {
-            Logger.getLogger(tam.class.getName()).log(Level.SEVERE, null, ex);
-        } catch (IOException ex) {
+        } 
+        catch (IOException ex) {
             handleLostConnection();
         }
         return null;
