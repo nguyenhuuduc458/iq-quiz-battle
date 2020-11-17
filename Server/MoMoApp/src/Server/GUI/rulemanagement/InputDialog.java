@@ -14,10 +14,11 @@ import utils.Common.InputChecker;
  *
  * @author nguyen huu duc
  */
-public class InputDialog extends JDialog{
+public class InputDialog extends JDialog {
 
     /**
      * Creates new form InputDialog
+     *
      * @param title
      */
     public InputDialog(String title) {
@@ -25,7 +26,7 @@ public class InputDialog extends JDialog{
         initComponents();
         customComponent();
     }
-    
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -103,13 +104,13 @@ public class InputDialog extends JDialog{
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-    
+
     private void customComponent() {
         this.setLocationRelativeTo(null);
         lbltitle.setText(title);
         this.setModal(true);
     }
-    
+
     private int getValue() {
         return this.value;
     }
@@ -117,8 +118,8 @@ public class InputDialog extends JDialog{
     private void btnConfirmActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConfirmActionPerformed
         // TODO add your handling code here:
         String input = txtInput.getText().trim();
-        
-        if(valideInputForDialog(input)) {
+
+        if (valideInputForDialog(input)) {
             InputDialog.value = Integer.parseInt(input);
             this.status = true;
             this.dispose();
@@ -126,31 +127,37 @@ public class InputDialog extends JDialog{
     }//GEN-LAST:event_btnConfirmActionPerformed
 
     private boolean valideInputForDialog(String input) {
-        QuestionAndAnswerBUS service = new QuestionAndAnswerBUS();
-        
-        int numbersOfQuestion = service.getNumberQuestion();
+        try {
+            QuestionAndAnswerBUS service = new QuestionAndAnswerBUS();
 
-        if (input.isEmpty()) {
-            JOptionPane.showMessageDialog(null, "Vui lòng nhập giá trị.");
-            txtInput.requestFocus();
-            return false;
-        } else if (!InputChecker.isNumber(input)) {
-            JOptionPane.showMessageDialog(null, "Giá trị nhập phải là số nguyên.");
-            txtInput.requestFocus();
-            return false;
-        } else if (Integer.parseInt(input) > numbersOfQuestion) {
-            JOptionPane.showMessageDialog(null, "Dữ liệu nhập vượt quá số lượng "
-                                                + "câu hỏi trong cơ sở dữ liệu (" + numbersOfQuestion + ").");
-            txtInput.requestFocus();
+            int numbersOfQuestion = service.getNumberQuestion();
+
+            if (input.isEmpty()) {
+                JOptionPane.showMessageDialog(null, "Vui lòng nhập giá trị.");
+                txtInput.requestFocus();
+                return false;
+            } else if (!InputChecker.isNumber(input)) {
+                JOptionPane.showMessageDialog(null, "Giá trị nhập phải là số nguyên.");
+                txtInput.requestFocus();
+                return false;
+            } else if (Integer.parseInt(input) > numbersOfQuestion) {
+                JOptionPane.showMessageDialog(null, "Dữ liệu nhập vượt quá số lượng "
+                        + "câu hỏi trong cơ sở dữ liệu (" + numbersOfQuestion + ").");
+                txtInput.requestFocus();
+                return false;
+            }
+
+            return true;
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(null, "Giá trị nhập phải là số nguyên");
             return false;
         }
-        
-        return true;
     }
 
     public boolean isStatus() {
         return this.status;
     }
+
     /**
      * @param args the command line arguments
      */

@@ -107,6 +107,9 @@ public class MemberBUS {
         return memberDAO.getList();
     }
 
+    public int getTotalMember() {
+        return members.size();
+    }
     public void lockUser(MemberDTO memberDTO) {
         if(memberDTO == null) return;
         memberDAO.lockUser(memberDTO);

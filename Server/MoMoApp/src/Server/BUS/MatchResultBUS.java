@@ -10,7 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 import utils.DTO.MatchResultDTO;
 import utils.DTO.MemberDTO;
+import utils.Models.StatiscalMatchModel;
 import utils.Models.StatiscalWinChainModel;
+import utils.Models.StatiscalWinModel;
 
 /**
  *
@@ -37,7 +39,7 @@ public class MatchResultBUS {
         int maxChainWinOfUser = 0;
         String firstname = "";
         String lastname = "";
-       
+
         MemberBUS service = new MemberBUS();
         List<MemberDTO> members = service.getList();
         List<MatchResultDTO> matchResultOfUsers = dao.getList();
@@ -66,14 +68,22 @@ public class MatchResultBUS {
             }
 
         }
-        for(StatiscalWinChainModel model: tam) {
-            if(model.getWinChain() == maxChainWinOfUser) {
+        for (StatiscalWinChainModel model : tam) {
+            if (model.getWinChain() == maxChainWinOfUser) {
                 result.add(model);
             }
         }
         return result;
     }
 
+    public List<StatiscalMatchModel> findPlayerWithMaxMatchNumber() {
+        return dao.findPlayerWithMaxMatchNumber();
+    }
+    
+    public List<StatiscalWinModel> findPlayerWithMaxWinNumber() {
+        return dao.findPlayerWithMaxWinNumber();
+    }
+    
     public int findMaxChainOfWin(List<MatchResultDTO> results) {
         int max = 0;
         int chainWin = 0;

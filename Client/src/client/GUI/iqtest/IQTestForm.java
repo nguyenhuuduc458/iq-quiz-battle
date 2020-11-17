@@ -303,6 +303,7 @@ public class IQTestForm extends javax.swing.JFrame {
 
         lblCurrentQuestion.setHorizontalAlignment(SwingConstants.CENTER);
         
+        
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed

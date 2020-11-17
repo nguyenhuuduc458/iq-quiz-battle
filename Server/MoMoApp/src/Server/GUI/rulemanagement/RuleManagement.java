@@ -417,6 +417,25 @@ public class RuleManagement extends javax.swing.JFrame {
         for (int seconds = 10; seconds <= 60; seconds++) {
             cbTimeAnswer.addItem(String.valueOf(seconds));
         }
+
+        // Listen for changes in the text
+        txtPointPlus.getDocument().addDocumentListener(new DocumentListener() {
+            public void changedUpdate(DocumentEvent e) {
+                warn();
+            }
+
+            public void removeUpdate(DocumentEvent e) {
+                warn();
+            }
+
+            public void insertUpdate(DocumentEvent e) {
+                warn();
+            }
+
+            public void warn() {
+                isChange = true;
+            }
+        });
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -437,15 +456,24 @@ public class RuleManagement extends javax.swing.JFrame {
     }//GEN-LAST:event_topPanelMouseDragged
 
     private void btnSaveRulesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveRulesActionPerformed
-        RuleBUS service = new RuleBUS();
-        
-        boolean check = service.saveRuleInDB(rules);
-        
-        if (check) {
-            JOptionPane.showMessageDialog(null, "Cập nhật dữ liệu thành công!");
-            isChange = false;
-        } else {
-            JOptionPane.showMessageDialog(null, "Cập nhật dữ liệu không thành công.");
+
+        if (validateInput()) {
+            //update value into list
+            updateRuleInListByContent("POINT_PLUS", Integer.parseInt(txtPointPlus.getText()));
+
+            //reload table 
+            reloadData();
+
+            RuleBUS service = new RuleBUS();
+
+            boolean check = service.saveRuleInDB(rules);
+
+            if (check) {
+                JOptionPane.showMessageDialog(null, "Cập nhật dữ liệu thành công!");
+                isChange = false;
+            } else {
+                JOptionPane.showMessageDialog(null, "Cập nhật dữ liệu không thành công.");
+            }
         }
     }//GEN-LAST:event_btnSaveRulesActionPerformed
 
@@ -475,13 +503,15 @@ public class RuleManagement extends javax.swing.JFrame {
     private void lblEditQuestionICMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblEditQuestionICMouseClicked
         // TODO add your handling code here:
         InputDialog dialog = new InputDialog("Nhập số lượng câu hỏi cho mỗi trận đấu:");
-        
+
         dialog.setVisible(true);
-        
+
         if (dialog.isStatus()) {
 
             // add value into combobox
-            cbQuestionNumber.addItem(String.valueOf(InputDialog.value));
+            if (!isExistInCombobox(String.valueOf(InputDialog.value))) {
+                cbQuestionNumber.addItem(String.valueOf(InputDialog.value));
+            }
             cbQuestionNumber.setSelectedItem(String.valueOf(InputDialog.value));
 
             //update value into list
@@ -511,16 +541,18 @@ public class RuleManagement extends javax.swing.JFrame {
     private void cbQuestionNumberItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_cbQuestionNumberItemStateChanged
         if (evt.getStateChange() == ItemEvent.SELECTED) {
             int input = Integer.parseInt(cbQuestionNumber.getSelectedItem().toString());
-            
+
             QuestionAndAnswerBUS service = new QuestionAndAnswerBUS();
 
             int numbersOfQuestion = service.getNumberQuestion();
 
             if (numbersOfQuestion < input) {
                 JOptionPane.showMessageDialog(null, "Số lượng câu hỏi bạn vừa nhập vượt "
-                                                    + "quá trong cơ sở dữ liệu (" + numbersOfQuestion + ").");
-            } 
-            else {
+                        + "quá trong cơ sở dữ liệu (" + numbersOfQuestion + ").");
+
+                //set default value
+                cbQuestionNumber.setSelectedItem(getDefaultQuestionNumber());
+            } else {
 
                 //update value into list
                 updateRuleInListByContent("QUESTION_NUMBER", input);
@@ -566,7 +598,7 @@ public class RuleManagement extends javax.swing.JFrame {
         if (tblModel.getRowCount() > 0) {
             tblModel.setRowCount(0);
         }
-        
+
         for (int i = 0; i < rules.size(); i++) {
             Vector row = new Vector();
 
@@ -614,24 +646,48 @@ public class RuleManagement extends javax.swing.JFrame {
         return null;
     }
 
+    private boolean isExistInCombobox(String value) {
+        for (int i = 0; i < cbQuestionNumber.getItemCount(); i++) {
+            if (cbQuestionNumber.getItemAt(i).equalsIgnoreCase(value)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private boolean validateInput() {
+        try {
 
-        String pointPlus = txtPointPlus.getText();
+            String pointPlus = txtPointPlus.getText();
+            if (pointPlus.isEmpty()) {
+                JOptionPane.showMessageDialog(null, "Vui lòng nhập điểm không được để trống");
+                return false;
+            }
+            Integer.parseInt(pointPlus);
 
-        if (!InputChecker.isNumber(pointPlus)) {
-            JOptionPane.showMessageDialog(null, "Điểm không hợp lệ.");
+            if (!InputChecker.isNumber(pointPlus)) {
+                JOptionPane.showMessageDialog(null, "Điểm không hợp lệ.");
+                return false;
+            }
+            return true;
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(null, "Vui lòng nhâp điểm là số nguyên");
             return false;
         }
-
-        return true;
     }
 
     private void setDefaultValue() {
         String questionNum = tblModel.getValueAt(0, 3).toString();  // 3 - the value column
+        System.out.println(questionNum);
         String answerTime = tblModel.getValueAt(1, 3).toString();
         String pointPlus = tblModel.getValueAt(2, 3).toString();
 
-        cbQuestionNumber.setSelectedItem(questionNum);
+        if (!isExistInCombobox(questionNum)) {
+            cbQuestionNumber.addItem(questionNum);
+            cbQuestionNumber.setSelectedItem(questionNum);
+        } else {
+            cbQuestionNumber.setSelectedItem(questionNum);
+        }
         cbTimeAnswer.setSelectedItem(answerTime);
         txtPointPlus.setText(pointPlus);
     }
@@ -639,6 +695,15 @@ public class RuleManagement extends javax.swing.JFrame {
     public void exit() {
         this.dispose();
         new MainForm().setVisible(true);
+    }
+
+    public String getDefaultQuestionNumber() {
+        for (RuleDTO rule : rules) {
+            if (rule.getContent().equals("QUESTION_NUMBER")) {
+                return String.valueOf(rule.getValue());
+            }
+        }
+        return null;
     }
 
     /**
