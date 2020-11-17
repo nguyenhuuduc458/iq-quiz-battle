@@ -226,23 +226,24 @@ public class IQTestForm extends javax.swing.JFrame {
         mainPanelLayout.setHorizontalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(lblCountDownTimer, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
-                .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(mainPanelLayout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(txtYourAnswer))
-                    .addGroup(mainPanelLayout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(btnNextQuestion))
-                    .addComponent(panelQuestionAndAnswersImg, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap())
             .addComponent(lblCurrentQuestion, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(mainPanelLayout.createSequentialGroup()
-                .addContainerGap()
                 .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblYourAnswer)
-                    .addComponent(lblQuestionNumber, javax.swing.GroupLayout.PREFERRED_SIZE, 614, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(txtYourAnswer))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(btnNextQuestion))
+                    .addComponent(panelQuestionAndAnswersImg, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(mainPanelLayout.createSequentialGroup()
+                        .addContainerGap()
+                        .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(mainPanelLayout.createSequentialGroup()
+                                .addComponent(lblYourAnswer)
+                                .addGap(0, 495, Short.MAX_VALUE))
+                            .addComponent(lblQuestionNumber, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                .addContainerGap())
         );
         mainPanelLayout.setVerticalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -301,9 +302,7 @@ public class IQTestForm extends javax.swing.JFrame {
         lblQuestionAndAnswersImg.setHorizontalAlignment(SwingConstants.CENTER);
 
         lblCurrentQuestion.setHorizontalAlignment(SwingConstants.CENTER);
-
-        // user's selection
-//        hideLabel();
+        
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -342,6 +341,7 @@ public class IQTestForm extends javax.swing.JFrame {
 
             if (choice == JOptionPane.OK_OPTION) {
                 handleNextQuestion();
+                txtYourAnswer.setText("Nhập câu trả lời của bạn");
             }
         } else {
             handleNextQuestion();
@@ -484,7 +484,7 @@ public class IQTestForm extends javax.swing.JFrame {
             IQTestModel model = setOfIQTestQuestion.get(key);
 
             //set question
-            lblQuestionNumber.setText(model.getContent());
+            lblQuestionNumber.setText(String.format(html, 500, model.getContent()));
 
             //set image of question and answer
             lblQuestionAndAnswersImg.setText("");
@@ -596,14 +596,13 @@ public class IQTestForm extends javax.swing.JFrame {
     private int mouseX;
     private int mouseY;
     private Timer timer;
-    private ImageIcon questionImg;
-    private ButtonGroup rdBtnGroup;
     public static volatile int currentQuestion = 0;
     private ExecutorService loadquestion = Executors.newSingleThreadExecutor();
     private LinkedHashMap<String, IQTestModel> setOfIQTestQuestion = new LinkedHashMap<>();
     private int numberRightAnswer = 0;
     private static volatile String rightAnswer;
     private int totalQuestion = 0;
+    private String html = "<html><p style=\"width: %1spx;\">%1s</p></html>";
     // end of custom variables
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

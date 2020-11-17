@@ -133,9 +133,10 @@
         <DimensionLayout dim="0">
           <Group type="103" groupAlignment="0" attributes="0">
               <Component id="lblCountDownTimer" alignment="0" max="32767" attributes="0"/>
-              <Group type="102" alignment="1" attributes="0">
-                  <Group type="103" groupAlignment="1" attributes="0">
-                      <Group type="102" attributes="0">
+              <Component id="lblCurrentQuestion" alignment="0" max="32767" attributes="0"/>
+              <Group type="102" attributes="0">
+                  <Group type="103" groupAlignment="0" attributes="0">
+                      <Group type="102" alignment="1" attributes="0">
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="txtYourAnswer" max="32767" attributes="0"/>
                       </Group>
@@ -144,17 +145,18 @@
                           <Component id="btnNextQuestion" min="-2" max="-2" attributes="0"/>
                       </Group>
                       <Component id="panelQuestionAndAnswersImg" alignment="0" max="32767" attributes="0"/>
+                      <Group type="102" attributes="0">
+                          <EmptySpace max="-2" attributes="0"/>
+                          <Group type="103" groupAlignment="0" attributes="0">
+                              <Group type="102" attributes="0">
+                                  <Component id="lblYourAnswer" min="-2" max="-2" attributes="0"/>
+                                  <EmptySpace min="0" pref="495" max="32767" attributes="0"/>
+                              </Group>
+                              <Component id="lblQuestionNumber" max="32767" attributes="0"/>
+                          </Group>
+                      </Group>
                   </Group>
                   <EmptySpace max="-2" attributes="0"/>
-              </Group>
-              <Component id="lblCurrentQuestion" alignment="0" max="32767" attributes="0"/>
-              <Group type="102" attributes="0">
-                  <EmptySpace max="-2" attributes="0"/>
-                  <Group type="103" groupAlignment="0" attributes="0">
-                      <Component id="lblYourAnswer" alignment="0" min="-2" max="-2" attributes="0"/>
-                      <Component id="lblQuestionNumber" alignment="0" min="-2" pref="614" max="-2" attributes="0"/>
-                  </Group>
-                  <EmptySpace max="32767" attributes="0"/>
               </Group>
           </Group>
         </DimensionLayout>

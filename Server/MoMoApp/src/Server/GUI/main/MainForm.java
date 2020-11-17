@@ -6,6 +6,7 @@
 package Server.GUI.main;
 
 import Server.GUI.questionmanagement.QuestionManagementForm;
+import Server.GUI.rulemanagement.RuleManagement;
 import Server.GUI.usermanagement.UserManagementForm;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -70,11 +71,6 @@ public class MainForm extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Quản trị viên");
         setUndecorated(true);
-        addWindowListener(new java.awt.event.WindowAdapter() {
-            public void windowOpened(java.awt.event.WindowEvent evt) {
-                formWindowOpened(evt);
-            }
-        });
 
         topPanel.setBackground(new java.awt.Color(255, 255, 255));
         topPanel.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
@@ -218,9 +214,9 @@ public class MainForm extends javax.swing.JFrame {
                 .addComponent(btnUserStatistic, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(50, 50, 50)
                 .addComponent(btnRuleManagement, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(lblImageLoading)
-                .addContainerGap())
+                .addGap(18, 18, 18))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -289,20 +285,6 @@ public class MainForm extends javax.swing.JFrame {
         new QuestionManagementForm().setVisible(true);
     }//GEN-LAST:event_btnQuestionManagementActionPerformed
 
-    public void sendMessage(BufferedWriter send, String message) throws IOException {
-//        System.out.println("vo send");
-//        String encryptData = new TripleDES().encrypt(message);
-//        send.write(encryptData);
-//        send.newLine();
-//        send.flush();
-
-    }
-
-    public void receiveMessage(BufferedReader receive) throws IOException {
-//        lblImageLoading.setVisible(false);
-//        switchForm();
-    }
-
     private void topPanelMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_topPanelMousePressed
         mouseX = evt.getX();
         mouseY = evt.getY();
@@ -317,12 +299,9 @@ public class MainForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnUserStatisticActionPerformed
 
     private void btnRuleManagementActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRuleManagementActionPerformed
-        
+        this.dispose();
+        new RuleManagement().setVisible(true);
     }//GEN-LAST:event_btnRuleManagementActionPerformed
-
-    private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
-        
-    }//GEN-LAST:event_formWindowOpened
 
     private void btnUserManagementActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUserManagementActionPerformed
         showLoading();
@@ -332,11 +311,6 @@ public class MainForm extends javax.swing.JFrame {
 
     private void showLoading() {
         lblImageLoading.setVisible(true);
-    }
-
-    private void saveStream(BufferedReader receive, BufferedWriter send) {
-//        this.receive = receive;
-//        this.send = send;
     }
 
     /**
