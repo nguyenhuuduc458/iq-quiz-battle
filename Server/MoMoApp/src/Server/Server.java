@@ -27,7 +27,7 @@ public class Server {
                 } catch (InterruptedException ex) {
                     Logger.getLogger(Server.class.getName()).log(Level.SEVERE, null, ex);
                 }
-                System.out.println(ONLINE_USER);
+//                System.out.println(ONLINE_USER);
                 ONLINE_USER = ServerMsgProcessor.SESSION_POOL.size();
             }
         }).start();
@@ -35,7 +35,11 @@ public class Server {
     
     
     public static void main(String[] args) throws IOException {
-        new ServerMsgProcessor().start();
+        ServerMsgProcessor msg = new ServerMsgProcessor();
+        msg.start();
+        new Server().getOnlineUsersList();
+        
+        
     }
 
  }

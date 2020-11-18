@@ -525,11 +525,17 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     }
 
     public void handleLostConnect() {
-        JOptionPane.showMessageDialog(null, "Mất kết nối internet phiên đăng nhập đã hết hạn vui lòng đăng nhập lại");
-        ClientManager.getInstance().closeConnection();
-        service.shutdownNow();
-        this.dispose();
-        new LoginForm().setVisible(true);
+        try {
+            JOptionPane.showMessageDialog(null, "Mất kết nối internet phiên đăng nhập đã hết hạn vui lòng đăng nhập lại");
+            ClientManager.getInstance().closeConnection();
+            service.shutdownNow();
+            this.dispose();
+            new LoginForm().setVisible(true);
+        } catch (Exception e) {
+            service.shutdownNow();
+            this.dispose();
+            new LoginForm().setVisible(true);
+        }
     }
 
     /**

@@ -38,7 +38,7 @@ import utils.Models.UserDetailModel;
  *
  * @author mvhix
  */
-public class UserDetailForm extends javax.swing.JFrame implements CheckInternetConnection{
+public class UserDetailForm extends javax.swing.JFrame implements CheckInternetConnection {
 
     /**
      * Creates new form UserDetailForm
@@ -359,15 +359,13 @@ public class UserDetailForm extends javax.swing.JFrame implements CheckInternetC
             JOptionPane.showMessageDialog(null, "Vui lòng kiểm tra lại kết nối internet");
         } catch (IOException e) {
             JOptionPane.showMessageDialog(null, "Không có kết nối internet");
-            while(!haveInternet) {if(haveInternet) break;}
-            requestLoadUserDetail();
-            System.out.println(e.getMessage());
+            this.dispose();
         } catch (NullPointerException e) {
             // do nothing 
         }
     }
 
-    private void loadData(String data) {
+    private void loadData(String data) { 
 
         Gson gson = new Gson();
         UserDetailModel model = gson.fromJson(data, UserDetailModel.class);
@@ -405,25 +403,16 @@ public class UserDetailForm extends javax.swing.JFrame implements CheckInternetC
 
     @Override
     public void checkInternet() {
-       
+
         service.execute(new Runnable() {
 
             @Override
             public void run() {
-                while (true) {
-                    try {
-                        WaitingRoomForm.send.write("0");
-                        WaitingRoomForm.send.newLine();
-                        WaitingRoomForm.send.flush();
-                        haveInternet = true;
-                    } catch (IOException ex) {
-                        haveInternet = false;
-                    }
-                    try {
-                        Thread.sleep(2000);
-                    } catch (InterruptedException ex) {
-                        Logger.getLogger(ParingForm.class.getName()).log(Level.SEVERE, null, ex);
-                    }
+                try {
+                    WaitingRoomForm.send.write("0");
+                    WaitingRoomForm.send.newLine();
+                    WaitingRoomForm.send.flush();
+                } catch (IOException ex) {
                 }
             }
         });
@@ -447,7 +436,8 @@ public class UserDetailForm extends javax.swing.JFrame implements CheckInternetC
     private DefaultTableModel tblModel;
     private TableRowSorter<TableModel> rowSorter;
     private volatile boolean haveInternet = false;
-    private volatile ExecutorService service = Executors.newCachedThreadPool();;
+    private volatile ExecutorService service = Executors.newCachedThreadPool();
+    ;
     
     // end of custom variables
 

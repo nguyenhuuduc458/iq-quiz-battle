@@ -10,6 +10,7 @@ import Server.BUS.MemberBUS;
 import Server.BUS.RuleBUS;
 import Server.GUI.main.MainForm;
 import Server.Server;
+import Server.ServerMsgProcessor;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import java.awt.event.ItemEvent;

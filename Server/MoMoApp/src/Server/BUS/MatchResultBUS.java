@@ -64,7 +64,6 @@ public class MatchResultBUS {
                 firstname = member.getFirstname();
                 lastname = member.getLastname();
                 maxChainWinOfUser = chainWinOfUser;
-                System.out.println(firstname + lastname);
                 StatiscalWinChainModel model = new StatiscalWinChainModel(firstname, lastname, maxChainWinOfUser);
                 tam.add(model);
             }
