@@ -5,8 +5,11 @@
  */
 package Server.GUI.userstatistic;
 
+import Server.BUS.MatchResultBUS;
+import Server.BUS.MemberBUS;
 import Server.BUS.RuleBUS;
 import Server.GUI.main.MainForm;
+import Server.Server;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import java.awt.event.ItemEvent;
@@ -49,6 +52,9 @@ import utils.Interfaces.Request;
 import utils.Models.RankingModel;
 import utils.Models.RequestModel;
 import utils.Models.ResponseModel;
+import utils.Models.StatiscalMatchModel;
+import utils.Models.StatiscalWinChainModel;
+import utils.Models.StatiscalWinModel;
 
 /**
  *
@@ -449,7 +455,7 @@ public class UserStatistic extends javax.swing.JFrame {
         tblMostWinMatches.getColumnModel().getColumn(0).setPreferredWidth(50);
 
         centerCellsForTable(tblMostWinMatches);
-        
+
         // user whose longest winning streak
         tblLongestWiningStreakModel = new DefaultTableModel(new String[]{"Số thứ tự", "Họ", "Tên",
             "Chuỗi thắng dài nhất"}, 0) {
@@ -468,7 +474,7 @@ public class UserStatistic extends javax.swing.JFrame {
         tblLongestWiningStreak.getColumnModel().getColumn(0).setPreferredWidth(50);
 
         centerCellsForTable(tblLongestWiningStreak);
-        
+
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -489,11 +495,14 @@ public class UserStatistic extends javax.swing.JFrame {
     }//GEN-LAST:event_topPanelMouseDragged
 
     private void btnReloadActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReloadActionPerformed
-       
+        //reset table
+        resetTable();
+        
+        loadData();
     }//GEN-LAST:event_btnReloadActionPerformed
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
-        //loadData();
+        loadData();
     }//GEN-LAST:event_formWindowOpened
 
     private void btnReturnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReturnActionPerformed
@@ -501,56 +510,89 @@ public class UserStatistic extends javax.swing.JFrame {
     }//GEN-LAST:event_btnReturnActionPerformed
 
     private void loadData() {
-//        RuleBUS ruleBUS = new RuleBUS();
-//
-//        List<RuleDTO> ruleList = ruleBUS.getList();
-//
-//        for (int i = 0; i < ruleList.size(); i++) {
-//            Vector row = new Vector();
-//
-//            row.add(ruleList.get(i).getId());     // rule id
-//            row.add(i + 1);     // ordinal number
-//
-//            row.add(converter(ruleList.get(i).getContent()));
-//            row.add(ruleList.get(i).getValue());
-//
-//            tblModel.addRow(row);
-//
-//            rules.add(new RuleDTO(ruleList.get(i).getId(), ruleList.get(i).getContent(), ruleList.get(i).getValue()));
-//        }
-//
-//        tblMostMatches.setModel(tblModel);
-//
-//        // set row sorter
-//        rowSorter = new TableRowSorter<TableModel>(tblMostMatches.getModel());
-//        rowSorter.setComparator(1, Comparator.naturalOrder());
-//        rowSorter.setComparator(3, Comparator.naturalOrder());
+        // thông tin chung
+        MemberBUS memberBUS = new MemberBUS();
+        int totalUser = memberBUS.getTotalMember();
+        int onlineUser = Server.ONLINE_USER;
+        txtTotalUsers.setText(String.valueOf(totalUser));
+        txtOnlineUsers.setText(String.valueOf(onlineUser));
+
+        //Bảng thống kê người chơi tham gia nhiều trận nhất
+        List<StatiscalMatchModel> matchModels = matchResultBUS.findPlayerWithMaxMatchNumber();
+        for (int i = 0; i < matchModels.size(); i++) {
+            Vector row = new Vector();
+            row.add(i + 1);     // ordinal number
+
+            row.add(matchModels.get(i).getFirstname());
+            row.add(matchModels.get(i).getLastname());
+            row.add(matchModels.get(i).getMatchnumber());
+
+            tblMostMachesModel.addRow(row);
+        }
+
+        tblMostMatches.setModel(tblMostMachesModel);
+
+        // set row sorter
+        rowMostMatchesSorter = new TableRowSorter<TableModel>(tblMostMatches.getModel());
+        rowMostMatchesSorter.setComparator(1, Comparator.naturalOrder());
+        rowMostMatchesSorter.setComparator(3, Comparator.naturalOrder());
+
+        //Bảng thống kê người chơi tham gia nhiều trận nhất
+        List<StatiscalWinModel> winModels = matchResultBUS.findPlayerWithMaxWinNumber();
+        for (int i = 0; i < matchModels.size(); i++) {
+            Vector row = new Vector();
+            row.add(i + 1);     // ordinal number
+
+            row.add(winModels.get(i).getFirstname());
+            row.add(winModels.get(i).getLastname());
+            row.add(winModels.get(i).getAccumulate_point());
+            row.add(winModels.get(i).getNumberOfWin());
+
+            tblMostWinMachesModel.addRow(row);
+        }
+
+        tblMostWinMatches.setModel(tblMostWinMachesModel);
+
+        // set row sorter
+        rowMostWinMatchesSorter = new TableRowSorter<TableModel>(tblMostWinMatches.getModel());
+        rowMostWinMatchesSorter.setComparator(1, Comparator.naturalOrder());
+        rowMostWinMatchesSorter.setComparator(3, Comparator.naturalOrder());
+
+        //Bảng thống kê người chơi có chuỗi thắng dài nhất
+        List<StatiscalWinChainModel> winChainModels = matchResultBUS.findUserHaveMaxChainOfWin();
+        for (int i = 0; i < winChainModels.size(); i++) {
+            Vector row = new Vector();
+            row.add(i + 1);     // ordinal number
+
+            row.add(winChainModels.get(i).getFirstname());
+            row.add(winChainModels.get(i).getLastname());
+            row.add(winChainModels.get(i).getWinChain());
+
+            tblLongestWiningStreakModel.addRow(row);
+        }
+
+        tblLongestWiningStreak.setModel(tblLongestWiningStreakModel);
+
+        // set row sorter
+        rowLongestWiningStreakSorter = new TableRowSorter<TableModel>(tblLongestWiningStreak.getModel());
+        rowLongestWiningStreakSorter.setComparator(1, Comparator.naturalOrder());
+        rowLongestWiningStreakSorter.setComparator(3, Comparator.naturalOrder());
+
     }
 
-    private void reloadData() {
-        // reset table datas
-//        if (tblModel.getRowCount() > 0) {
-//            tblModel.setRowCount(0);
-//        }
-//        
-//        for (int i = 0; i < rules.size(); i++) {
-//            Vector row = new Vector();
-//
-//            row.add(rules.get(i).getId());     // rule id
-//            row.add(i + 1);                    // ordinal number
-//
-//            row.add(converter(rules.get(i).getContent()));
-//            row.add(rules.get(i).getValue());
-//
-//            tblModel.addRow(row);
-//        }
-//
-//        tblMostMatches.setModel(tblModel);
-//
-//        // set row sorter
-//        rowSorter = new TableRowSorter<TableModel>(tblMostMatches.getModel());
-//        rowSorter.setComparator(1, Comparator.naturalOrder());
-//        rowSorter.setComparator(3, Comparator.naturalOrder());
+    private void resetTable() {
+        if (tblLongestWiningStreakModel.getRowCount() > 0) {
+            tblLongestWiningStreakModel.setRowCount(0);
+        }
+        
+        if (tblMostMachesModel.getRowCount() > 0) {
+            tblMostMachesModel.setRowCount(0);
+        }
+        
+        if (tblMostWinMachesModel.getRowCount() > 0) {
+            tblMostWinMachesModel.setRowCount(0);
+        }
+
     }
 
     public void exit() {
@@ -569,7 +611,7 @@ public class UserStatistic extends javax.swing.JFrame {
             table.getColumnModel().getColumn(columnIndex).setCellRenderer(cellRenderer);
         }
     }
-    
+
     /**
      * @param args the command line arguments
      */
@@ -592,6 +634,7 @@ public class UserStatistic extends javax.swing.JFrame {
     private TableRowSorter<TableModel> rowMostMatchesSorter;
     private TableRowSorter<TableModel> rowMostWinMatchesSorter;
     private TableRowSorter<TableModel> rowLongestWiningStreakSorter;
+    private MatchResultBUS matchResultBUS = new MatchResultBUS();
     // end of custom variables
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -42,7 +42,7 @@ public class MatchResultBUS {
 
         MemberBUS service = new MemberBUS();
         List<MemberDTO> members = service.getList();
-        List<MatchResultDTO> matchResultOfUsers = dao.getList();
+        List<MatchResultDTO> matchResultOfUsers = getList();
 
         List<StatiscalWinChainModel> tam = new ArrayList<>();
         List<StatiscalWinChainModel> result = new ArrayList<>();
@@ -56,18 +56,21 @@ public class MatchResultBUS {
                     matchResultOfEachUsers.add(matchResult);
                 }
             }
-
+            
+            
             //count win result of each user
-            int chainWinOfUser = findMaxChainOfWin(matchResultOfUsers);
+            int chainWinOfUser = findMaxChainOfWin(matchResultOfEachUsers);
             if (chainWinOfUser >= maxChainWinOfUser) {
                 firstname = member.getFirstname();
                 lastname = member.getLastname();
                 maxChainWinOfUser = chainWinOfUser;
+                System.out.println(firstname + lastname);
                 StatiscalWinChainModel model = new StatiscalWinChainModel(firstname, lastname, maxChainWinOfUser);
                 tam.add(model);
             }
-
+            
         }
+        
         for (StatiscalWinChainModel model : tam) {
             if (model.getWinChain() == maxChainWinOfUser) {
                 result.add(model);
@@ -93,10 +96,11 @@ public class MatchResultBUS {
             } else {
                 chainWin = 0;
             }
-            if (chainWin >= max) {
+            if (max <= chainWin) {
                 max = chainWin;
             }
         }
+        System.out.println("Chuoi thang dai nhat " + max);
         return max;
     }
 
@@ -106,5 +110,10 @@ public class MatchResultBUS {
         } catch (Exception e) {
             return null;
         }
+    }
+    
+    public static void main(String[] args) {
+        List<MatchResultDTO> list = new MatchResultBUS().getList();
+        
     }
 }

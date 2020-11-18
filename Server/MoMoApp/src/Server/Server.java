@@ -27,6 +27,7 @@ public class Server {
                 } catch (InterruptedException ex) {
                     Logger.getLogger(Server.class.getName()).log(Level.SEVERE, null, ex);
                 }
+                System.out.println(ONLINE_USER);
                 ONLINE_USER = ServerMsgProcessor.SESSION_POOL.size();
             }
         }).start();
