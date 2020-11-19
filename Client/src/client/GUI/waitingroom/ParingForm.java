@@ -5,10 +5,8 @@
  */
 package client.GUI.waitingroom;
 
-import client.GUI.main.LoginForm;
+import client.GUI.iqtest.IQTestForm;
 import client.GUI.matchingroom.MatchingRoomForm;
-import client.Socket.CheckInternetConnection;
-import client.Socket.ClientManager;
 import com.google.gson.Gson;
 import java.awt.event.ActionEvent;
 import java.awt.event.WindowAdapter;
@@ -16,9 +14,9 @@ import java.awt.event.WindowEvent;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
-import java.net.ConnectException;
-import java.net.UnknownHostException;
-import java.util.Timer;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.net.URLConnection;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
@@ -27,7 +25,6 @@ import javax.swing.AbstractAction;
 import javax.swing.JDialog;
 
 import javax.swing.JOptionPane;
-import javax.swing.WindowConstants;
 
 import utils.Common.CountDownTimer;
 import utils.DTO.MemberDTO;
@@ -42,14 +39,12 @@ import utils.Models.ResponseModel;
  *
  * @author mvhix
  */
-public class ParingForm extends javax.swing.JFrame implements CheckInternetConnection {
+public class ParingForm extends javax.swing.JFrame {
 
     volatile boolean isPaired = false;
     volatile boolean timeUp = false;
-    // Thông tin của đối thủ
     private MemberDTO competitor;
 
-// Thông tin của người chơi được lưu ở form Waiting for room
     /**
      * Creates new form Demo
      */
@@ -127,9 +122,9 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
         countDownTimer();
-        
+
         //auto check internet 
-        checkInternet();
+        checkInternetAndConnect();
     }//GEN-LAST:event_formWindowOpened
 
     private void customInitComponents() {
@@ -156,7 +151,7 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
                     } catch (NullPointerException ex) {
 
                     }
-                    countDownExecutorService.shutdownNow();
+                    exit();
                 }
             }
 
@@ -228,6 +223,7 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
         ResponseModel response = new Gson().fromJson(decryptData, ResponseModel.class);
         if (response.getType().equals(Request.PAIRING)) {
             if (response.isStatus()) {
+                isSwitchForm = true;
                 isPaired = true;
                 this.competitor = new Gson().fromJson(response.getData(), MemberDTO.class);
                 showOpponentInfo(competitor);
@@ -265,8 +261,8 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
                 "Thông báo", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
 
         if (choice == JOptionPane.YES_OPTION) {
-            JOptionPane.showMessageDialog(null, options[0]);
-            this.dispose();
+            exit();
+            new IQTestForm().setVisible(true);
         } else {
             exit();
         }
@@ -274,6 +270,7 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
 
     // show opponent's info (full name) if an opponent is paired with you
     private void showOpponentInfo(MemberDTO member) {
+        isSwitchForm = true;
         String opponentName = member.getFullName();
         final JOptionPane optionPane = new JOptionPane("Bạn được ghép cặp với: " + opponentName, JOptionPane.DEFAULT_OPTION, JOptionPane.DEFAULT_OPTION, null, new Object[]{}, null);
 
@@ -300,42 +297,68 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
 
     }
 
-    @Override
-    public void checkInternet() {
-        executorCheckInternet = Executors.newCachedThreadPool();
-        executorCheckInternet.execute(new Runnable() {
-
-            @Override
-            public void run() {
-                while (true) {
-                    try {
-                        WaitingRoomForm.send.write("0");
-                        WaitingRoomForm.send.newLine();
-                        WaitingRoomForm.send.flush();
-                        haveInternet = true;
-                    } catch (IOException ex) {
-                        haveInternet = false;
-                        JOptionPane.showMessageDialog(null, "Không có kết nối internet");
-                        break;
-                    }
-                    try {
-                        Thread.sleep(2000);
-                    } catch (InterruptedException ex) {
-                        Logger.getLogger(ParingForm.class.getName()).log(Level.SEVERE, null, ex);
-                    }
+    public void checkInternetAndConnect() {
+        System.out.println("Open check internet trong pairing form");
+        new Thread(() -> {
+            while (!isSwitchForm) {
+                System.out.println("Van dang check internet trong pairing form ");
+                if (isSwitchForm) {
+                    System.out.println("Close check internet trong pairing form");
+                    break;
                 }
-                exit();
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ex) {
+                    Logger.getLogger(WaitingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                 if (isSwitchForm) {
+                    System.out.println("Close check internet trong pairing form");
+                    break;
+                }
+                if(!CheckInternet()) {
+                    break;
+                }
+                try {
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
+                } catch (IOException ex) {
+                    break;
+                }
             }
+        }).start();
+    }
 
-        });
+     private boolean CheckInternet() {
+        try {
+            URL url = new URL("http://www.google.com");
+            URLConnection connection = url.openConnection();
+            connection.connect();
+            return true;
+        } catch (MalformedURLException e) {
+            System.out.println("Internet is not connected");
+            handleLostConnect();
+            return false;
+        } catch (IOException e) {
+            System.out.println("Internet is not connected");
+            handleLostConnect();
+            return false;
+        }
+    }
 
+    private void handleLostConnect() {
+        try {
+            timeUp = true;
+            JOptionPane.showMessageDialog(null, "Mất kết nối internet");
+            exit();
+        } catch (Exception e) {
+
+        }
     }
 
     public void exit() {
-        countDownExecutorService.shutdownNow();
-        this.dispose();
+        countDownExecutorService.shutdown();
         timeUp = true;
-//        executorCheckInternet.shutdownNow();
+        isSwitchForm = true;
+        this.dispose();
         new WaitingRoomForm().setVisible(true);
     }
 
@@ -356,9 +379,9 @@ public class ParingForm extends javax.swing.JFrame implements CheckInternetConne
     private int mouseX;
     private int mouseY;
     private MemberDTO member;
-    private ExecutorService executorCheckInternet;
-    private volatile boolean haveInternet = false;
+    private volatile boolean isSwitchForm = false;
     private ExecutorService countDownExecutorService = Executors.newFixedThreadPool(2);
+
     // end of custom variables
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

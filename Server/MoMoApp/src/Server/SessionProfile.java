@@ -67,7 +67,6 @@ public class SessionProfile implements Runnable {
     @Override
     public void run() {
         try {
-//            socket.setKeepAlive(true);
             socket.setTcpNoDelay(true);
 
             receive = new BufferedReader(new InputStreamReader(socket.getInputStream()));
@@ -82,7 +81,7 @@ public class SessionProfile implements Runnable {
             dispatcher(decryptData);
 
         } catch (IOException e) {
-            e.printStackTrace();
+            System.out.println("Server run: " + e.getMessage());
         }
     }
 
@@ -100,6 +99,8 @@ public class SessionProfile implements Runnable {
 
                         try {
                             // encrypt data receive from client
+                            this.socket.setSoTimeout(5 * 1000);
+
                             String encryptData = receive.readLine();
 
                             if (encryptData == null) {
@@ -138,7 +139,6 @@ public class SessionProfile implements Runnable {
                                     break;
                                 case TEST_IQ:
                                     handleTestIQ();
-                                    System.out.println("nhan test iq");
                                     break;
                                 case SAVE_IQ_POINT:
                                     updateInfo(rq.getData());
@@ -157,7 +157,7 @@ public class SessionProfile implements Runnable {
                                     handleLogout();
                                     break;
                                 default:
-                                    System.out.println("Unkown request");
+//                                    System.out.println("Check internet request");
                             }
                             if (rq.getType().equals(Request.LOGOUT)) {
                                 break;
@@ -165,20 +165,14 @@ public class SessionProfile implements Runnable {
 
                         } catch (SocketTimeoutException e) {
                             // check whether user lost internet connection
-                            if (isConnected()) {
-                                System.out.println("Vo timeout con song");
-                            } else {
-                                handleLostConnect();
-                                handleLogout();
-                            }
-                        } catch (SocketException e) {
-                            System.out.println("vo day ");
+                            System.out.println("SocketTimeout");
                             handleLostConnect();
-
-                            // logout for user when user login
-                            if (member != null) {
-                                handleLogout();
-                            }
+                            handleLogout();
+                            break;
+                        } catch (SocketException e) {
+                            System.out.println("SocketException");
+                            handleLostConnect();
+                            handleLogout();
                             break;
                         } catch (IOException e) {
                             handleLostConnect();
@@ -198,8 +192,11 @@ public class SessionProfile implements Runnable {
             case REGISTER:
                 handleRegister(requestModel.getData());
                 break;
+            case GET_ONLINE_USER: 
+                handleGetOnlineUser();
+                break;
             default:
-                System.out.println("Unknown request");
+                System.out.println("STILL_ALIVE");
         }
 
     }
@@ -253,7 +250,6 @@ public class SessionProfile implements Runnable {
 
     // tải từng câu hỏi lên cho người chơi
     public QuestionModel loadNewQuestion(int position) {
-//        System.out.println("Số lượng câu hỏi trong luồng của user: " + member.getFullName() + " là: " + setOfQuestions.size());
         try {
             int flag = 0;
             for (QuestionDTO question : setOfQuestions.keySet()) {
@@ -279,57 +275,44 @@ public class SessionProfile implements Runnable {
 
     // lưu bộ câu hỏi trong luồng của từng user
     public void createSetOfQuestion(LinkedHashMap<QuestionDTO, List<AnswerDTO>> setOfQuestions) {
-//        System.out.println("============ Bộ câu hỏi trong luồng của user: " + member.getFullName() + " ==============");
         this.setOfQuestions = setOfQuestions;
-//        for (QuestionDTO key : setOfQuestions.keySet()) {
-//            System.out.println(key.getContent());
-//            System.out.println("Answer 1: " + setOfQuestions.get(key).get(0).getContent() + " status: " + setOfQuestions.get(key).get(0).isIsTrue());
-//            System.out.println("Answer 2: " + setOfQuestions.get(key).get(1).getContent() + " status: " + setOfQuestions.get(key).get(1).isIsTrue());
-//            System.out.println("Answer 3: " + setOfQuestions.get(key).get(2).getContent() + " status: " + setOfQuestions.get(key).get(2).isIsTrue());
-//            System.out.println("Answer 4: " + setOfQuestions.get(key).get(3).getContent() + " status: " + setOfQuestions.get(key).get(3).isIsTrue());
-//        }
     }
 
-    /**
-     * Update Info of undefine_user when login successfully;
-     */
     public void updateInfo(String data) {
         if (data != null) {
             setMember(new Gson().fromJson(data, MemberDTO.class));
         }
     }
 
-    public void sendHeartBeat() {
-        try {
-//            send.write("Send check");
-//            send.newLine();
-//            send.flush();
-            socket.setKeepAlive(true);
-            socket.sendUrgentData(0xff);
-            socket.setOOBInline(true);
-            
-//            sendMessage(new ResponseModel(Request.CHECK_CONNECTION, true, "CheckConnect"));
-            System.out.println("Send check");
-        } catch (IOException e) {
-            handleLostConnect();
-
-            //remove user when pairing request and internet going off
-            serverProcessor.PENDING_QUEUE.remove(member.getId());
-        }
-    }
-
-    public boolean isConnected() {
-        boolean isAlive = false;
-        try {
-            socket.sendUrgentData(0xff);
-            socket.setOOBInline(true);
-            isAlive = true;
-        } catch (IOException e) {
-            isAlive = false;
-        }
-        return isAlive;
-    }
-
+//    public void sendHeartBeat() {
+//        try {
+////            send.write("Send check");
+////            send.newLine();
+////            send.flush();
+//            socket.setKeepAlive(true);
+//            socket.sendUrgentData(0xff);
+//            socket.setOOBInline(true);
+//
+////            sendMessage(new ResponseModel(Request.CHECK_CONNECTION, true, "CheckConnect"));
+//            System.out.println("Send check");
+//        } catch (IOException e) {
+//            handleLostConnect();
+//
+//            //remove user when pairing request and internet going off
+//            serverProcessor.PENDING_QUEUE.remove(member.getId());
+//        }
+//    }
+//    public boolean isConnected() {
+//        boolean isAlive = false;
+//        try {
+//            socket.sendUrgentData(0xff);
+//            socket.setOOBInline(true);
+//            isAlive = true;
+//        } catch (IOException e) {
+//            isAlive = false;
+//        }
+//        return isAlive;
+//    }
     public void handleLostConnect() {
         if (isPlaying) {
             int currentPoint = resultDTO.getTotal_point();
@@ -337,10 +320,9 @@ public class SessionProfile implements Runnable {
             handleGiveUp();
             System.out.println("Member: " + member.getFullName() + " lost internet connection and still playing");
         } else if (isParing) {
-            ServerMsgProcessor.PENDING_QUEUE.remove(member.getId());
-            System.out.println("Remove member when pairing: " + ServerMsgProcessor.PENDING_QUEUE.size());
+            serverProcessor.removeUserFromPending(member.getId());
         } else {
-            System.out.println("Member: " + member.getFullName() + " lost internet connection and not playing ");
+            System.out.println("Member: " + member.getFullName() + " lost internet connection, not playing and not pairing");
         }
     }
 
@@ -350,7 +332,6 @@ public class SessionProfile implements Runnable {
     }
 
     public void handleStopPairing(String data) {
-//        ServerMsgProcessor.PENDING_QUEUE.remove(data); // data: user id
         for (String key : ServerMsgProcessor.PENDING_QUEUE) {
             if (key.equals(data)) {
                 ServerMsgProcessor.PENDING_QUEUE.remove(key);
@@ -492,8 +473,9 @@ public class SessionProfile implements Runnable {
         double winRate;
         double lossRate;
         if (totalMatch != 0) {
-            winRate = (win * 100) / totalMatch;
-            lossRate = (loss * 100) / totalMatch;
+            winRate = Math.round((win * 100) * 1.0 / totalMatch);
+            lossRate = Math.round((loss * 100) * 1.0 / totalMatch);
+            
         } else {
             winRate = lossRate = 50;
         }
@@ -614,6 +596,15 @@ public class SessionProfile implements Runnable {
             System.out.println("Error closing: " + ex.getMessage());
         } catch (NullPointerException e) {
             // do nothing
+        }
+    }
+
+    private void handleGetOnlineUser() {
+        int onlineUser = serverProcessor.getOnlineUser();
+        sendMessage(new ResponseModel(Request.GET_ONLINE_USER, true, String.valueOf(onlineUser)));
+        serverProcessor.transitUndefineUserToOnline(null, getSessionProfile());
+        if(!isLogin) {
+            closeConnection();
         }
     }
 }

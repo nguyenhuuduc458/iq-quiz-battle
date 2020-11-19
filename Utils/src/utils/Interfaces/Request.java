@@ -18,6 +18,7 @@ public enum Request {
     SEARCH_RANK,
     GET_USER_DETAIL,
     CHECK_CONNECTION,
+    GET_ONLINE_USER,
     
     LOGOUT, // KHI NGƯỜI DÙNG ĐĂNG XUẤT
     ANSWER, // KHI NGƯỜI DÙNG TRẢ LỜI XONG MỘT CÂU 

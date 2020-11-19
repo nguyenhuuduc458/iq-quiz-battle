@@ -17,7 +17,10 @@ import java.awt.event.ItemEvent;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
 import java.net.ConnectException;
+import java.net.Socket;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -498,23 +501,78 @@ public class UserStatistic extends javax.swing.JFrame {
     private void btnReloadActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReloadActionPerformed
         //reset table
         resetTable();
-        
-        loadData();
+
+        doInbackground();
     }//GEN-LAST:event_btnReloadActionPerformed
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
-        loadData();
+        doInbackground();
     }//GEN-LAST:event_formWindowOpened
 
     private void btnReturnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReturnActionPerformed
         exit();
     }//GEN-LAST:event_btnReturnActionPerformed
 
-    private void loadData() {
+    private void sendMessage(BufferedWriter send, String message) throws IOException {
+        String encryptData = new TripleDES().encrypt(message);
+        send.write(encryptData);
+        send.newLine();
+        send.flush();
+    }
+
+    private void receiveMessage(BufferedReader receive) throws IOException {
+        String response = new TripleDES().decrypt(receive.readLine());
+        ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
+        if (responseModel.getType().equals(Request.GET_ONLINE_USER)) {
+            if (responseModel.isStatus()) {
+                loadData(responseModel.getData());
+            }
+        }
+    }
+
+    private void doInbackground() {
+        executorService.execute(() -> {
+            BufferedReader receive = null;
+            BufferedWriter send = null;
+            Socket socket = null;
+            try {
+                socket = new Socket(Const.HOSTNAME, Const.PORT);
+                receive = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                send = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+
+                sendMessage(send, new Gson().toJson(new RequestModel(Request.GET_ONLINE_USER, null)));
+                receiveMessage(receive);
+            } catch (UnknownHostException e) {
+                System.out.println("Host không hợp lệ");
+                JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+            } catch (ConnectException e) {
+                System.out.println("Server đang offline vui lòng truy cập lại sau: " + e.getMessage());
+                JOptionPane.showMessageDialog(null, "Vui lòng kiểm tra lại kết nối internet");
+            } catch (IOException e) {
+                JOptionPane.showMessageDialog(null, "Không có kết nối internet");
+            } catch (NullPointerException e) {
+                // do nothing 
+            } finally {
+                try {
+                    if (send != null) {
+                        send.close();
+                    }
+                    if (receive != null) {
+                        receive.close();
+                    }
+                    if (socket != null) {
+                        socket.close();
+                    }
+                } catch (IOException e) {
+                }
+            }
+        });
+    }
+
+    private void loadData(String onlineUser) {
         // thông tin chung
         MemberBUS memberBUS = new MemberBUS();
         int totalUser = memberBUS.getTotalMember();
-        int onlineUser = Server.ONLINE_USER;
         txtTotalUsers.setText(String.valueOf(totalUser));
         txtOnlineUsers.setText(String.valueOf(onlineUser));
 
@@ -540,7 +598,7 @@ public class UserStatistic extends javax.swing.JFrame {
 
         //Bảng thống kê người chơi tham gia nhiều trận nhất
         List<StatiscalWinModel> winModels = matchResultBUS.findPlayerWithMaxWinNumber();
-        for (int i = 0; i < matchModels.size(); i++) {
+        for (int i = 0; i < winModels.size(); i++) {
             Vector row = new Vector();
             row.add(i + 1);     // ordinal number
 
@@ -585,11 +643,11 @@ public class UserStatistic extends javax.swing.JFrame {
         if (tblLongestWiningStreakModel.getRowCount() > 0) {
             tblLongestWiningStreakModel.setRowCount(0);
         }
-        
+
         if (tblMostMachesModel.getRowCount() > 0) {
             tblMostMachesModel.setRowCount(0);
         }
-        
+
         if (tblMostWinMachesModel.getRowCount() > 0) {
             tblMostWinMachesModel.setRowCount(0);
         }
@@ -597,6 +655,7 @@ public class UserStatistic extends javax.swing.JFrame {
     }
 
     public void exit() {
+        executorService.shutdown();
         this.dispose();
         new MainForm().setVisible(true);
     }
@@ -636,6 +695,7 @@ public class UserStatistic extends javax.swing.JFrame {
     private TableRowSorter<TableModel> rowMostWinMatchesSorter;
     private TableRowSorter<TableModel> rowLongestWiningStreakSorter;
     private MatchResultBUS matchResultBUS = new MatchResultBUS();
+    private ExecutorService executorService = Executors.newSingleThreadExecutor();
     // end of custom variables
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

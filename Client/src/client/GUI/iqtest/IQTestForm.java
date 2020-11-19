@@ -7,7 +7,6 @@ package client.GUI.iqtest;
 
 import client.GUI.waitingroom.*;
 import client.GUI.main.LoginForm;
-import client.GUI.tam;
 import client.Socket.ClientManager;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -29,6 +28,7 @@ import java.net.MalformedURLException;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.net.URL;
+import java.net.URLConnection;
 import java.net.UnknownHostException;
 import java.util.LinkedHashMap;
 import java.util.Timer;
@@ -170,7 +170,7 @@ public class IQTestForm extends javax.swing.JFrame {
 
         btnNextQuestion.setBackground(new java.awt.Color(204, 204, 204));
         btnNextQuestion.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnNextQuestion.setText("Câu thỏi iếp theo >");
+        btnNextQuestion.setText("Câu thỏi tiếp theo >");
         btnNextQuestion.setToolTipText("");
         btnNextQuestion.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnNextQuestion.addActionListener(new java.awt.event.ActionListener() {
@@ -230,15 +230,13 @@ public class IQTestForm extends javax.swing.JFrame {
             .addGroup(mainPanelLayout.createSequentialGroup()
                 .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(txtYourAnswer))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
                         .addGap(0, 0, Short.MAX_VALUE)
                         .addComponent(btnNextQuestion))
                     .addComponent(panelQuestionAndAnswersImg, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(mainPanelLayout.createSequentialGroup()
                         .addContainerGap()
                         .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(txtYourAnswer, javax.swing.GroupLayout.Alignment.TRAILING)
                             .addGroup(mainPanelLayout.createSequentialGroup()
                                 .addComponent(lblYourAnswer)
                                 .addGap(0, 495, Short.MAX_VALUE))
@@ -302,8 +300,7 @@ public class IQTestForm extends javax.swing.JFrame {
         lblQuestionAndAnswersImg.setHorizontalAlignment(SwingConstants.CENTER);
 
         lblCurrentQuestion.setHorizontalAlignment(SwingConstants.CENTER);
-        
-        
+
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -311,8 +308,18 @@ public class IQTestForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnMinimizeActionPerformed
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
-        stopCountDown();
-        exit();
+        Object[] options = {"Thoát", "Không"};
+
+        // get choice from user
+        int choice = JOptionPane.showOptionDialog(null, "Bạn có chắc muốn thoát hay không ?", "Thông báo",
+                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
+
+        if (choice == JOptionPane.OK_OPTION) {
+            stopCountDown();
+
+            exit();
+
+        }
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void topPanelMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_topPanelMousePressed
@@ -325,6 +332,9 @@ public class IQTestForm extends javax.swing.JFrame {
     }//GEN-LAST:event_topPanelMouseDragged
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
+        // auto check internet
+        checkInternetAndConnect();
+
         lblCountDownTimer.setText("Thời gian còn lại: 30:00");
         showLabel();
         requestLoadQuestion();
@@ -352,6 +362,10 @@ public class IQTestForm extends javax.swing.JFrame {
     private void handleNextQuestion() {
         // show currentQuestion
         if (!setOfIQTestQuestion.isEmpty()) {
+            if (setOfIQTestQuestion.size() - 1 == 0) {
+                btnNextQuestion.setText("Xem kết quả");
+            }
+
             int currentQuestion = IQTestForm.currentQuestion + 1;
             lblCurrentQuestion.setText("Câu hỏi số: " + currentQuestion + "/" + setOfIQTestQuestion.size());
 
@@ -404,6 +418,9 @@ public class IQTestForm extends javax.swing.JFrame {
 
     // show question and answer when server load successfull
     public void showLabel() {
+        txtYourAnswer.setForeground(new Color(204, 204, 204));
+        txtYourAnswer.setText("Nhập câu trả lời của bạn");
+
         lblQuestionAndAnswersImg.setVisible(true);
 
         // show currentQuestion
@@ -520,8 +537,7 @@ public class IQTestForm extends javax.swing.JFrame {
             ImageIcon icon = new ImageIcon(bufferedImage);
             return icon;
         } catch (MalformedURLException ex) {
-        } 
-        catch (IOException ex) {
+        } catch (IOException ex) {
             handleLostConnection();
         }
         return null;
@@ -542,7 +558,7 @@ public class IQTestForm extends javax.swing.JFrame {
 
                 if (seconds == 0) {
                     stopCountDown();
-                    if(!setOfIQTestQuestion.isEmpty()) {
+                    if (!setOfIQTestQuestion.isEmpty()) {
                         JOptionPane.showMessageDialog(null, "Thời gian đã hết! bạn chưa trả lời xong câu hỏi iq điểm số sẽ không được tính");
                     }
                     exit();
@@ -553,6 +569,12 @@ public class IQTestForm extends javax.swing.JFrame {
 
     // close form and back to waiting room
     private void exit() {
+        isSwitchForm = true;
+        try {
+            Thread.sleep(500);
+        } catch (InterruptedException ex) {
+            Logger.getLogger(IQTestForm.class.getName()).log(Level.SEVERE, null, ex);
+        }
         resetAllVariable();
         this.dispose();
         new WaitingRoomForm().setVisible(true);
@@ -577,7 +599,59 @@ public class IQTestForm extends javax.swing.JFrame {
         rightAnswer = "";
         totalQuestion = 0;
         stopCountDown();
-        loadquestion.shutdownNow();
+        loadquestion.shutdown();
+    }
+
+    public void checkInternetAndConnect() {
+        new Thread(() -> {
+            while (!isSwitchForm) {
+                if (isSwitchForm) {
+                    break;
+                }
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ex) {
+                    Logger.getLogger(WaitingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                if (isSwitchForm) {
+                    break;
+                }
+                if (!CheckInternet()) {
+                    break;
+                }
+                try {
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
+                } catch (IOException ex) {
+                    break;
+                }
+            }
+        }).start();
+    }
+
+    private boolean CheckInternet() {
+        try {
+            URL url = new URL("http://www.google.com");
+            URLConnection connection = url.openConnection();
+            connection.connect();
+            return true;
+        } catch (MalformedURLException e) {
+            System.out.println("Internet is not connected");
+            handleLostConnect();
+            return false;
+        } catch (IOException e) {
+            System.out.println("Internet is not connected");
+            handleLostConnect();
+            return false;
+        }
+    }
+
+    private void handleLostConnect() {
+        try {
+            JOptionPane.showMessageDialog(null, "Mất kết nối internet");
+            exit();
+        } catch (Exception e) {
+
+        }
     }
 
     /**
@@ -603,6 +677,7 @@ public class IQTestForm extends javax.swing.JFrame {
     private int numberRightAnswer = 0;
     private static volatile String rightAnswer;
     private int totalQuestion = 0;
+    private volatile boolean isSwitchForm = false;
     private String html = "<html><p style=\"width: %1spx;\">%1s</p></html>";
     // end of custom variables
 

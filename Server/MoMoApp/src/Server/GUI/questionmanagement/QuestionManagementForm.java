@@ -617,6 +617,13 @@ public class QuestionManagementForm extends javax.swing.JFrame {
                     RowFilter rf = RowFilter.regexFilter("(?iu)" + keyword);
                     rowQuestionSorter.setRowFilter(rf);
                 }
+                if (tblAnswerListModel.getRowCount() > 0) {
+                    tblAnswerListModel.setRowCount(0);
+//                    txtQuestion.setText("");
+//                    txtAnswer.setText("");
+                    cbAnswerResult.setSelectedIndex(0);
+                }
+
             }
         });
         /* end */
@@ -670,7 +677,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     }//GEN-LAST:event_topPanelMouseDragged
 
     private void btnBackToMainActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackToMainActionPerformed
-        if (newSetOfQuestion.size() > 0 || questionDeleted.size() >0) {
+        if (newSetOfQuestion.size() > 0 || questionDeleted.size() > 0) {
             Object[] options = {"Có", "Không"};
 
             // get choice from user
@@ -688,6 +695,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnBackToMainActionPerformed
 
     private void btnInsertQuestionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInsertQuestionActionPerformed
+        txtSearchQuestion.setText("");
         if (validateInputForQuestion()) {
 
             int rowCount = tblQuestionListModel.getRowCount();
@@ -765,6 +773,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnDeleteQuestionActionPerformed
 
     private void btnInsertAnswerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInsertAnswerActionPerformed
+
         // get answer list row count
         int rowCount = tblAnswerListModel.getRowCount();
 
@@ -785,7 +794,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
 
         if (validateInputForAnswers()) {
 
-            if (isHavingFourAnswers(questionId)) {
+            if (isHavingFourAnswers(questionId) || tblAnswerListModel.getRowCount()+ 1 >= 4) {
                 JOptionPane.showMessageDialog(null, "Không thể thêm câu trả lời được nữa. "
                         + "Số lượng câu trả lời tối đa là 4");
                 return;
@@ -857,7 +866,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
 
     private void btnSaveQuestionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveQuestionActionPerformed
         if (validateInputForQuestion()) {
-            if(isEnoughAnswerForEachQuestion()) {
+            if (isEnoughAnswerForEachQuestion()) {
                 QuestionAndAnswerBUS questionAndAnswerBUS = new QuestionAndAnswerBUS();
                 boolean check = questionAndAnswerBUS.saveSetOfQuestion(newSetOfQuestion, questionDeleted);
 
@@ -867,10 +876,10 @@ public class QuestionManagementForm extends javax.swing.JFrame {
                 } else {
                     JOptionPane.showMessageDialog(null, "Lưu câu hỏi và câu trả lời thất bại.");
                 }
-                
+
                 newSetOfQuestion.clear();
                 questionDeleted.clear();
-                
+
             }
         }
     }//GEN-LAST:event_btnSaveQuestionActionPerformed
@@ -930,7 +939,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
 
             tblAnswerList.setModel(tblAnswerListModel);
         } else {
-            if(answerNewList != null && answerNewList.size() > 0) {
+            if (answerNewList != null && answerNewList.size() > 0) {
                 int count = 0;
 
                 for (AnswerDTO answerDTO : answerNewList) {
@@ -1039,7 +1048,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(null, "Phải có ít nhất một câu trả lời đúng");
             return false;
         }
-         
+
         if (count >= 2) {
             JOptionPane.showMessageDialog(null, "Không được có hai câu trả lời đúng trở lên.");
             return false;

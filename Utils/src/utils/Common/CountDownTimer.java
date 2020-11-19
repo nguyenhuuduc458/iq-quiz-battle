@@ -98,6 +98,11 @@ public class CountDownTimer {
             while (s >= 0) {
                 s--;
                 Thread.sleep(1000);
+                if (stop) {
+                    System.out.println("Stop countdown");
+                    break;
+                }
+                
                 boolean isRunning = job.doDuringCountdown();
                 if (!isRunning) {
                     break;
@@ -107,10 +112,6 @@ public class CountDownTimer {
                         System.out.println("Pause countdown ");
                         wait();
                     }
-                }
-                if (stop) {
-                    System.out.println("Stop countdown");
-                    break;
                 }
                 if (s == 0) {
                     System.out.println("Stop countdown");
@@ -145,5 +146,5 @@ public class CountDownTimer {
             }
         }).start();
     }
-
+  
 }

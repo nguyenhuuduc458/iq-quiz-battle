@@ -6,7 +6,7 @@
 package client.GUI.waitingroom;
 
 import client.GUI.*;
-import client.Socket.CheckInternetConnection;
+import client.GUI.main.LoginForm;
 import utils.Env.Const;
 import client.Socket.ClientManager;
 import java.awt.Color;
@@ -35,7 +35,10 @@ import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.net.ConnectException;
+import java.net.MalformedURLException;
 import java.net.SocketException;
+import java.net.URL;
+import java.net.URLConnection;
 import java.net.UnknownHostException;
 import java.text.ParseException;
 import java.util.Calendar;
@@ -49,7 +52,7 @@ import java.util.logging.Logger;
  *
  * @author mvhix
  */
-public class UpdateUserInfoForm extends javax.swing.JFrame implements CheckInternetConnection {
+public class UpdateUserInfoForm extends javax.swing.JFrame {
 
     /**
      * Creates new form Demo
@@ -430,7 +433,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame implements CheckInter
         lblImageLoadingUpdatePasswordInfo.setVisible(false);
 
         //auto checkinternt connection 
-        checkInternet();
+        checkInternetAndConnect();
 
     }
 
@@ -564,7 +567,6 @@ public class UpdateUserInfoForm extends javax.swing.JFrame implements CheckInter
             cbGender.setSelectedItem(WaitingRoomForm.member.getSex() == null ? "null" : WaitingRoomForm.member.getSex());
             dcBirthday.setDate(converter(WaitingRoomForm.member.getBirthday()));
         } catch (NullPointerException e) {
-            e.printStackTrace();
         }
     }//GEN-LAST:event_formWindowOpened
 
@@ -671,34 +673,61 @@ public class UpdateUserInfoForm extends javax.swing.JFrame implements CheckInter
         }
     }
 
-    @Override
-    public void checkInternet() {
-
-        executorCheckInternet.execute(new Runnable() {
-
-            @Override
-            public void run() {
-                try {
-                    WaitingRoomForm.send.write("0");
-                    WaitingRoomForm.send.newLine();
-                    WaitingRoomForm.send.flush();
-                } catch (IOException ex) {
-                    JOptionPane.showMessageDialog(null, "Không có kết nối internet");
-                    exit();
+    public void checkInternetAndConnect() {
+        new Thread(() -> {
+            while (!isSwitchForm) {
+                if (isSwitchForm) {
+                    break;
                 }
                 try {
-                    Thread.sleep(2000);
+                    Thread.sleep(1000);
                 } catch (InterruptedException ex) {
-                    Logger.getLogger(ParingForm.class.getName()).log(Level.SEVERE, null, ex);
+                    Logger.getLogger(WaitingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                if (isSwitchForm) {
+                    break;
+                }
+                if (!CheckInternet()) {
+                    break;
+                }
+                try {
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
+                } catch (IOException ex) {
+                    break;
                 }
             }
-        });
+        }).start();
+    }
 
+    private boolean CheckInternet() {
+        try {
+            URL url = new URL("http://www.google.com");
+            URLConnection connection = url.openConnection();
+            connection.connect();
+            return true;
+        } catch (MalformedURLException e) {
+            System.out.println("Internet is not connected");
+            handleLostConnect();
+            return false;
+        } catch (IOException e) {
+            System.out.println("Internet is not connected");
+            handleLostConnect();
+            return false;
+        }
+    }
+
+    private void handleLostConnect() {
+        try {
+            JOptionPane.showMessageDialog(null, "Mất kết nối internet");
+            exit();
+        } catch (Exception e) {
+
+        }
     }
 
     public void exit() {
+        isSwitchForm = true;
         this.dispose();
-        executorCheckInternet.shutdownNow();
         new WaitingRoomForm().setVisible(true);
     }
 
@@ -728,7 +757,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame implements CheckInter
     private String newPassword;
     private String confirmNewPassword;
     private ExecutorService executorCheckInternet = Executors.newCachedThreadPool();
-    ;
+    private volatile boolean isSwitchForm = false;
 
     // end of custom variables
 

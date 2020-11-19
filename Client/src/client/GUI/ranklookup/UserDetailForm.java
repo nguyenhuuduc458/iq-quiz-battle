@@ -7,7 +7,6 @@ package client.GUI.ranklookup;
 
 import client.GUI.waitingroom.ParingForm;
 import client.GUI.waitingroom.WaitingRoomForm;
-import client.Socket.CheckInternetConnection;
 import com.google.gson.Gson;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -38,7 +37,7 @@ import utils.Models.UserDetailModel;
  *
  * @author mvhix
  */
-public class UserDetailForm extends javax.swing.JFrame implements CheckInternetConnection {
+public class UserDetailForm extends javax.swing.JFrame {
 
     /**
      * Creates new form UserDetailForm
@@ -107,19 +106,19 @@ public class UserDetailForm extends javax.swing.JFrame implements CheckInternetC
         lblUserFullName.setText("Họ và tên:");
 
         txtUserFullName.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        txtUserFullName.setText("Nguyễn Hữu Đức");
+        txtUserFullName.setText("Unknown uswer");
 
         lblTotalMatches.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         lblTotalMatches.setText("Tổng số trận đấu đã tham gia:");
 
         txtTotalMatches.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        txtTotalMatches.setText("100");
+        txtTotalMatches.setText("0");
 
         lblAccumulatePoint.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         lblAccumulatePoint.setText("Điểm tích lũy:");
 
         txtAccumulatePoint.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        txtAccumulatePoint.setText("100000");
+        txtAccumulatePoint.setText("0");
 
         lblWinRate.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         lblWinRate.setText("Tỉ lệ thắng:");
@@ -137,7 +136,7 @@ public class UserDetailForm extends javax.swing.JFrame implements CheckInternetC
         lblUserIQPoint.setText("Chỉ số IQ:");
 
         txtUserIQPoint.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        txtUserIQPoint.setText("120");
+        txtUserIQPoint.setText("0");
 
         lblMaxChainOfWin.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         lblMaxChainOfWin.setText("Chuỗi thắng dài nhất: ");
@@ -399,23 +398,6 @@ public class UserDetailForm extends javax.swing.JFrame implements CheckInternetC
         rowSorter.setComparator(0, Comparator.naturalOrder());
         rowSorter.setComparator(1, Comparator.naturalOrder());
         tblMatchResult.setRowSorter(rowSorter);
-    }
-
-    @Override
-    public void checkInternet() {
-
-        service.execute(new Runnable() {
-
-            @Override
-            public void run() {
-                try {
-                    WaitingRoomForm.send.write("0");
-                    WaitingRoomForm.send.newLine();
-                    WaitingRoomForm.send.flush();
-                } catch (IOException ex) {
-                }
-            }
-        });
     }
 
     /**

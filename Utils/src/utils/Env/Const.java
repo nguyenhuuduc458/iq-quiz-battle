@@ -5,7 +5,6 @@
  */
 package utils.Env;
 
-import utils.Interfaces.Request;
 
 /**
  * @author nguyen huu duc

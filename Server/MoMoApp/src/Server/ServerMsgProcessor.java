@@ -145,6 +145,15 @@ public class ServerMsgProcessor extends Thread {
             }
         });
     }
+    
+    public void removeUserFromPending(String memberId) {
+        for(String key : PENDING_QUEUE) {
+            if(key.equalsIgnoreCase(memberId)) {
+                PENDING_QUEUE.remove(key);
+                System.out.println("User id: " + key + " được remove khỏi pending queue");
+            }
+        }
+    }
 
     public void pairing() {
         ExecutorService pairingExecutorService = Executors.newSingleThreadExecutor();
@@ -324,6 +333,10 @@ public class ServerMsgProcessor extends Thread {
     public boolean isOnlineUser(String userId) {
         return SESSION_POOL.containsKey(userId);
 
+    }
+    
+    public int getOnlineUser() {
+        return SESSION_POOL.size();
     }
 
     // tải bộ câu hỏi iq từ trang web về

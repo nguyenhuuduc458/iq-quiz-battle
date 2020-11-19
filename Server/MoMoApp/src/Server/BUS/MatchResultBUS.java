@@ -99,7 +99,6 @@ public class MatchResultBUS {
                 max = chainWin;
             }
         }
-        System.out.println("Chuoi thang dai nhat " + max);
         return max;
     }
 

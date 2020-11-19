@@ -11,12 +11,16 @@ import client.GUI.ranklookup.RankLookUpForm;
 import client.Socket.ClientManager;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import com.sun.jmx.defaults.JmxProperties;
 import java.awt.Component;
 import java.awt.Point;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.net.ConnectException;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.net.URLConnection;
 import java.net.UnknownHostException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -321,6 +325,9 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         //loading icon 
         lblImageLoading.setVisible(false);
 
+        //check inte
+        checkInternetAndConnect();
+
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -346,7 +353,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
                 System.out.println("Host không hợp lệ");
                 JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
             } catch (ConnectException e) {
-              
+
             } catch (IOException e) {
                 System.out.println(e.getMessage());
             } catch (NullPointerException e) {
@@ -360,12 +367,12 @@ public class WaitingRoomForm extends javax.swing.JFrame {
 
     private void btnFindAMatchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFindAMatchActionPerformed
         // start loading icon
+        isSwitchForm = true;
         lblImageLoading.setVisible(true);
         doInBackground(this.send, this.receive);
     }//GEN-LAST:event_btnFindAMatchActionPerformed
 
     public void sendMessage(BufferedWriter send, String message) throws IOException {
-        System.out.println("vo send");
         String encryptData = new TripleDES().encrypt(message);
         send.write(encryptData);
         send.newLine();
@@ -392,7 +399,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
             // do nothing 
         }
     }
-    
+
     private void topPanelMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_topPanelMousePressed
         mouseX = evt.getX();
         mouseY = evt.getY();
@@ -418,13 +425,15 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnOptionsActionPerformed
 
     private void btnRankLookUpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRankLookUpActionPerformed
+        isSwitchForm = true;
         this.dispose();
         new RankLookUpForm().setVisible(true);
-        service.shutdownNow();
+        service.shutdown();
     }//GEN-LAST:event_btnRankLookUpActionPerformed
 
     private void btnTestIQActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTestIQActionPerformed
         // TODO add your handling code here:
+        isSwitchForm = true;
         this.dispose();
         new IQTestForm().setVisible(true);
     }//GEN-LAST:event_btnTestIQActionPerformed
@@ -440,7 +449,8 @@ public class WaitingRoomForm extends javax.swing.JFrame {
                     requestUpdateRule();
                     responseUpdateRule();
                 } catch (IOException ex) {
-                    handleLostConnect();
+                } catch (NullPointerException e) {
+
                 }
             }
         });
@@ -486,8 +496,9 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     }
 
     private void optLogoutActionPerformed(java.awt.event.ActionEvent evt) {
+        isSwitchForm = true;
         this.dispose();
-        service.shutdownNow();
+        service.shutdown();
         try {
             RequestModel requestModel = new RequestModel(Request.LOGOUT, null);
             sendMessage(WaitingRoomForm.send, new Gson().toJson(requestModel));
@@ -519,22 +530,71 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     }
 
     public void switchForm() {
-        service.shutdownNow();
+        isSwitchForm = true;
+        service.shutdown();
         exitForm();
         new ParingForm().setVisible(true);
     }
 
+    private void checkInternetAndConnect() {
+        System.out.println("Open check internet trong waiting form");
+        new Thread(() -> {
+            while (!isSwitchForm) {
+                System.out.println("Van dang check internet trong waiting form");
+                if (isSwitchForm) {
+                    System.out.println("Dong check internet trong waiting form");
+                    break;
+                }
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ex) {
+                    Logger.getLogger(WaitingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                if (isSwitchForm) {
+                    System.out.println("Dong check internet trong waiting form");
+                    break;
+                }
+                if (!CheckInternet()) {
+                    break;
+                }
+                try {
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
+                } catch (IOException ex) {
+                    break;
+                }
+            }
+        }).start();
+    }
+
+    private boolean CheckInternet() {
+        try {
+            URL url = new URL("http://www.google.com");
+            URLConnection connection = url.openConnection();
+            connection.connect();
+            return true;
+        } catch (MalformedURLException e) {
+            isSwitchForm = true;
+            System.out.println("Internet is not connected");
+            handleLostConnect();
+            return false;
+        } catch (IOException e) {
+            isSwitchForm = true;
+            System.out.println("Internet is not connected");
+            handleLostConnect();
+            return false;
+        }
+    }
+
     public void handleLostConnect() {
         try {
+
             JOptionPane.showMessageDialog(null, "Mất kết nối internet phiên đăng nhập đã hết hạn vui lòng đăng nhập lại");
             ClientManager.getInstance().closeConnection();
-            service.shutdownNow();
+            service.shutdown();
             this.dispose();
             new LoginForm().setVisible(true);
         } catch (Exception e) {
-            service.shutdownNow();
-            this.dispose();
-            new LoginForm().setVisible(true);
+
         }
     }
 
@@ -558,6 +618,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     private JMenuItem optUpdateProfile, optLogout;
     private Component component;
     private Point point;
+    private volatile boolean isSwitchForm = false;
     private volatile ExecutorService service = Executors.newFixedThreadPool(2);
     // end of custom variables
 

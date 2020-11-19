@@ -21,8 +21,11 @@ import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.net.ConnectException;
+import java.net.MalformedURLException;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
+import java.net.URL;
+import java.net.URLConnection;
 import java.net.UnknownHostException;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -482,7 +485,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
         if (choice == JOptionPane.OK_OPTION) {
             if (countDownTimer != null) {
-                countDownTimer.setStop(true);
+//                countDownTimer.setStop(true);
             }
 
             //1. save currentUserpoint
@@ -513,7 +516,6 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                     exit();
                 } catch (IOException e) {
                     System.out.println(e.getMessage());
-                    handleLostConnection();
                 } catch (NullPointerException e) {
                     // do nothing 
                 }
@@ -538,7 +540,6 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                     exit();
                 } catch (IOException e) {
                     System.out.println(e.getMessage());
-                    handleLostConnection();
                 } catch (NullPointerException e) {
                     // do nothing 
                 }
@@ -558,6 +559,10 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     }//GEN-LAST:event_topPanelMouseDragged
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
+        // check internet
+        checkConnection();
+        
+        // load question in db
         requestLoadQuestion(MatchingRoomForm.currentQuestion);
     }//GEN-LAST:event_formWindowOpened
 
@@ -624,12 +629,10 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                     receiveMessage(WaitingRoomForm.receive);
                 } catch (UnknownHostException e) {
                     System.out.println("Host không hợp lệ");
-                    JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
                 } catch (ConnectException e) {
                     System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
                 } catch (IOException e) {
                     System.out.println(e.getMessage());
-                    handleLostConnection();
                 } catch (NullPointerException e) {
                     // do nothing 
                 }
@@ -646,8 +649,8 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 System.out.println("-------Nhận được câu hỏi từ server: " + MatchingRoomForm.currentQuestion);
 
                 // wait until time to show question 
-                while(true) {
-                    if(timer.getAutomicTime().withTimeAtStartOfDay().isEqual(deadline.withTimeAtStartOfDay()) 
+                while (true) {
+                    if (timer.getAutomicTime().withTimeAtStartOfDay().isEqual(deadline.withTimeAtStartOfDay())
                             || timer.getAutomicTime().withTimeAtStartOfDay().isAfter(deadline.withTimeAtStartOfDay())) {
                         System.out.println("=================================================");
                         break;
@@ -730,12 +733,19 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             int seconds = Const.TIME_ANSWER + 1;
             String time;
 
+            
             @Override
             public boolean doDuringCountdown() {
+            
                 seconds--;
                 time = String.format("%02d", seconds % 60);
                 lblCountDownTimer.setText(time);
-
+                System.out.println(seconds);
+                
+                if(stopCountDown) {
+                    return false;
+                }
+                
                 if ((MatchingRoomForm.opponentAnswerPosition != 0 && MatchingRoomForm.timeAnswer1 != 0) || (MatchingRoomForm.timeAnswer1 != 0 && isOpponentGiveUp)) {
                     System.out.println("1. do during countdown");
                     if (!isOpponentGiveUp) {
@@ -743,6 +753,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                         showOppnentAnswer(MatchingRoomForm.opponentAnswerPosition);
                     }
 
+                    
                     delayTimeBeforeLoadNewQuestion();
                     //reset time answer of player 1
                     MatchingRoomForm.timeAnswer1 = 0;
@@ -824,7 +835,6 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
             } catch (ConnectException e) {
                 System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
-//                handleLostConnection();
             } catch (IOException e) {
                 System.out.println(e.getMessage());
             } catch (NullPointerException e) {
@@ -867,7 +877,6 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
             } catch (ConnectException e) {
                 System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
-                JOptionPane.showMessageDialog(null, "Kết thúc trận đấu do kết nối mạng bị gián đoạn");
 
             } catch (IOException e) {
                 System.out.println(e.getMessage());
@@ -879,6 +888,12 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             resetAllVariable();
 
             //close form 
+            isSwitchForm = true;
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException ex) {
+                Logger.getLogger(MatchingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
+            }
             exit();
         }
     }
@@ -889,7 +904,6 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 //            Thread.sleep(500);
             Thread.sleep(500);
         } catch (InterruptedException ex) {
-            Logger.getLogger(MatchingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
 
@@ -1064,14 +1078,10 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                     System.out.println("Gửi đáp án và điểm cho đối thủ: " + competitor.getFullName());
                 } catch (UnknownHostException e) {
                     System.out.println("Host không hợp lệ");
-                    JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
-                    countDownTimer.setStop(true);
                 } catch (ConnectException e) {
                     System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
-                    handleLostConnection();
                 } catch (IOException e) {
                     System.out.println(e.getMessage());
-                    countDownTimer.setStop(true);
                 } catch (NullPointerException e) {
                     // do nothing 
                 }
@@ -1093,11 +1103,8 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 //                    receiveMessage(WaitingRoomForm.receive);
                 } catch (UnknownHostException e) {
                     System.out.println("Host không hợp lệ");
-                    JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
                 } catch (ConnectException e) {
-                    handleLostConnection();
                 } catch (IOException e) {
-                    System.out.println(e.getMessage());
                 } catch (NullPointerException e) {
                     // do nothing 
                 }
@@ -1118,11 +1125,8 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 //                    receiveMessage(WaitingRoomForm.receive);
                 } catch (UnknownHostException e) {
                     System.out.println("Host không hợp lệ");
-                    JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
                 } catch (ConnectException e) {
-                    handleLostConnection();
                 } catch (IOException e) {
-                    System.out.println(e.getMessage());
                 } catch (NullPointerException e) {
                     // do nothing 
                 }
@@ -1169,24 +1173,74 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         competitor = null;
         isOpponentGiveUp = false;
 
-        countDownTimer.setStop(true);
+        stopCountDown = false;
         countDownTimer = null;
-
+       
     }
 
-    public void handleLostConnection() {
-        // internet going off suddenly when playing
-        if (currentQuestion <= Const.QUESTION_NUMBER) {
-            JOptionPane.showMessageDialog(null, "Có lỗi internet sảy ra không thể tiếp tục trận đấu");
+    private void checkConnection() {
+        System.out.println("Open check internet trong Matching form");
+        new Thread(() -> {
+            while (!isSwitchForm) {
+                System.out.println("Van dang check internet trong matching form ");
+                if (isSwitchForm) {
+                    System.out.println("Close check internet trong matching form");
+                    break;
+                }
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ex) {
+                    Logger.getLogger(WaitingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                if (isSwitchForm) {
+                    System.out.println("Close check internet trong matching form");
+                    break;
+                }
+                if(!CheckInternet()) {
+                    break;
+                } else {
+                    try {
+                        sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
+                    } catch (IOException ex) {
+                        break;
+                    }
+                }
+            }
+        }).start();
+    }
 
+    private boolean CheckInternet() {
+        try {
+            URL url = new URL("http://www.google.com");
+            URLConnection connection = url.openConnection();
+            connection.connect();
+            return true;
+        } catch (MalformedURLException e) {
+            stopCountDown =  true;
+            System.out.println("Internet is not connected");
+            handleLostConnect();
+            return false;
+        } catch (IOException e) {
+            stopCountDown = true;
+            System.out.println("Internet is not connected");
+            handleLostConnect();
+            return false;
+        }
+    }
+
+    private void handleLostConnect() {
+        try {
             resetAllVariable();
-
+            JOptionPane.showMessageDialog(null, "Mất kết nối internet");
             exit();
+        } catch (Exception e) {
+
         }
     }
 
     // close form and back to waiting room
     public void exit() {
+        isSwitchForm = true;
         requestLoadQuestionExecutorService.shutdown();
         sendUserAnswerAndScoreExecutor.shutdown();
         this.dispose();
@@ -1237,8 +1291,10 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     private volatile ExecutorService requestLoadQuestionExecutorService = Executors.newSingleThreadExecutor();
     private volatile ExecutorService sendUserAnswerAndScoreExecutor = Executors.newFixedThreadPool(2);
     private volatile CountDownTimer timer = new CountDownTimer();
+    private static volatile boolean stopCountDown = false;
     private static volatile DateTime deadline;
 
+    private volatile boolean isSwitchForm = false;
     // end of custom variables
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

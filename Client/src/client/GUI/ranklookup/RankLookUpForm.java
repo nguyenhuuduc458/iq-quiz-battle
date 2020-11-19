@@ -5,31 +5,25 @@
  */
 package client.GUI.ranklookup;
 
-import Server.BUS.MemberBUS;
 import client.GUI.waitingroom.*;
-import client.LoadingDialog;
-import client.Socket.CheckInternetConnection;
-import client.Socket.ClientManager;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.net.ConnectException;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.net.URLConnection;
 import java.net.UnknownHostException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Vector;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
-import javax.swing.JPopupMenu;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
 import javax.swing.RowFilter;
 import javax.swing.SwingConstants;
 import javax.swing.event.DocumentEvent;
@@ -38,13 +32,8 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
-import org.joda.time.DateTime;
-import utils.Common.CountDownTimer;
 import utils.Common.InputChecker;
-import utils.DTO.MemberDTO;
 import utils.Encrypt.TripleDES;
-import utils.Env.Const;
-import utils.Interfaces.HandleMessage;
 import utils.Interfaces.Request;
 import utils.Models.RankingModel;
 import utils.Models.RequestModel;
@@ -54,7 +43,7 @@ import utils.Models.ResponseModel;
  *
  * @author mvhix
  */
-public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetConnection {
+public class RankLookUpForm extends javax.swing.JFrame {
 
     /**
      * Creates new form Demo
@@ -362,7 +351,7 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
         });
 
         //auto check internet
-        //checkInternet();
+        checkInternetAndConnect();
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -401,7 +390,6 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
         int row = tblUserRank.getSelectedRow();
         try {
             // lấy vị trí thật sự của dòng khi nhấn click tại dòng đó
-            executorCheckInternet.shutdown();
             row = tblUserRank.convertRowIndexToModel(row);
             new UserDetailForm(tblModel.getValueAt(row, 0).toString()).setVisible(true);
         } catch (Exception e) {
@@ -503,30 +491,62 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
         return true;
     }
 
-    @Override
-    public void checkInternet() {
-
-        executorCheckInternet.execute(new Runnable() {
-
-            @Override
-            public void run() {
-                while (true) {
-                    try {
-                        WaitingRoomForm.send.write("0");
-                        WaitingRoomForm.send.newLine();
-                        WaitingRoomForm.send.flush();
-                    } catch (IOException ex) {
-//                        dialog.Show();
-                        JOptionPane.showMessageDialog(null, "Không có kết nối internet");
-                    }
+    public void checkInternetAndConnect() {
+        new Thread(() -> {
+            while (!isSwitchForm) {
+                if (isSwitchForm) {
+                    break;
+                }
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ex) {
+                    Logger.getLogger(WaitingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                if (isSwitchForm) {
+                    break;
+                }
+                if (!CheckInternet()) {
+                    break;
+                }
+                try {
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
+                } catch (IOException ex) {
+                    handleLostConnect();
+                    break;
                 }
             }
-        });
+        }).start();
+    }
+
+    private boolean CheckInternet() {
+        try {
+            URL url = new URL("http://www.google.com");
+            URLConnection connection = url.openConnection();
+            connection.connect();
+            return true;
+        } catch (MalformedURLException e) {
+            System.out.println("Internet is not connected");
+            handleLostConnect();
+            return false;
+        } catch (IOException e) {
+            System.out.println("Internet is not connected");
+            handleLostConnect();
+            return false;
+        }
+    }
+
+    private void handleLostConnect() {
+        try {
+            JOptionPane.showMessageDialog(null, "Mất kết nối internet");
+            exit();
+        } catch (Exception e) {
+
+        }
     }
 
     public void exit() {
+        isSwitchForm = true;
         this.dispose();
-        executorCheckInternet.shutdownNow();
         new WaitingRoomForm().setVisible(true);
     }
 
@@ -549,7 +569,7 @@ public class RankLookUpForm extends javax.swing.JFrame implements CheckInternetC
     private DefaultTableModel tblModel;
     private TableRowSorter<TableModel> rowSorter;
     private volatile List<RankingModel> ranks;
-    private volatile ExecutorService executorCheckInternet = Executors.newCachedThreadPool();
+    private volatile boolean isSwitchForm = false;
 //    private volatile LoadingDialog dialog = null;
     // end of custom variables
 
