@@ -619,8 +619,8 @@ public class QuestionManagementForm extends javax.swing.JFrame {
                 }
                 if (tblAnswerListModel.getRowCount() > 0) {
                     tblAnswerListModel.setRowCount(0);
-//                    txtQuestion.setText("");
-//                    txtAnswer.setText("");
+                    // txtQuestion.setText("");
+                    txtAnswer.setText("");
                     cbAnswerResult.setSelectedIndex(0);
                 }
 
@@ -735,8 +735,14 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     }//GEN-LAST:event_formWindowOpened
 
     private void btnDeleteQuestionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteQuestionActionPerformed
-        int rowIndex = tblQuestionList.getSelectedRow();
-        rowIndex = tblQuestionList.convertRowIndexToModel(rowIndex);
+        int rowIndex;
+        try {
+            rowIndex = tblQuestionList.getSelectedRow();
+            rowIndex = tblQuestionList.convertRowIndexToModel(rowIndex);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, "Vui lòng chọn câu hỏi cần xóa.");
+            return;
+        }
 
         if (tblQuestionListModel.getRowCount() == 0) {
             JOptionPane.showMessageDialog(null, "Bảng chưa hiển thị dữ liệu.");
@@ -778,8 +784,14 @@ public class QuestionManagementForm extends javax.swing.JFrame {
         int rowCount = tblAnswerListModel.getRowCount();
 
         // get question selected row index for getting question id
-        int questionSelectedRowIndex = tblQuestionList.getSelectedRow();
-        questionSelectedRowIndex = tblQuestionList.convertRowIndexToModel(questionSelectedRowIndex);
+        int questionSelectedRowIndex;
+        try {
+            questionSelectedRowIndex = tblQuestionList.getSelectedRow();
+            questionSelectedRowIndex = tblQuestionList.convertRowIndexToModel(questionSelectedRowIndex);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, "Vui lòng chọn câu hỏi cần thêm.");
+            return;
+        }
 
         // mapping from view
         String answerResult = cbAnswerResult.getSelectedItem().toString();
@@ -789,12 +801,12 @@ public class QuestionManagementForm extends javax.swing.JFrame {
         String answerId = UUID.randomUUID().toString();
 
         // for answer DTO
-        boolean isAnswerTrue = answerResult.equals("Đúng") ? true : false;
+        boolean isAnswerTrue = answerResult.equals("Đúng");
         String questionId = tblQuestionListModel.getValueAt(questionSelectedRowIndex, 0).toString();
 
         if (validateInputForAnswers()) {
 
-            if (isHavingFourAnswers(questionId) || tblAnswerListModel.getRowCount()+ 1 >= 4) {
+            if (isHavingFourAnswers(questionId) || tblAnswerListModel.getRowCount() + 1 >= 5) {
                 JOptionPane.showMessageDialog(null, "Không thể thêm câu trả lời được nữa. "
                         + "Số lượng câu trả lời tối đa là 4");
                 return;
@@ -847,6 +859,10 @@ public class QuestionManagementForm extends javax.swing.JFrame {
         String questionId = tblQuestionListModel.getValueAt(row, 0).toString();
 
         loadAnswerListData(questionId);
+
+        //clear answer txt and combobox of answer section
+        txtAnswer.setText("");
+        cbAnswerResult.setSelectedIndex(0);
     }//GEN-LAST:event_tblQuestionListMouseClicked
 
     private void tblAnswerListMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblAnswerListMouseClicked
@@ -867,6 +883,12 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     private void btnSaveQuestionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveQuestionActionPerformed
         if (validateInputForQuestion()) {
             if (isEnoughAnswerForEachQuestion()) {
+                if (questionDTO == null && questionDeleted.size() < 0) {
+                    JOptionPane.showMessageDialog(null, "Vui lòng thêm câu hỏi trước khi lưu vào cơ sở dữ liệu.");
+                    txtQuestion.requestFocus();
+                    return;
+                }
+
                 QuestionAndAnswerBUS questionAndAnswerBUS = new QuestionAndAnswerBUS();
                 boolean check = questionAndAnswerBUS.saveSetOfQuestion(newSetOfQuestion, questionDeleted);
 
@@ -911,6 +933,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     }
 
     private void loadAnswerListData(String questionId) {
+
         // clear after every question clicked
         if (tblAnswerListModel.getRowCount() > 0) {
             tblAnswerListModel.setRowCount(0);
@@ -977,10 +1000,14 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     }
 
     private boolean validateInputForQuestion() {
-        questionContent = txtQuestion.getText();
+        questionContent = txtQuestion.getText().replace("\'", "\"");
 
         if (InputChecker.isEmpty(questionContent)) {
             JOptionPane.showMessageDialog(null, "Vui lòng nhập câu hỏi.");
+            txtQuestion.requestFocus();
+            return false;
+        } else if (InputChecker.isContainSQL(questionContent)) {
+            JOptionPane.showMessageDialog(null, "Chuỗi nhập không hợp lệ.");
             txtQuestion.requestFocus();
             return false;
         }
@@ -989,7 +1016,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     }
 
     private boolean validateInputForAnswers() {
-        answer = txtAnswer.getText();
+        answer = txtAnswer.getText().replace("\'", "\"");
         answerResultIndex = cbAnswerResult.getSelectedIndex();
 
         if (InputChecker.isEmpty(answer)) {
@@ -998,6 +1025,10 @@ public class QuestionManagementForm extends javax.swing.JFrame {
             return false;
         } else if (answerResultIndex == 0) {
             JOptionPane.showMessageDialog(null, "Vui lòng chọn kết quả của câu trả lời là đúng hay sai.");
+            return false;
+        } else if (InputChecker.isContainSQL(answer)) {
+            JOptionPane.showMessageDialog(null, "Chuỗi nhập không hợp lệ.");
+            txtAnswer.requestFocus();
             return false;
         }
 
@@ -1044,7 +1075,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
         if (isTrueOfNewAnswer) {
             ++count;
         }
-        if (count == 0 && answerDTOs.size() + 1 == 4) {
+        if (count == 0 && answerDTOs.size() + 1 == 5) {
             JOptionPane.showMessageDialog(null, "Phải có ít nhất một câu trả lời đúng");
             return false;
         }
@@ -1118,7 +1149,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
     private String answer;
     private int answerResultIndex;
     private String answerResult;
-    private QuestionDTO questionDTO;
+    private QuestionDTO questionDTO = null;
     private List<AnswerDTO> answerDTOs = new ArrayList<AnswerDTO>();
     private ConcurrentHashMap<QuestionDTO, List<AnswerDTO>> newSetOfQuestion = new ConcurrentHashMap<QuestionDTO, List<AnswerDTO>>();
     private List<String> questionDeleted = new ArrayList<>();

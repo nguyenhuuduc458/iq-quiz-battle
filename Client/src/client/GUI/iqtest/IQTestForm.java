@@ -603,9 +603,11 @@ public class IQTestForm extends javax.swing.JFrame {
     }
 
     public void checkInternetAndConnect() {
+        System.out.println("Open check internet trong iq test");
         new Thread(() -> {
             while (!isSwitchForm) {
                 if (isSwitchForm) {
+                    System.out.println("Close check internet trong iq test");
                     break;
                 }
                 try {
@@ -614,6 +616,7 @@ public class IQTestForm extends javax.swing.JFrame {
                     Logger.getLogger(WaitingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 if (isSwitchForm) {
+                    System.out.println("Close check internet trong iq test");
                     break;
                 }
                 if (!CheckInternet()) {

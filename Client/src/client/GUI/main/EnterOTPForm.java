@@ -272,9 +272,10 @@ public class EnterOTPForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnActiveActionPerformed
 
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
+        
+        
+        JOptionPane.showMessageDialog(null, "Xác thực otp thất bại tài khoản chưa được tạo.", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
         this.dispose();
-        timer.cancel();
-        JOptionPane.showMessageDialog(null, "Xác thực otp thất bại.", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
         ClientManager.getInstance().closeConnection();
     }//GEN-LAST:event_btnCancelActionPerformed
 
@@ -395,28 +396,30 @@ public class EnterOTPForm extends javax.swing.JFrame {
     // count down timer 
     private void countDownTimer() {
         timer = new Timer();
-        timer.scheduleAtFixedRate(new TimerTask() {
+        timer.schedule(new TimerTask() {
             int seconds = 601;
             String time;
 
             @Override
             public void run() {
-                seconds--;
-                time = String.format("%02d:%02d", seconds / 60, seconds % 60);
-                lblCountDownTimer.setText("Mã OTP hết hiệu lực trong " + time);
-
                 if (seconds == 0) {
                     setOTP(null);
                     stopCountdownTimer();
                     JOptionPane.showMessageDialog(null, "Đăng kí thành viên thất bại.", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
                     exitForm();
                 }
+                
+                seconds--;
+                time = String.format("%02d:%02d", seconds / 60, seconds % 60);
+                lblCountDownTimer.setText("Mã OTP hết hiệu lực trong " + time);
+
             }
         }, 0, 1000);
     }
 
     private void stopCountdownTimer() {
         if (timer != null) {
+            timer.purge();
             timer.cancel();
         }
     }

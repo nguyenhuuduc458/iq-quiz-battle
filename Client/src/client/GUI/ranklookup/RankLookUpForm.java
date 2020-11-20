@@ -492,9 +492,11 @@ public class RankLookUpForm extends javax.swing.JFrame {
     }
 
     public void checkInternetAndConnect() {
+        System.out.println("Open check internet trong SEARCH RANK");
         new Thread(() -> {
             while (!isSwitchForm) {
                 if (isSwitchForm) {
+                    System.out.println("Close check internet trong SEARCH RANK");
                     break;
                 }
                 try {
@@ -503,6 +505,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
                     Logger.getLogger(WaitingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 if (isSwitchForm) {
+                    System.out.println("Close check internet trong SEARCH RANK");
                     break;
                 }
                 if (!CheckInternet()) {

@@ -660,11 +660,11 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
                 || cbGender.getSelectedIndex() == 0 || dcBirthday.getDate() == null) {
             JOptionPane.showMessageDialog(null, "Bạn chưa nhập đầy đủ thông tin cá nhân.");
             return false;
-        } else if (!InputChecker.isWord(firstName)) {
+        } else if (!InputChecker.isWord(firstName) || InputChecker.isContainSQL(firstName)) {
             JOptionPane.showMessageDialog(null, "Họ của bạn không hợp lệ.");
             txtFirstName.requestFocus();
             return false;
-        } else if (!InputChecker.isWord(lastName)) {
+        } else if (!InputChecker.isWord(lastName) || InputChecker.isContainSQL(lastName)) {
             JOptionPane.showMessageDialog(null, "Tên của bạn không hợp lệ.");
             txtLastName.requestFocus();
             return false;

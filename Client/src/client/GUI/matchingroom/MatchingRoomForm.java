@@ -617,6 +617,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
     private void requestLoadQuestion(int position) {
         MatchingRoomForm.deadline = timer.setStartCountDownAfter(5000);
+        
         requestLoadQuestionExecutorService.execute(new Runnable() {
             @Override
             public void run() {

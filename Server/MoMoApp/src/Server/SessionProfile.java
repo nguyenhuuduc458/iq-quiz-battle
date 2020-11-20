@@ -17,7 +17,10 @@ import java.net.InetAddress;
 import java.net.Socket;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
+import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Timer;
@@ -29,9 +32,12 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.joda.time.DateTime;
 import utils.DTO.AnswerDTO;
 import utils.DTO.MatchResultDTO;
+import utils.DTO.MatchResultDTO;
 import utils.DTO.QuestionDTO;
+import utils.Models.MatchResultModel;
 import utils.Models.QuestionModel;
 import utils.Models.RankingModel;
 import utils.Models.UserDetailModel;
@@ -240,7 +246,8 @@ public class SessionProfile implements Runnable {
 
     // cập nhật mã cho kết quả trận đấu
     public void setMatchId(String matchId) {
-        resultDTO = new MatchResultDTO(UUID.randomUUID().toString(), member.getId(), matchId);
+        Timestamp ts = new Timestamp(System.currentTimeMillis());
+        resultDTO = new MatchResultDTO(UUID.randomUUID().toString(), member.getId(), matchId, String.valueOf(ts));
     }
 
     // lưu giữ lại id của đối thủ
@@ -397,14 +404,6 @@ public class SessionProfile implements Runnable {
         isPlaying = false;
         isParing = false;
 
-        //reset timeout connection 
-        try {
-            this.socket.setSoTimeout(0);
-            this.socket.setKeepAlive(true);
-        } catch (SocketException ex) {
-            Logger.getLogger(SessionProfile.class.getName()).log(Level.SEVERE, null, ex);
-        }
-
     }
 
     public void handleGiveUp() {
@@ -453,14 +452,14 @@ public class SessionProfile implements Runnable {
         // get win and loss number
         MatchResultBUS matchResultBUS = new MatchResultBUS();
         List<MatchResultDTO> matchResultList = matchResultBUS.getList();
-        List<MatchResultDTO> matchResultOfUser = new ArrayList<>();
+        List<MatchResultModel> matchResultOfUser = new ArrayList<>();
         int totalMatch = 0;
         int win = 0;
         int loss = 0;
         for (MatchResultDTO result : matchResultList) {
             if (result.getMember_id().equals(userId)) {
                 totalMatch++;
-                matchResultOfUser.add(result);
+                matchResultOfUser.add(result.mappingToModel());
                 if (result.isResult()) {
                     win++;
                 } else {
@@ -480,6 +479,9 @@ public class SessionProfile implements Runnable {
             winRate = lossRate = 50;
         }
 
+        //sort result by datetime
+        Collections.sort(matchResultOfUser);
+        
         // find chain of win and chain of loss
         int maxChainOfWin = findMaxChainOfWin(matchResultOfUser);
         int maxChainOfLoss = findMaxChainOfLoss(matchResultOfUser);
@@ -498,7 +500,8 @@ public class SessionProfile implements Runnable {
         sendMessage(new ResponseModel(Request.GET_USER_DETAIL, true, new Gson().toJson(model)));
     }
 
-    public int findMaxChainOfWin(List<MatchResultDTO> results) {
+    public int findMaxChainOfWin(List<MatchResultModel> results) {
+        
         int max = 0;
         int chainWin = 0;
         for (int i = 0; i < results.size(); i++) {
@@ -514,7 +517,7 @@ public class SessionProfile implements Runnable {
         return max;
     }
 
-    public int findMaxChainOfLoss(List<MatchResultDTO> results) {
+    public int findMaxChainOfLoss(List<MatchResultModel> results) {
         int max = 0;
         int chainLoss = 0;
         for (int i = 0; i < results.size(); i++) {

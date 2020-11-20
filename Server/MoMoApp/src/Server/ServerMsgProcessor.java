@@ -168,6 +168,7 @@ public class ServerMsgProcessor extends Thread {
                     System.out.println("dang ghep cap");
                     String player1 = PENDING_QUEUE.poll();
                     String player2 = PENDING_QUEUE.poll();
+                    
                     // gửi tin nhắn thông báo đối thủ cho hai người chơi
                     broadcastMessageToOnlineUser(new ResponseModel(Request.PAIRING,
                             true,
@@ -343,54 +344,71 @@ public class ServerMsgProcessor extends Thread {
     public void loadIQQuestion() {
         ExecutorService service = Executors.newSingleThreadExecutor();
         service.execute(() -> {
-            try {
-                String userAgent = "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/43.0.2357.130 Safari/537.36";
-                Document doc = Jsoup.connect("https://hoaky68.com/chude/iq/kiem-tra-iq/")
-                        .userAgent(userAgent)
-                        .ignoreHttpErrors(true)
-                        .ignoreContentType(true)
-                        .get();
+            while(true) {
+                
+                try {
+                    String userAgent = "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/43.0.2357.130 Safari/537.36";
+                    Document doc = Jsoup.connect("https://hoaky68.com/chude/iq/kiem-tra-iq/")
+                            .userAgent(userAgent)
+                            .ignoreHttpErrors(true)
+                            .ignoreContentType(true)
+                            .get();
 
-                // get question text
-                List<String> questions = new ArrayList<>();
-                Elements questionTexts = doc.getElementsByTag("p");
-                for (Element questionText : questionTexts) {
-                    Element q = questionText.tagName("strong");
-                    if (q.text().contains("Câu") && q.text().contains(":")) {
-                        questions.add(q.text());
+                    // get question text
+                    List<String> questions = new ArrayList<>();
+                    Elements questionTexts = doc.getElementsByTag("p");
+                    for (Element questionText : questionTexts) {
+                        Element q = questionText.tagName("strong");
+                        if (q.text().contains("Câu") && q.text().contains(":")) {
+                            questions.add(q.text());
+                        }
+                    }
+
+                    // get question and answer
+                    List<String> questionImages = new ArrayList<>();
+                    Elements figureTagHtml = doc.getElementsByTag("figure");
+                    Elements imgLinkUrlHtml = figureTagHtml.select("img");
+                    for (Element url : imgLinkUrlHtml) {
+                        questionImages.add(url.absUrl("src"));
+                    }
+
+                    // get answers
+                    List<String> answers = new ArrayList<>();
+                    Elements answersHtml = doc.getElementsByClass("divNoiDung");
+                    for (Element element : answersHtml) {
+                        answers.add(element.text().split(":")[1]);
+                    }
+
+                    // create set of iq test
+                    for (int i = 0; i < questions.size(); i++) {
+                        IQTestModel model = new IQTestModel();
+                        model.setContent(questions.get(i));
+                        model.setImgQuestionUrl(questionImages.get(i));
+                        model.setAnswer(answers.get(i));
+                        IQ_TEST_QUESTION.put(UUID.randomUUID().toString(), model);
+                    }
+
+                    if (IQ_TEST_QUESTION.size() > 0) {
+                        System.out.println("Khởi tạo thành công bộ câu hỏi iq");
+                    }
+
+                } catch (IOException e) {
+                    try {
+                        System.out.println("Không truy cập được vào trang web để lấy bộ câu hỏi iq");
+                        Thread.sleep(1000);
+                        return;
+                    } catch (InterruptedException ex) {
+                        Logger.getLogger(ServerMsgProcessor.class.getName()).log(Level.SEVERE, null, ex);
                     }
                 }
-
-                // get question image
-                List<String> questionImages = new ArrayList<>();
-                Elements figureTagHtml = doc.getElementsByTag("figure");
-                Elements imgLinkUrlHtml = figureTagHtml.select("img");
-                for (Element url : imgLinkUrlHtml) {
-                    questionImages.add(url.absUrl("src"));
+                try {
+                    Thread.sleep(5*3600*1000); // auto reload after 5 hour
+                } catch (InterruptedException ex) {
+                    Logger.getLogger(ServerMsgProcessor.class.getName()).log(Level.SEVERE, null, ex);
                 }
-
-                // get answers
-                List<String> answers = new ArrayList<>();
-                Elements answersHtml = doc.getElementsByClass("divNoiDung");
-                for (Element element : answersHtml) {
-                    answers.add(element.text().split(":")[1]);
+                if(IQ_TEST_QUESTION.size() > 0) {
+                    IQ_TEST_QUESTION.clear();
                 }
-
-                // create set of iq test
-                for (int i = 0; i < questions.size(); i++) {
-                    IQTestModel model = new IQTestModel();
-                    model.setContent(questions.get(i));
-                    model.setImgQuestionUrl(questionImages.get(i));
-                    model.setAnswer(answers.get(i));
-                    IQ_TEST_QUESTION.put(UUID.randomUUID().toString(), model);
-                }
-
-                if (IQ_TEST_QUESTION.size() > 0) {
-                    System.out.println("Khởi tạo thành công bộ câu hỏi iq");
-                }
-
-            } catch (IOException e) {
-                System.out.println("Không truy cập được vào trang web để lấy bộ câu hỏi iq");
             }
         });
         service.shutdown();

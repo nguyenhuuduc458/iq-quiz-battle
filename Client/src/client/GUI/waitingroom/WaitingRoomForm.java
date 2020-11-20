@@ -11,7 +11,6 @@ import client.GUI.ranklookup.RankLookUpForm;
 import client.Socket.ClientManager;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.sun.jmx.defaults.JmxProperties;
 import java.awt.Component;
 import java.awt.Point;
 import java.io.BufferedReader;
@@ -556,11 +555,12 @@ public class WaitingRoomForm extends javax.swing.JFrame {
                 }
                 if (!CheckInternet()) {
                     break;
-                }
-                try {
-                    sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
-                } catch (IOException ex) {
-                    break;
+                } else {
+                    try {
+                        sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
+                    } catch (IOException ex) {
+                        break;
+                    }
                 }
             }
         }).start();
@@ -587,10 +587,9 @@ public class WaitingRoomForm extends javax.swing.JFrame {
 
     public void handleLostConnect() {
         try {
-
-            JOptionPane.showMessageDialog(null, "Mất kết nối internet phiên đăng nhập đã hết hạn vui lòng đăng nhập lại");
             ClientManager.getInstance().closeConnection();
             service.shutdown();
+            JOptionPane.showMessageDialog(null, "Mất kết nối internet phiên đăng nhập đã hết hạn vui lòng đăng nhập lại");
             this.dispose();
             new LoginForm().setVisible(true);
         } catch (Exception e) {

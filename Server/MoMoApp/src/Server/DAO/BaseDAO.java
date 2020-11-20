@@ -13,9 +13,11 @@ import java.util.logging.Logger;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import java.lang.reflect.Type;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import org.joda.time.DateTime;
 import utils.DTO.MemberDTO;
 
 public abstract class BaseDAO<T> {
@@ -61,7 +63,7 @@ public abstract class BaseDAO<T> {
     public void delete(String id) {
         try {
             String query = "DELETE FROM " + tableName
-                    + " WHERE " + fields.get(0).getName().toString() + "='" + id +"'";
+                    + " WHERE " + fields.get(0).getName().toString() + "='" + id + "'";
             System.out.println(query);
             databaseManager.executeUpdate(query);
 
@@ -85,7 +87,7 @@ public abstract class BaseDAO<T> {
         for (Field f : fields) {
             //TRUE FALSE
             String name = f.getName();
-            if(!name.equals("is_active")) {
+            if (!name.equals("is_active")) {
                 if (int.class.isAssignableFrom(f.getType())) {
                     sb.append(name + " = " + mapEntity.get(name) + ",");
                 } else if (String.class.isAssignableFrom(f.getType())) {
@@ -134,6 +136,7 @@ public abstract class BaseDAO<T> {
             for (Field f : fields) {
                 sb.append(f.getName() + ",");
             }
+            
             //Remove ,
             sb = new StringBuilder(sb.substring(0, sb.length() - 1).toString());
             //insert Value
@@ -155,7 +158,7 @@ public abstract class BaseDAO<T> {
             System.out.println(sb);
             databaseManager.executeUpdate(sb.toString());
         } catch (Exception ex) {
-            Logger.getLogger(BaseDAO.class.getName()).log(Level.SEVERE, null, ex);
+            System.out.println(ex.getMessage());
         }
     }
 
@@ -190,7 +193,7 @@ public abstract class BaseDAO<T> {
                             } else if (boolean.class.isAssignableFrom(field.getType())) {
                                 boolean value = resultSet.getBoolean(name);
                                 field.set(dto, value);
-                            }
+                            } 
                         } catch (Exception e) {
                             e.printStackTrace();
                         }
@@ -232,7 +235,7 @@ public abstract class BaseDAO<T> {
                     dto = clazz.getConstructor().newInstance();
                     for (Field field : fields) {
                         String name = field.getName();
-                        
+
                         try {
                             if (int.class.isAssignableFrom(field.getType())) {
                                 int value = resultSet.getInt(name);
@@ -268,7 +271,6 @@ public abstract class BaseDAO<T> {
         };
 //        MemberDTO dto = new MemberDTO("id2", "user2", "fname", "lname", "sex", "1999/03/27", "password");
 //        dao.insert(dto);
-
         List<MemberDTO> list = dao.getList();
         MemberDTO memberDTO = list.get(3);
         memberDTO.setIQpoint(1);

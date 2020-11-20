@@ -274,6 +274,8 @@ public class LoginForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
+       btnLogin.setEnabled(false);
+        
         // mapping inputs
         username = txtUsername.getText();
         password = String.valueOf(txtPassword.getPassword());
@@ -295,6 +297,9 @@ public class LoginForm extends javax.swing.JFrame {
                     public void receiveMessage(BufferedReader receive) throws IOException {
                         String response = new TripleDES().decrypt(receive.readLine());
                         ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
+                        
+                        btnLogin.setEnabled(true);
+                        
                         if (responseModel.getType().equals(Request.LOGIN)) {
                             // stop loading 
                             lblImageLoading.setVisible(false);
@@ -326,6 +331,7 @@ public class LoginForm extends javax.swing.JFrame {
                             // do nothing with error
                         }
                         lblImageLoading.setVisible(false);
+                        btnLogin.setEnabled(true);
                     }
                 });
             }).start();

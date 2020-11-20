@@ -401,6 +401,9 @@ public class RegisterForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnRegisterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegisterActionPerformed
+        //disable btn
+        btnRegister.setEnabled(false);
+        
         // mapping inputs
         firstName = txtFirstName.getText();
         lastName = txtLastName.getText();
@@ -431,7 +434,12 @@ public class RegisterForm extends javax.swing.JFrame {
                     public void receiveMessage(BufferedReader receive) throws IOException {
                         // decrypt data after receive
                         String decryptData = new TripleDES().decrypt(receive.readLine());
+                        
+                        //enable btn
+                        btnRegister.setEnabled(true);
+                        
                         ResponseModel responseModel = new Gson().fromJson(decryptData, ResponseModel.class);
+                        
                         if (!responseModel.isStatus()) {
                             JOptionPane.showMessageDialog(null, "Có lỗi xảy ra khi gửi email vui lòng kiểm tra lại internet", null, JOptionPane.INFORMATION_MESSAGE);
                             lblImageLoading.setVisible(false);
@@ -462,6 +470,7 @@ public class RegisterForm extends javax.swing.JFrame {
 
                         }
                         lblImageLoading.setVisible(false);
+                        btnRegister.setEnabled(true);
                     }
                 });
             }).start();
@@ -554,11 +563,11 @@ public class RegisterForm extends javax.swing.JFrame {
 
             JOptionPane.showMessageDialog(null, "Bạn chưa nhập đầy đủ thông tin.");
             return false;
-        } else if (!InputChecker.isWord(firstName)) {
+        } else if (!InputChecker.isWord(firstName) || InputChecker.isContainSQL(firstName)) {
             JOptionPane.showMessageDialog(null, "Họ của bạn không hợp lệ.");
             txtFirstName.requestFocus();
             return false;
-        } else if (!InputChecker.isWord(lastName)) {
+        } else if (!InputChecker.isWord(lastName) || InputChecker.isContainSQL(lastName)) {
             JOptionPane.showMessageDialog(null, "Tên của bạn không hợp lệ.");
             txtLastName.requestFocus();
             return false;

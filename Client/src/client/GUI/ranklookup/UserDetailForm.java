@@ -29,6 +29,7 @@ import javax.swing.table.TableRowSorter;
 import utils.DTO.MatchResultDTO;
 import utils.Encrypt.TripleDES;
 import utils.Interfaces.Request;
+import utils.Models.MatchResultModel;
 import utils.Models.RequestModel;
 import utils.Models.ResponseModel;
 import utils.Models.UserDetailModel;
@@ -379,7 +380,7 @@ public class UserDetailForm extends javax.swing.JFrame {
         txtMaxChainOfWin.setText(model.getMaxChainOfWin());
         txtMaxChainOfLoss.setText(model.getMaxChainOfLoss());
 
-        List<MatchResultDTO> results = model.getMatchResult();
+        List<MatchResultModel> results = model.getMatchResult();
 
         for (int i = 0; i < results.size(); i++) {
             // row

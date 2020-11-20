@@ -7,7 +7,6 @@ package utils.Models;
 
 import java.util.List;
 import java.util.regex.MatchResult;
-import utils.DTO.MatchResultDTO;
 import utils.DTO.MemberDTO;
 
 /**
@@ -21,7 +20,7 @@ public class UserDetailModel {
     private String lossRate;
     private String maxChainOfWin;
     private String maxChainOfLoss;
-    private List<MatchResultDTO> matchResult;
+    private List<MatchResultModel> matchResult;
 
     public UserDetailModel() {
     }
@@ -58,11 +57,11 @@ public class UserDetailModel {
         this.lossRate = lossRate;
     }
 
-    public List<MatchResultDTO> getMatchResult() {
+    public List<MatchResultModel> getMatchResult() {
         return matchResult;
     }
 
-    public void setMatchResult(List<MatchResultDTO> matchResult) {
+    public void setMatchResult(List<MatchResultModel> matchResult) {
         this.matchResult = matchResult;
     }
 
