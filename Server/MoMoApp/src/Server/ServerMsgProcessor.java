@@ -71,7 +71,7 @@ public class ServerMsgProcessor extends Thread {
 
             //auto load iq test
             loadIQQuestion();
-            
+
             // accept connection
             ExecutorService service = Executors.newFixedThreadPool(20);
             while (true) {
@@ -145,10 +145,10 @@ public class ServerMsgProcessor extends Thread {
             }
         });
     }
-    
+
     public void removeUserFromPending(String memberId) {
-        for(String key : PENDING_QUEUE) {
-            if(key.equalsIgnoreCase(memberId)) {
+        for (String key : PENDING_QUEUE) {
+            if (key.equalsIgnoreCase(memberId)) {
                 PENDING_QUEUE.remove(key);
                 System.out.println("User id: " + key + " được remove khỏi pending queue");
             }
@@ -168,7 +168,7 @@ public class ServerMsgProcessor extends Thread {
                     System.out.println("dang ghep cap");
                     String player1 = PENDING_QUEUE.poll();
                     String player2 = PENDING_QUEUE.poll();
-                    
+
                     // gửi tin nhắn thông báo đối thủ cho hai người chơi
                     broadcastMessageToOnlineUser(new ResponseModel(Request.PAIRING,
                             true,
@@ -218,27 +218,43 @@ public class ServerMsgProcessor extends Thread {
         service.shutdown();
     }
 
-    public ResponseModel handleSendOTP(String username) {
-        ResponseModel responseModel;
-        ExecutorService service = Executors.newSingleThreadExecutor();
-        Future<ResponseModel> result = service.submit(() -> {
-            char[] otpGenerate = StringExtension.generateOTP(4);
-            Email email = new Email.Builder(Const.EMAIL_SENDER, username, Const.PASSWORD)
-                    .setSubject("OTP verify")
-                    .setContent(StringExtension.getOTPTemplate(username, otpGenerate))
-                    .build();
-            if (email.send()) {
-                return new ResponseModel(Request.SEND_OTP, true, String.valueOf(otpGenerate));
-            } else {
-                return new ResponseModel(Request.SEND_OTP, false, null);
+    // check exit username 
+    public boolean isExistUsername(String username) {
+        MemberBUS service = new MemberBUS();
+        ConcurrentHashMap<String, MemberDTO> members = service.getAll();
+        for (String key : members.keySet()) {
+            if (members.get(key).getUsername().equals(username)) {
+                return true;
             }
-        });
-        try {
-            responseModel = result.get();
-            return responseModel;
-        } catch (InterruptedException | ExecutionException ex) {
-            System.out.println("Email không được gửi thành công vui lòng kiểm tra lại internet");
-            return null;
+        }
+        return false;
+    }
+
+    public ResponseModel handleSendOTP(String username) {
+        if (!isExistUsername(username)) {
+            ResponseModel responseModel;
+            ExecutorService service = Executors.newSingleThreadExecutor();
+            Future<ResponseModel> result = service.submit(() -> {
+                char[] otpGenerate = StringExtension.generateOTP(4);
+                Email email = new Email.Builder(Const.EMAIL_SENDER, username, Const.PASSWORD)
+                        .setSubject("OTP verify")
+                        .setContent(StringExtension.getOTPTemplate(username, otpGenerate))
+                        .build();
+                if (email.send()) {
+                    return new ResponseModel(Request.SEND_OTP, true, String.valueOf(otpGenerate));
+                } else {
+                    return new ResponseModel(Request.SEND_OTP, false, "Có lỗi sảy ra khi gửi email");
+                }
+            });
+            try {
+                responseModel = result.get();
+                return responseModel;
+            } catch (InterruptedException | ExecutionException ex) {
+                System.out.println("Email không được gửi thành công vui lòng kiểm tra lại internet");
+                return null;
+            }
+        } else {
+             return new ResponseModel(Request.SEND_OTP, false, "Email đã được đăng kí cho một tài khoản khác.");
         }
     }
 
@@ -335,7 +351,7 @@ public class ServerMsgProcessor extends Thread {
         return SESSION_POOL.containsKey(userId);
 
     }
-    
+
     public int getOnlineUser() {
         return SESSION_POOL.size();
     }
@@ -344,8 +360,8 @@ public class ServerMsgProcessor extends Thread {
     public void loadIQQuestion() {
         ExecutorService service = Executors.newSingleThreadExecutor();
         service.execute(() -> {
-            while(true) {
-                
+            while (true) {
+
                 try {
                     String userAgent = "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/43.0.2357.130 Safari/537.36";
                     Document doc = Jsoup.connect("https://hoaky68.com/chude/iq/kiem-tra-iq/")
@@ -402,11 +418,11 @@ public class ServerMsgProcessor extends Thread {
                     }
                 }
                 try {
-                    Thread.sleep(5*3600*1000); // auto reload after 5 hour
+                    Thread.sleep(5 * 3600 * 1000); // auto reload after 5 hour
                 } catch (InterruptedException ex) {
                     Logger.getLogger(ServerMsgProcessor.class.getName()).log(Level.SEVERE, null, ex);
                 }
-                if(IQ_TEST_QUESTION.size() > 0) {
+                if (IQ_TEST_QUESTION.size() > 0) {
                     IQ_TEST_QUESTION.clear();
                 }
             }

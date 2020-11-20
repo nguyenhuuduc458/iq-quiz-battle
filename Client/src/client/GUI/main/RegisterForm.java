@@ -441,7 +441,7 @@ public class RegisterForm extends javax.swing.JFrame {
                         ResponseModel responseModel = new Gson().fromJson(decryptData, ResponseModel.class);
                         
                         if (!responseModel.isStatus()) {
-                            JOptionPane.showMessageDialog(null, "Có lỗi xảy ra khi gửi email vui lòng kiểm tra lại internet", null, JOptionPane.INFORMATION_MESSAGE);
+                            JOptionPane.showMessageDialog(null, responseModel.getData(), null, JOptionPane.INFORMATION_MESSAGE);
                             lblImageLoading.setVisible(false);
                             btnRegister.setEnabled(true);
                         } else {
@@ -581,11 +581,7 @@ public class RegisterForm extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(null, "Email không hợp lệ.");
             txtUsername.requestFocus();
             return false;
-        } else if (isExistUsername(username)) {
-            JOptionPane.showMessageDialog(null, "Email đã được đăng kí cho một tài khoản khác.");
-            txtUsername.requestFocus();
-            return false;
-        } else if (password.length() < 6) {
+        }  else if (password.length() < 6) {
             JOptionPane.showMessageDialog(null, "Độ dài mật khẩu phải từ 6 ký tự.");
             txtPassword.requestFocus();
             return false;
@@ -594,18 +590,7 @@ public class RegisterForm extends javax.swing.JFrame {
         }
     }
 
-    // check exit username 
-    public boolean isExistUsername(String username) {
-        MemberBUS service = new MemberBUS();
-        ConcurrentHashMap<String, MemberDTO> members = service.getAll();
-        for (String key : members.keySet()) {
-            if (members.get(key).getUsername().equals(username)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
+  
     /**
      * @param args the command line arguments
      */
