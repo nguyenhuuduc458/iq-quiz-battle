@@ -557,7 +557,7 @@ public class RegisterForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnBackToLoginActionPerformed
 
     private boolean validateInput() {
-
+        btnRegister.setEnabled(true);
         if (txtFirstName.getText().equals("Nhập họ của bạn") || txtLastName.getText().equals("Nhập tên của bạn")
                 || cbGender.getSelectedIndex() == 0 || dcBirthday.getDate() == null
                 || txtUsername.getText().equals("Nhập tên email") || txtPassword.getText().equals("Nhập mật khẩu")) {
