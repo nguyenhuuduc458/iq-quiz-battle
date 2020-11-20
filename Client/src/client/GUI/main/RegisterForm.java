@@ -443,6 +443,7 @@ public class RegisterForm extends javax.swing.JFrame {
                         if (!responseModel.isStatus()) {
                             JOptionPane.showMessageDialog(null, "Có lỗi xảy ra khi gửi email vui lòng kiểm tra lại internet", null, JOptionPane.INFORMATION_MESSAGE);
                             lblImageLoading.setVisible(false);
+                            btnRegister.setEnabled(true);
                         } else {
                             String dateSQL = new SimpleDateFormat("dd/MM/yyyy").format(birthday);
                             MemberDTO member = new MemberDTO(UUID.randomUUID().toString(),
