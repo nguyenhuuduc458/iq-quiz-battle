@@ -515,13 +515,13 @@ public class RankLookUpForm extends javax.swing.JFrame {
                     isSwitchForm = true;
                     handleLostConnect();
                     break;
-                } else {
-                    try {
-                        sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "send trong search rank")));
-                    } catch (IOException ex) {
-                        break;
-                    }
                 }
+                try {
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "send trong search rank")));
+                } catch (IOException ex) {
+                    break;
+                }
+
             }
             System.out.println("Ra khoi check internet trong search rank");
         }).start();
@@ -553,7 +553,9 @@ public class RankLookUpForm extends javax.swing.JFrame {
 
     public void exit() {
         isSwitchForm = true;
-        userDetailForm.dispose();
+        if(userDetailForm != null) {
+            userDetailForm.dispose();
+        }
         this.dispose();
         new WaitingRoomForm().setVisible(true);
     }

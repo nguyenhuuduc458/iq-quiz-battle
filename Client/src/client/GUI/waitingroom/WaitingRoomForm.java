@@ -325,7 +325,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         lblImageLoading.setVisible(false);
 
         isSwitchForm = false;
-        
+
         //check inte
         checkInternetAndConnect();
 
@@ -558,13 +558,13 @@ public class WaitingRoomForm extends javax.swing.JFrame {
                     isSwitchForm = true;
                     handleLostConnect();
                     break;
-                } else {
-                    try {
-                        sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "send trong waiting room")));
-                    } catch (IOException ex) {
-                        break;
-                    }
                 }
+                try {
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "send trong waiting room")));
+                } catch (IOException ex) {
+                    break;
+                }
+
             }
             System.out.println("Ra khỏi check trong waiting room");
         }).start();

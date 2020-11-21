@@ -124,7 +124,7 @@ public class ParingForm extends javax.swing.JFrame {
         countDownTimer();
 
         isSwitchForm = false;
-        
+
         //auto check internet 
         checkInternetAndConnect();
     }//GEN-LAST:event_formWindowOpened
@@ -321,13 +321,13 @@ public class ParingForm extends javax.swing.JFrame {
                     isSwitchForm = true;
                     handleLostConnect();
                     break;
-                } else {
-                    try {
-                        sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
-                    } catch (IOException ex) {
-                        break;
-                    }
                 }
+                try {
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
+                } catch (IOException ex) {
+                    break;
+                }
+
             }
         }).start();
     }

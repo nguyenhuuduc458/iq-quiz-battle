@@ -349,7 +349,7 @@ public class IQTestForm extends javax.swing.JFrame {
     private void btnNextQuestionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNextQuestionActionPerformed
         // TODO add your handling code here:
         txtYourAnswer.requestFocus();
-        
+
         if ("Nhập câu trả lời của bạn".equals(txtYourAnswer.getText())) {
             Object[] options = {"Có", "Không"};
 
@@ -361,7 +361,7 @@ public class IQTestForm extends javax.swing.JFrame {
                 handleNextQuestion();
             }
         } else {
-            
+
             handleNextQuestion();
         }
     }//GEN-LAST:event_btnNextQuestionActionPerformed
@@ -581,7 +581,7 @@ public class IQTestForm extends javax.swing.JFrame {
     // close form and back to waiting room
     private void exit() {
         isSwitchForm = true;
-       
+
         resetAllVariable();
         this.dispose();
         new WaitingRoomForm().setVisible(true);
@@ -630,13 +630,13 @@ public class IQTestForm extends javax.swing.JFrame {
                     isSwitchForm = true;
                     handleLostConnect();
                     break;
-                } else {
-                    try {
-                        sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
-                    } catch (IOException ex) {
-                        break;
-                    }
                 }
+                try {
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
+                } catch (IOException ex) {
+                    break;
+                }
+
             }
         }).start();
     }

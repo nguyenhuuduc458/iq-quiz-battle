@@ -604,8 +604,6 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
             System.out.println("Server đang offline vui lòng truy cập lại sau: " + e.getMessage());
             JOptionPane.showMessageDialog(null, "Vui lòng kiểm tra lại kết nối internet");
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(null, "Không có kết nối internet");
-            exit();
         } catch (NullPointerException e) {
             // do nothing 
         }
@@ -618,8 +616,6 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
             sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.UPDATE_INFO, new Gson().toJson(WaitingRoomForm.member))));
             receiveMessage(WaitingRoomForm.receive);
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(null, "không có kết nối internet");
-            exit();
         } catch (NullPointerException ex) {
             // do nothing with error
         }

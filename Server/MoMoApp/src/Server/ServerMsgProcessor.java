@@ -417,13 +417,15 @@ public class ServerMsgProcessor extends Thread {
                         Logger.getLogger(ServerMsgProcessor.class.getName()).log(Level.SEVERE, null, ex);
                     }
                 }
-                try {
-                    Thread.sleep(5 * 3600 * 1000); // auto reload after 5 hour
-                } catch (InterruptedException ex) {
-                    Logger.getLogger(ServerMsgProcessor.class.getName()).log(Level.SEVERE, null, ex);
-                }
-                if (IQ_TEST_QUESTION.size() > 0) {
-                    IQ_TEST_QUESTION.clear();
+                if(IQ_TEST_QUESTION.size() > 0) {
+                    try {
+                        Thread.sleep(5 * 3600 * 1000); // auto reload after 5 hour
+                    } catch (InterruptedException ex) {
+                        Logger.getLogger(ServerMsgProcessor.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    if (IQ_TEST_QUESTION.size() > 0) {
+                        IQ_TEST_QUESTION.clear();
+                    }
                 }
             }
         });

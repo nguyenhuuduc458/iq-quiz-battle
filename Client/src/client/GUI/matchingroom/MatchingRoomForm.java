@@ -560,7 +560,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
         isSwitchForm = false;
-        
+
         // check internet
         checkConnection();
 
@@ -1199,13 +1199,13 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                     isSwitchForm = true;
                     handleLostConnect();
                     break;
-                } else {
-                    try {
-                        sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
-                    } catch (IOException ex) {
-                        break;
-                    }
                 }
+                try {
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
+                } catch (IOException ex) {
+                    break;
+                }
+
             }
         }).start();
     }
