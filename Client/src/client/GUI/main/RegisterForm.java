@@ -412,8 +412,8 @@ public class RegisterForm extends javax.swing.JFrame {
         btnRegister.setEnabled(false);
 
         // mapping inputs
-        firstName = txtFirstName.getText();
-        lastName = txtLastName.getText();
+        firstName = StringExtension.addSlashes(txtFirstName.getText());
+        lastName = StringExtension.addSlashes(txtLastName.getText());
         gender = cbGender.getSelectedItem().toString();
         birthday = dcBirthday.getDate();
 
