@@ -167,8 +167,7 @@ public class SessionProfile implements Runnable {
                                     handleLogout();
                                     break;
                                 default:
-                                    System.out.println(rq.getData());
-//                                    System.out.println("Check internet request");
+//                                    System.out.println(rq.getData());
                             }
                             if (rq.getType().equals(Request.LOGOUT)) {
                                 break;

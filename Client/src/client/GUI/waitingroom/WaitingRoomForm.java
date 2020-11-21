@@ -492,6 +492,7 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     }
 
     private void optUpdateProfileActionPerformed(java.awt.event.ActionEvent evt) {
+        isSwitchForm = true;
         this.dispose();
         new UpdateUserInfoForm().setVisible(true);
     }

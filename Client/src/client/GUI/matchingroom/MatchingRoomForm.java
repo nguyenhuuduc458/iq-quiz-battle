@@ -732,8 +732,8 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     private void countDownTimer() {
         countDownTimer = new CountDownTimer();
         System.out.println("Start count down in client side: " + WaitingRoomForm.member.getFullName());
-        countDownTimer.startWithActionForClient(Const.TIME_ANSWER + 1, new Job() {
-            int seconds = Const.TIME_ANSWER + 1;
+        countDownTimer.startWithActionForClient(Const.TIME_ANSWER, new Job() {
+            int seconds = Const.TIME_ANSWER;
             String time;
 
             @Override

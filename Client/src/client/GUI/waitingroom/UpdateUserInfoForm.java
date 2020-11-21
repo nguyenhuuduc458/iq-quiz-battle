@@ -433,7 +433,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         lblImageLoadingUpdatePasswordInfo.setVisible(false);
 
         isSwitchForm = false;
-        
+
         //auto checkinternt connection 
         checkInternetAndConnect();
 
@@ -445,7 +445,6 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
         btnBackToWaitingRoom.doClick();
-        exit();
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnUpdatePasswordInfoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdatePasswordInfoActionPerformed
@@ -523,6 +522,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
     }//GEN-LAST:event_topPanelMouseDragged
 
     private void btnBackToWaitingRoomActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackToWaitingRoomActionPerformed
+        isSwitchForm = true;
         exit();
     }//GEN-LAST:event_btnBackToWaitingRoomActionPerformed
 
@@ -689,12 +689,11 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
                     break;
                 }
                 if (!CheckInternet()) {
-                    isSwitchForm = true;
                     handleLostConnect();
                     break;
                 }
                 try {
-                    sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
+                    sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "Send trong update info")));
                 } catch (IOException ex) {
                     break;
                 }
@@ -720,6 +719,7 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
     private void handleLostConnect() {
         try {
             JOptionPane.showMessageDialog(null, "Mất kết nối internet");
+            System.out.println("vo day ");
             exit();
         } catch (Exception e) {
 
@@ -727,7 +727,6 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
     }
 
     public void exit() {
-        isSwitchForm = true;
         this.dispose();
         new WaitingRoomForm().setVisible(true);
     }

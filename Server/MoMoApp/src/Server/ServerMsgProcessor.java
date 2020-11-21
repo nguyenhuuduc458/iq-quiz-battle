@@ -412,7 +412,6 @@ public class ServerMsgProcessor extends Thread {
                     try {
                         System.out.println("Không truy cập được vào trang web để lấy bộ câu hỏi iq");
                         Thread.sleep(1000);
-                        return;
                     } catch (InterruptedException ex) {
                         Logger.getLogger(ServerMsgProcessor.class.getName()).log(Level.SEVERE, null, ex);
                     }
