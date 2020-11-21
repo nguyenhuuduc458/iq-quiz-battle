@@ -31,6 +31,7 @@ import utils.Common.StringExtension;
 import utils.Encrypt.TripleDES;
 import com.google.gson.Gson;
 import com.google.gson.internal.bind.TypeAdapters;
+import com.toedter.calendar.JTextFieldDateEditor;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -427,7 +428,12 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         // birthday datechooser
         dcBirthday.setLocale(locale);
         dcBirthday.setDateFormatString("dd/MM/yyyy");
-
+        
+        // set editor to be disabled
+        JTextFieldDateEditor editor = (JTextFieldDateEditor) dcBirthday.getDateEditor();
+        editor.setEnabled(false);
+        editor.setDisabledTextColor(Color.BLACK);
+        
         // disable loading image
         lblImageLoadingUpdateInfo.setVisible(false);
         lblImageLoadingUpdatePasswordInfo.setVisible(false);
@@ -662,11 +668,11 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
                 || cbGender.getSelectedIndex() == 0 || dcBirthday.getDate() == null) {
             JOptionPane.showMessageDialog(null, "Bạn chưa nhập đầy đủ thông tin cá nhân.");
             return false;
-        } else if (!InputChecker.isWord(firstName) || InputChecker.isContainSQL(firstName)) {
+        } else if (InputChecker.isStringContainNumber(firstName) || InputChecker.isContainSQL(firstName)) {
             JOptionPane.showMessageDialog(null, "Họ của bạn không hợp lệ.");
             txtFirstName.requestFocus();
             return false;
-        } else if (!InputChecker.isWord(lastName) || InputChecker.isContainSQL(lastName)) {
+        } else if (InputChecker.isStringContainNumber(lastName) || InputChecker.isContainSQL(lastName)) {
             JOptionPane.showMessageDialog(null, "Tên của bạn không hợp lệ.");
             txtLastName.requestFocus();
             return false;

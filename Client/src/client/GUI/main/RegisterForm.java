@@ -29,6 +29,8 @@ import utils.Common.StringExtension;
 import utils.Encrypt.TripleDES;
 import com.google.gson.Gson;
 import com.google.gson.internal.bind.TypeAdapters;
+import com.toedter.calendar.JTextFieldDateEditor;
+import java.awt.Font;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -76,7 +78,7 @@ public class RegisterForm extends javax.swing.JFrame {
         txtLastName = new javax.swing.JTextField();
         lblLastname = new javax.swing.JLabel();
         lblGender = new javax.swing.JLabel();
-        cbGender = new javax.swing.JComboBox<String>();
+        cbGender = new javax.swing.JComboBox<>();
         lblBirthday = new javax.swing.JLabel();
         dcBirthday = new com.toedter.calendar.JDateChooser();
         lblUsername = new javax.swing.JLabel();
@@ -221,7 +223,7 @@ public class RegisterForm extends javax.swing.JFrame {
         lblGender.setText("Giới tính");
 
         cbGender.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        cbGender.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Chọn giới tính", "Nam", "Nữ" }));
+        cbGender.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Chọn giới tính", "Nam", "Nữ" }));
         cbGender.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
 
         lblBirthday.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
@@ -229,6 +231,7 @@ public class RegisterForm extends javax.swing.JFrame {
 
         dcBirthday.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         dcBirthday.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        dcBirthday.setRequestFocusEnabled(false);
 
         lblUsername.setFont(new java.awt.Font("Segoe UI", 0, 16)); // NOI18N
         lblUsername.setText("Email");
@@ -378,7 +381,12 @@ public class RegisterForm extends javax.swing.JFrame {
         // birthday datechooser
         dcBirthday.setLocale(locale);
         dcBirthday.setDateFormatString("dd/MM/yyyy");
-
+        
+        // set editor to be disabled
+        JTextFieldDateEditor editor = (JTextFieldDateEditor) dcBirthday.getDateEditor();
+        editor.setEnabled(false);
+        editor.setDisabledTextColor(Color.BLACK);
+        
         // disable loading image
         lblImageLoading.setVisible(false);
 
@@ -560,7 +568,6 @@ public class RegisterForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnBackToLoginActionPerformed
 
     private boolean validateInput() {
-        System.out.println(password.length());
         if (txtFirstName.getText().equals("Nhập họ của bạn") || txtLastName.getText().equals("Nhập tên của bạn")
                 || cbGender.getSelectedIndex() == 0 || dcBirthday.getDate() == null
                 || txtUsername.getText().equals("Nhập tên email") || txtPassword.getText().equals("Nhập mật khẩu")) {
@@ -579,29 +586,27 @@ public class RegisterForm extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(null, "Tên của bạn không hợp lệ.");
             txtLastName.requestFocus();
             btnRegister.setEnabled(true);
-
             return false;
-        } //        else if (!InputChecker.isDate(birthday, "dd/MM/yyyy")) {
-        //            JOptionPane.showMessageDialog(null, "Ngày sinh không hợp lệ.");
-        //            txtFirstName.requestFocus();
-        //            return false;
-        //        }
+        }
         else if (!InputChecker.isEmail(username) || InputChecker.isContainSQL(username)) {
             JOptionPane.showMessageDialog(null, "Email không hợp lệ.");
             txtUsername.requestFocus();
             btnRegister.setEnabled(true);
             return false;
-        } else if (password.length() < 6) {
+        }
+        else if (password.length() < 6) {
             JOptionPane.showMessageDialog(null, "Độ dài mật khẩu phải từ 6 ký tự.");
             txtPassword.requestFocus();
             btnRegister.setEnabled(true);
             return false;
-        } else if (password.contains("\'")) {
+        }
+        else if (password.contains("\'")) {
             JOptionPane.showMessageDialog(null, "Mật khẩu không được chứa kí tự nháy đơn");
             txtPassword.requestFocus();
             btnRegister.setEnabled(true);
             return false;
-        } else {
+        } 
+        else {
             return true;
         }
     }
