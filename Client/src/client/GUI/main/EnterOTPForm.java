@@ -30,6 +30,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 import utils.DTO.MemberDTO;
@@ -38,7 +39,7 @@ import utils.DTO.MemberDTO;
  *
  * @author mvhix
  */
-public class EnterOTPForm extends javax.swing.JFrame {
+public class EnterOTPForm extends JDialog {
 
     /**
      * Creates new form Demo
@@ -205,6 +206,9 @@ public class EnterOTPForm extends javax.swing.JFrame {
 
     private void customInitComponents() {
         this.setLocationRelativeTo(null);   // set the form in the screen center
+        this.setModal(true);
+        this.setModalityType(ModalityType.APPLICATION_MODAL);
+        this.setModalityType(ModalityType.APPLICATION_MODAL);
 
         btnCancel.setBorderPainted(false);
         btnCancel.setFocusPainted(false);
@@ -272,11 +276,9 @@ public class EnterOTPForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnActiveActionPerformed
 
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
-        
-        
         JOptionPane.showMessageDialog(null, "Xác thực otp thất bại tài khoản chưa được tạo.", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
-        this.dispose();
         ClientManager.getInstance().closeConnection();
+        this.dispose();
     }//GEN-LAST:event_btnCancelActionPerformed
 
     // requests server to resend OTP code to client's email once again

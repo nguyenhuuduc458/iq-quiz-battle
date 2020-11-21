@@ -31,6 +31,15 @@ public class StringExtension {
         return otp;
     }
 
+     public static String addSlashes(String s) {
+        s = s.replaceAll("\\\\", "\\\\\\\\");
+        s = s.replaceAll("\\n", "\\\\n");
+        s = s.replaceAll("\\r", "\\\\r");
+        s = s.replaceAll("\\00", "\\\\0");
+        s = s.replaceAll("'", "\\\\'");
+        return s;
+    }
+     
     public static String getOTPTemplate(String username, char[] otp) {
         return "<table align=\"center\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\"bgcolor=\"#f0f0f0\">\n"
                 + "        <tr>\n"

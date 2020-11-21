@@ -389,7 +389,6 @@ public class RegisterForm extends javax.swing.JFrame {
         dcBirthday.setDate(new Date());
         txtUsername.setText("nguyenhuuduc458@gmail.com");
         txtPassword.setText("123456");
-
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
@@ -403,7 +402,7 @@ public class RegisterForm extends javax.swing.JFrame {
     private void btnRegisterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegisterActionPerformed
         //disable btn
         btnRegister.setEnabled(false);
-        
+
         // mapping inputs
         firstName = txtFirstName.getText();
         lastName = txtLastName.getText();
@@ -434,16 +433,17 @@ public class RegisterForm extends javax.swing.JFrame {
                     public void receiveMessage(BufferedReader receive) throws IOException {
                         // decrypt data after receive
                         String decryptData = new TripleDES().decrypt(receive.readLine());
-                        
+
                         //enable btn
                         btnRegister.setEnabled(true);
-                        
+
                         ResponseModel responseModel = new Gson().fromJson(decryptData, ResponseModel.class);
-                        
+
                         if (!responseModel.isStatus()) {
-                            JOptionPane.showMessageDialog(null, responseModel.getData(), null, JOptionPane.INFORMATION_MESSAGE);
                             lblImageLoading.setVisible(false);
                             btnRegister.setEnabled(true);
+
+                            JOptionPane.showMessageDialog(null, responseModel.getData(), null, JOptionPane.INFORMATION_MESSAGE);
                         } else {
                             String dateSQL = new SimpleDateFormat("dd/MM/yyyy").format(birthday);
                             MemberDTO member = new MemberDTO(UUID.randomUUID().toString(),
@@ -451,6 +451,9 @@ public class RegisterForm extends javax.swing.JFrame {
                                     firstName,
                                     lastName, gender, dateSQL, new MD5().getHashString(password));
                             System.out.println(member.toString());
+                            lblImageLoading.setVisible(false);
+                            btnRegister.setEnabled(true);
+                            ClientManager.getInstance().closeConnection();
                             SuccessfullyRegisterNoticeForm form = new SuccessfullyRegisterNoticeForm();
                             form.setArguments(responseModel.getData(), member);
                             form.setVisible(true);
@@ -557,40 +560,52 @@ public class RegisterForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnBackToLoginActionPerformed
 
     private boolean validateInput() {
-        btnRegister.setEnabled(true);
+        System.out.println(password.length());
         if (txtFirstName.getText().equals("Nhập họ của bạn") || txtLastName.getText().equals("Nhập tên của bạn")
                 || cbGender.getSelectedIndex() == 0 || dcBirthday.getDate() == null
                 || txtUsername.getText().equals("Nhập tên email") || txtPassword.getText().equals("Nhập mật khẩu")) {
 
             JOptionPane.showMessageDialog(null, "Bạn chưa nhập đầy đủ thông tin.");
+            btnRegister.setEnabled(true);
+
             return false;
-        } else if (!InputChecker.isWord(firstName) || InputChecker.isContainSQL(firstName)) {
+        } else if (InputChecker.isStringContainNumber(firstName) || InputChecker.isContainSQL(firstName)) {
             JOptionPane.showMessageDialog(null, "Họ của bạn không hợp lệ.");
             txtFirstName.requestFocus();
+            btnRegister.setEnabled(true);
+
             return false;
-        } else if (!InputChecker.isWord(lastName) || InputChecker.isContainSQL(lastName)) {
+        } else if (InputChecker.isStringContainNumber(lastName) || InputChecker.isContainSQL(lastName)) {
             JOptionPane.showMessageDialog(null, "Tên của bạn không hợp lệ.");
             txtLastName.requestFocus();
+            btnRegister.setEnabled(true);
+
             return false;
         } //        else if (!InputChecker.isDate(birthday, "dd/MM/yyyy")) {
         //            JOptionPane.showMessageDialog(null, "Ngày sinh không hợp lệ.");
         //            txtFirstName.requestFocus();
         //            return false;
         //        }
-        else if (!InputChecker.isEmail(username)) {
+        else if (!InputChecker.isEmail(username) || InputChecker.isContainSQL(username)) {
             JOptionPane.showMessageDialog(null, "Email không hợp lệ.");
             txtUsername.requestFocus();
+            btnRegister.setEnabled(true);
             return false;
-        }  else if (password.length() < 6) {
+        } else if (password.length() < 6) {
             JOptionPane.showMessageDialog(null, "Độ dài mật khẩu phải từ 6 ký tự.");
             txtPassword.requestFocus();
+            btnRegister.setEnabled(true);
+            return false;
+        } else if (password.contains("\'")) {
+            JOptionPane.showMessageDialog(null, "Mật khẩu không được chứa kí tự nháy đơn");
+            txtPassword.requestFocus();
+            btnRegister.setEnabled(true);
             return false;
         } else {
             return true;
         }
     }
 
-  
     /**
      * @param args the command line arguments
      */

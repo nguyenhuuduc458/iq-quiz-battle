@@ -14,6 +14,7 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import utils.Common.InputChecker;
 import utils.Encrypt.TripleDES;
@@ -27,7 +28,7 @@ import utils.Models.ResponseModel;
  *
  * @author nguyen huu duc
  */
-public class SettingForm extends javax.swing.JFrame {
+public class SettingForm extends JDialog{
 
     /**
      * Creates new form SettingForms
@@ -141,6 +142,8 @@ public class SettingForm extends javax.swing.JFrame {
         // general setting
         setTitle("Cài đặt");
         setLocationRelativeTo(null);
+        setModal(true);
+        setModalityType(ModalityType.APPLICATION_MODAL);
         
         //default data
         txtHostname.setText(Const.HOSTNAME);

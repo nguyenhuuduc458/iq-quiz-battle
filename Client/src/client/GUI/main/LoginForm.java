@@ -40,7 +40,7 @@ public class LoginForm extends javax.swing.JFrame {
     private Scanner scanner = new Scanner(System.in);
     private BufferedReader receive;
     private BufferedWriter send;
-  
+
     /**
      * Creates new form Demo
      */
@@ -259,7 +259,6 @@ public class LoginForm extends javax.swing.JFrame {
         // test data
         txtUsername.setText("nguyenhuuduc225@gmail.com");
         txtPassword.setText("123456");
-
         //disable loading
         lblImageLoading.setVisible(false);
     }
@@ -274,8 +273,8 @@ public class LoginForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
-       btnLogin.setEnabled(false);
-        
+        btnLogin.setEnabled(false);
+
         // mapping inputs
         username = txtUsername.getText();
         password = String.valueOf(txtPassword.getPassword());
@@ -297,25 +296,23 @@ public class LoginForm extends javax.swing.JFrame {
                     public void receiveMessage(BufferedReader receive) throws IOException {
                         String response = new TripleDES().decrypt(receive.readLine());
                         ResponseModel responseModel = new Gson().fromJson(response, ResponseModel.class);
-                        
-                        btnLogin.setEnabled(true);
-                        
+
                         if (responseModel.getType().equals(Request.LOGIN)) {
                             // stop loading 
                             lblImageLoading.setVisible(false);
-                            if(responseModel.isStatus()) {
+                            if (responseModel.isStatus()) {
                                 MemberDTO member = new Gson().fromJson(responseModel.getData(), MemberDTO.class);
                                 WaitingRoomForm form = new WaitingRoomForm();
                                 form.setArguments(member, getReceive(), getSend());
                                 form.setVisible(true);
                                 exitForm();
-                                
+
                             } else {
                                 JOptionPane.showMessageDialog(null, responseModel.getData());
                                 ClientManager.getInstance().closeConnection();
                             }
-                           
-                        } 
+
+                        }
                     }
 
                     @Override
@@ -400,20 +397,24 @@ public class LoginForm extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(null, "Bạn chưa nhập đầy đủ thông tin.");
             txtUsername.requestFocus();
             lblImageLoading.setVisible(false);
+            btnLogin.setEnabled(true);
             return false;
         } else if (!InputChecker.isEmail(username)) {
             JOptionPane.showMessageDialog(null, "Email không hợp lệ.");
             txtUsername.requestFocus();
             lblImageLoading.setVisible(false);
+            btnLogin.setEnabled(true);
             return false;
         } else if (password.length() < 6) {
             JOptionPane.showMessageDialog(null, "Độ dài mật khẩu phải từ 6 ký tự.");
             txtPassword.requestFocus();
             lblImageLoading.setVisible(false);
+            btnLogin.setEnabled(true);
             return false;
         } else {
             return true;
         }
+
     }
 
     // handle logic 
@@ -441,7 +442,6 @@ public class LoginForm extends javax.swing.JFrame {
     public BufferedWriter getSend() {
         return send;
     }
-    
 
     /**
      * @param args the command line arguments

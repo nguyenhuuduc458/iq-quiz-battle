@@ -20,6 +20,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -38,7 +39,7 @@ import utils.Models.UserDetailModel;
  *
  * @author mvhix
  */
-public class UserDetailForm extends javax.swing.JFrame {
+public class UserDetailForm extends JDialog{
 
     /**
      * Creates new form UserDetailForm
@@ -301,6 +302,9 @@ public class UserDetailForm extends javax.swing.JFrame {
     private void customInitComponents() {
         this.setLocationRelativeTo(null);
 
+        setModal(true);
+        setModalityType(ModalityType.APPLICATION_MODAL);
+        
         lblTitle.setHorizontalAlignment(SwingConstants.CENTER);
 
         // table's configurations

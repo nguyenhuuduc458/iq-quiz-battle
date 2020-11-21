@@ -432,6 +432,8 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
         lblImageLoadingUpdateInfo.setVisible(false);
         lblImageLoadingUpdatePasswordInfo.setVisible(false);
 
+        isSwitchForm = false;
+        
         //auto checkinternt connection 
         checkInternetAndConnect();
 
@@ -674,9 +676,11 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
     }
 
     public void checkInternetAndConnect() {
+        System.out.println("Open check internet trong *UPDATE USER INFOR*");
         new Thread(() -> {
             while (!isSwitchForm) {
                 if (isSwitchForm) {
+                    System.out.println("Close check internet trong *UPDATE USER INFOR*");
                     break;
                 }
                 try {
@@ -685,9 +689,12 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
                     Logger.getLogger(WaitingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 if (isSwitchForm) {
+                    System.out.println("Close check internet trong *UPDATE USER INFOR*");
                     break;
                 }
                 if (!CheckInternet()) {
+                    isSwitchForm = true;
+                    handleLostConnect();
                     break;
                 }
                 try {
@@ -707,11 +714,9 @@ public class UpdateUserInfoForm extends javax.swing.JFrame {
             return true;
         } catch (MalformedURLException e) {
             System.out.println("Internet is not connected");
-            handleLostConnect();
             return false;
         } catch (IOException e) {
             System.out.println("Internet is not connected");
-            handleLostConnect();
             return false;
         }
     }

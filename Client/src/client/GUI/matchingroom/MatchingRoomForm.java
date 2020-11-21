@@ -425,7 +425,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         lblOpponentScore.setHorizontalAlignment(SwingConstants.CENTER);
 
         lblVersus.setHorizontalAlignment(SwingConstants.CENTER);
-        lblCountDownTimer.setText("10");        // test
+        lblCountDownTimer.setText("00");        // test
         lblCountDownTimer.setHorizontalAlignment(SwingConstants.CENTER);
 
         lblQuestion.setText(String.format(html, 300, question));
@@ -559,9 +559,11 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     }//GEN-LAST:event_topPanelMouseDragged
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
+        isSwitchForm = false;
+        
         // check internet
         checkConnection();
-        
+
         // load question in db
         requestLoadQuestion(MatchingRoomForm.currentQuestion);
     }//GEN-LAST:event_formWindowOpened
@@ -617,7 +619,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
     private void requestLoadQuestion(int position) {
         MatchingRoomForm.deadline = timer.setStartCountDownAfter(5000);
-        
+
         requestLoadQuestionExecutorService.execute(new Runnable() {
             @Override
             public void run() {
@@ -734,19 +736,17 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             int seconds = Const.TIME_ANSWER + 1;
             String time;
 
-            
             @Override
             public boolean doDuringCountdown() {
-            
+
                 seconds--;
                 time = String.format("%02d", seconds % 60);
                 lblCountDownTimer.setText(time);
-                System.out.println(seconds);
-                
-                if(stopCountDown) {
+
+                if (stopCountDown) {
                     return false;
                 }
-                
+
                 if ((MatchingRoomForm.opponentAnswerPosition != 0 && MatchingRoomForm.timeAnswer1 != 0) || (MatchingRoomForm.timeAnswer1 != 0 && isOpponentGiveUp)) {
                     System.out.println("1. do during countdown");
                     if (!isOpponentGiveUp) {
@@ -754,7 +754,6 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                         showOppnentAnswer(MatchingRoomForm.opponentAnswerPosition);
                     }
 
-                    
                     delayTimeBeforeLoadNewQuestion();
                     //reset time answer of player 1
                     MatchingRoomForm.timeAnswer1 = 0;
@@ -1174,18 +1173,17 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         competitor = null;
         isOpponentGiveUp = false;
 
-        stopCountDown = false;
+        stopCountDown = true;
         countDownTimer = null;
-       
+
     }
 
     private void checkConnection() {
-        System.out.println("Open check internet trong Matching form");
+        System.out.println("Open check internet trong MATCHING FORM");
         new Thread(() -> {
             while (!isSwitchForm) {
-                System.out.println("Van dang check internet trong matching form ");
                 if (isSwitchForm) {
-                    System.out.println("Close check internet trong matching form");
+                    System.out.println("Close check internet trong MATCHING FORM");
                     break;
                 }
                 try {
@@ -1194,10 +1192,12 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                     Logger.getLogger(WaitingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 if (isSwitchForm) {
-                    System.out.println("Close check internet trong matching form");
+                    System.out.println("Close check internet trong MATCHING FORM");
                     break;
                 }
-                if(!CheckInternet()) {
+                if (!CheckInternet()) {
+                    isSwitchForm = true;
+                    handleLostConnect();
                     break;
                 } else {
                     try {
@@ -1217,14 +1217,14 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             connection.connect();
             return true;
         } catch (MalformedURLException e) {
-            stopCountDown =  true;
-            System.out.println("Internet is not connected");
-            handleLostConnect();
-            return false;
-        } catch (IOException e) {
+            isSwitchForm = true;
             stopCountDown = true;
             System.out.println("Internet is not connected");
-            handleLostConnect();
+            return false;
+        } catch (IOException e) {
+            isSwitchForm = true;
+            stopCountDown = true;
+            System.out.println("Internet is not connected");
             return false;
         }
     }
@@ -1292,7 +1292,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     private volatile ExecutorService requestLoadQuestionExecutorService = Executors.newSingleThreadExecutor();
     private volatile ExecutorService sendUserAnswerAndScoreExecutor = Executors.newFixedThreadPool(2);
     private volatile CountDownTimer timer = new CountDownTimer();
-    private static volatile boolean stopCountDown = false;
+    private volatile boolean stopCountDown = false;
     private static volatile DateTime deadline;
 
     private volatile boolean isSwitchForm = false;

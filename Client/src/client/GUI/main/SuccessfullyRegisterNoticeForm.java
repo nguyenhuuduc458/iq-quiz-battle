@@ -9,6 +9,7 @@ import client.Socket.ClientManager;
 import java.awt.Color;
 import java.awt.event.KeyEvent;
 import java.lang.reflect.Member;
+import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.SwingConstants;
 import javax.swing.WindowConstants;
@@ -19,7 +20,7 @@ import utils.DTO.MemberDTO;
  *
  * @author mvhix
  */
-public class SuccessfullyRegisterNoticeForm extends javax.swing.JFrame {
+public class SuccessfullyRegisterNoticeForm extends JDialog {
 
     /**
      * Creates new form Demo
@@ -44,6 +45,11 @@ public class SuccessfullyRegisterNoticeForm extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Thông báo đăng ký");
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowClosing(java.awt.event.WindowEvent evt) {
+                formWindowClosing(evt);
+            }
+        });
 
         lblTitle.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         lblTitle.setText("Tiêu đề");
@@ -103,7 +109,9 @@ public class SuccessfullyRegisterNoticeForm extends javax.swing.JFrame {
 
     private void customInitComponents() {
         this.setLocationRelativeTo(null);   // set the form in the screen center
-
+        this.setModal(true);
+        this.setModalityType(ModalityType.APPLICATION_MODAL);
+        
         btnCancel.setBorderPainted(false);
         btnCancel.setFocusPainted(false);
 
@@ -126,6 +134,10 @@ public class SuccessfullyRegisterNoticeForm extends javax.swing.JFrame {
         JOptionPane.showMessageDialog(null, "Bạn chưa xác thực OTP đăng kí thất bại");
         ClientManager.getInstance().closeConnection();
     }//GEN-LAST:event_btnCancelActionPerformed
+
+    private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
+       btnCancel.doClick();
+    }//GEN-LAST:event_formWindowClosing
 
     public void setArguments(String otp, MemberDTO member) {
         this.otp = otp;

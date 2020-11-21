@@ -350,6 +350,8 @@ public class RankLookUpForm extends javax.swing.JFrame {
             }
         });
 
+        isSwitchForm = false;
+
         //auto check internet
         checkInternetAndConnect();
     }
@@ -391,7 +393,8 @@ public class RankLookUpForm extends javax.swing.JFrame {
         try {
             // lấy vị trí thật sự của dòng khi nhấn click tại dòng đó
             row = tblUserRank.convertRowIndexToModel(row);
-            new UserDetailForm(tblModel.getValueAt(row, 0).toString()).setVisible(true);
+            userDetailForm = new UserDetailForm(tblModel.getValueAt(row, 0).toString());
+            userDetailForm.setVisible(true);
         } catch (Exception e) {
             if (tblModel.getRowCount() == 0) {
                 JOptionPane.showMessageDialog(null, "Bảng chưa hiển thị dữ liệu");
@@ -492,11 +495,11 @@ public class RankLookUpForm extends javax.swing.JFrame {
     }
 
     public void checkInternetAndConnect() {
-        System.out.println("Open check internet trong SEARCH RANK");
+        System.out.println("Open check internet trong *SEARCH RANK*");
         new Thread(() -> {
             while (!isSwitchForm) {
                 if (isSwitchForm) {
-                    System.out.println("Close check internet trong SEARCH RANK");
+                    System.out.println("Close check internet trong *SEARCH RANK*");
                     break;
                 }
                 try {
@@ -505,19 +508,22 @@ public class RankLookUpForm extends javax.swing.JFrame {
                     Logger.getLogger(WaitingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 if (isSwitchForm) {
-                    System.out.println("Close check internet trong SEARCH RANK");
+                    System.out.println("Close check internet trong *SEARCH RANK*");
                     break;
                 }
                 if (!CheckInternet()) {
-                    break;
-                }
-                try {
-                    sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
-                } catch (IOException ex) {
+                    isSwitchForm = true;
                     handleLostConnect();
                     break;
+                } else {
+                    try {
+                        sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "send trong search rank")));
+                    } catch (IOException ex) {
+                        break;
+                    }
                 }
             }
+            System.out.println("Ra khoi check internet trong search rank");
         }).start();
     }
 
@@ -529,11 +535,9 @@ public class RankLookUpForm extends javax.swing.JFrame {
             return true;
         } catch (MalformedURLException e) {
             System.out.println("Internet is not connected");
-            handleLostConnect();
             return false;
         } catch (IOException e) {
             System.out.println("Internet is not connected");
-            handleLostConnect();
             return false;
         }
     }
@@ -549,6 +553,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
 
     public void exit() {
         isSwitchForm = true;
+        userDetailForm.dispose();
         this.dispose();
         new WaitingRoomForm().setVisible(true);
     }
@@ -573,6 +578,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
     private TableRowSorter<TableModel> rowSorter;
     private volatile List<RankingModel> ranks;
     private volatile boolean isSwitchForm = false;
+    private UserDetailForm userDetailForm = null;
 //    private volatile LoadingDialog dialog = null;
     // end of custom variables
 

@@ -19,6 +19,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
+import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -220,6 +221,11 @@ public class IQTestForm extends javax.swing.JFrame {
                 txtYourAnswerFocusLost(evt);
             }
         });
+        txtYourAnswer.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyPressed(java.awt.event.KeyEvent evt) {
+                txtYourAnswerKeyPressed(evt);
+            }
+        });
 
         javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(mainPanel);
         mainPanel.setLayout(mainPanelLayout);
@@ -342,7 +348,8 @@ public class IQTestForm extends javax.swing.JFrame {
 
     private void btnNextQuestionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNextQuestionActionPerformed
         // TODO add your handling code here:
-
+        txtYourAnswer.requestFocus();
+        
         if ("Nhập câu trả lời của bạn".equals(txtYourAnswer.getText())) {
             Object[] options = {"Có", "Không"};
 
@@ -352,9 +359,9 @@ public class IQTestForm extends javax.swing.JFrame {
 
             if (choice == JOptionPane.OK_OPTION) {
                 handleNextQuestion();
-                txtYourAnswer.setText("Nhập câu trả lời của bạn");
             }
         } else {
+            
             handleNextQuestion();
         }
     }//GEN-LAST:event_btnNextQuestionActionPerformed
@@ -388,11 +395,10 @@ public class IQTestForm extends javax.swing.JFrame {
                 RequestModel model = new RequestModel(Request.SAVE_IQ_POINT, new Gson().toJson(WaitingRoomForm.member));
                 sendMessage(WaitingRoomForm.send, new Gson().toJson(model));
             } catch (IOException e) {
-                handleLostConnection();
             }
 
             // show notifiction 
-            JOptionPane.showMessageDialog(null, "Điểm iq của bạn là: " + iqPoint);
+            JOptionPane.showMessageDialog(null, "Điểm IQ của bạn là: " + iqPoint);
 
             exit();
         }
@@ -410,6 +416,13 @@ public class IQTestForm extends javax.swing.JFrame {
             txtYourAnswer.setText("Nhập câu trả lời của bạn");
         }
     }//GEN-LAST:event_txtYourAnswerFocusLost
+
+    private void txtYourAnswerKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtYourAnswerKeyPressed
+        // TODO add your handling code here:
+        if (evt.getKeyCode() == KeyEvent.VK_ENTER) {
+            btnNextQuestion.doClick();
+        }
+    }//GEN-LAST:event_txtYourAnswerKeyPressed
 
     // hide question and answer when upload question
     public void hideLabel() {
@@ -439,7 +452,7 @@ public class IQTestForm extends javax.swing.JFrame {
         loadquestion.execute(() -> {
             try {
                 System.out.println("GỬi yêu câu load iq");
-                RequestModel data = new RequestModel(Request.TEST_IQ, null);
+                RequestModel data = new RequestModel(Request.TEST_IQ, "load iq");
                 sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
                 receiveMessage(WaitingRoomForm.receive);
             } catch (UnknownHostException e) {
@@ -447,7 +460,7 @@ public class IQTestForm extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
             } catch (ConnectException e) {
                 System.out.println("Không thể kết nối đến server vui lòng kiểm tra kết nối mạng" + e.getMessage());
-                handleLostConnection();
+//                handleLostConnection();
             } catch (IOException e) {
                 System.out.println(e.getMessage());
             } catch (NullPointerException e) {
@@ -487,7 +500,6 @@ public class IQTestForm extends javax.swing.JFrame {
 
             }
         } catch (IOException e) {
-            handleLostConnection();
         } catch (NullPointerException e) {
 
         }
@@ -538,7 +550,6 @@ public class IQTestForm extends javax.swing.JFrame {
             return icon;
         } catch (MalformedURLException ex) {
         } catch (IOException ex) {
-            handleLostConnection();
         }
         return null;
     }
@@ -570,11 +581,7 @@ public class IQTestForm extends javax.swing.JFrame {
     // close form and back to waiting room
     private void exit() {
         isSwitchForm = true;
-        try {
-            Thread.sleep(500);
-        } catch (InterruptedException ex) {
-            Logger.getLogger(IQTestForm.class.getName()).log(Level.SEVERE, null, ex);
-        }
+       
         resetAllVariable();
         this.dispose();
         new WaitingRoomForm().setVisible(true);
@@ -603,11 +610,11 @@ public class IQTestForm extends javax.swing.JFrame {
     }
 
     public void checkInternetAndConnect() {
-        System.out.println("Open check internet trong iq test");
+        System.out.println("Open check internet trong *TEST-IQ*");
         new Thread(() -> {
             while (!isSwitchForm) {
                 if (isSwitchForm) {
-                    System.out.println("Close check internet trong iq test");
+                    System.out.println("Close check internet trong *TEST-IQ*");
                     break;
                 }
                 try {
@@ -616,16 +623,19 @@ public class IQTestForm extends javax.swing.JFrame {
                     Logger.getLogger(WaitingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 if (isSwitchForm) {
-                    System.out.println("Close check internet trong iq test");
+                    System.out.println("Close check internet trong *TEST-IQ*");
                     break;
                 }
                 if (!CheckInternet()) {
+                    isSwitchForm = true;
+                    handleLostConnect();
                     break;
-                }
-                try {
-                    sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
-                } catch (IOException ex) {
-                    break;
+                } else {
+                    try {
+                        sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
+                    } catch (IOException ex) {
+                        break;
+                    }
                 }
             }
         }).start();
@@ -638,12 +648,12 @@ public class IQTestForm extends javax.swing.JFrame {
             connection.connect();
             return true;
         } catch (MalformedURLException e) {
+            isSwitchForm = true;
             System.out.println("Internet is not connected");
-            handleLostConnect();
             return false;
         } catch (IOException e) {
+            isSwitchForm = true;
             System.out.println("Internet is not connected");
-            handleLostConnect();
             return false;
         }
     }

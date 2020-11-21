@@ -324,6 +324,8 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         //loading icon 
         lblImageLoading.setVisible(false);
 
+        isSwitchForm = false;
+        
         //check inte
         checkInternetAndConnect();
 
@@ -536,12 +538,11 @@ public class WaitingRoomForm extends javax.swing.JFrame {
     }
 
     private void checkInternetAndConnect() {
-        System.out.println("Open check internet trong waiting form");
+        System.out.println("Open check internet *WAITING FORM* ");
         new Thread(() -> {
             while (!isSwitchForm) {
-                System.out.println("Van dang check internet trong waiting form");
                 if (isSwitchForm) {
-                    System.out.println("Dong check internet trong waiting form");
+                    System.out.println("Close check internet *WAITING FORM* ");
                     break;
                 }
                 try {
@@ -550,19 +551,22 @@ public class WaitingRoomForm extends javax.swing.JFrame {
                     Logger.getLogger(WaitingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 if (isSwitchForm) {
-                    System.out.println("Dong check internet trong waiting form");
+                    System.out.println("Close check internet *WAITING FORM* ");
                     break;
                 }
                 if (!CheckInternet()) {
+                    isSwitchForm = true;
+                    handleLostConnect();
                     break;
                 } else {
                     try {
-                        sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
+                        sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "send trong waiting room")));
                     } catch (IOException ex) {
                         break;
                     }
                 }
             }
+            System.out.println("Ra khỏi check trong waiting room");
         }).start();
     }
 
@@ -575,12 +579,10 @@ public class WaitingRoomForm extends javax.swing.JFrame {
         } catch (MalformedURLException e) {
             isSwitchForm = true;
             System.out.println("Internet is not connected");
-            handleLostConnect();
             return false;
         } catch (IOException e) {
             isSwitchForm = true;
             System.out.println("Internet is not connected");
-            handleLostConnect();
             return false;
         }
     }

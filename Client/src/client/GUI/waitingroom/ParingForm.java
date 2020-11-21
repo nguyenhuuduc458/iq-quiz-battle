@@ -123,6 +123,8 @@ public class ParingForm extends javax.swing.JFrame {
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
         countDownTimer();
 
+        isSwitchForm = false;
+        
         //auto check internet 
         checkInternetAndConnect();
     }//GEN-LAST:event_formWindowOpened
@@ -195,9 +197,7 @@ public class ParingForm extends javax.swing.JFrame {
                             } catch (IOException e) {
                             } catch (NullPointerException e) {
                             }
-                            JOptionPane.showMessageDialog(null, "Không tìm được đối thủ", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
-                            showOptionsDialog();
-                            timeUp = true;
+
                         }
                     }
                 });
@@ -223,7 +223,6 @@ public class ParingForm extends javax.swing.JFrame {
         ResponseModel response = new Gson().fromJson(decryptData, ResponseModel.class);
         if (response.getType().equals(Request.PAIRING)) {
             if (response.isStatus()) {
-                isSwitchForm = true;
                 isPaired = true;
                 this.competitor = new Gson().fromJson(response.getData(), MemberDTO.class);
                 showOpponentInfo(competitor);
@@ -236,9 +235,13 @@ public class ParingForm extends javax.swing.JFrame {
                 System.out.println("Hết thời gian nhận");
             }
         } else if (response.getType().equals(Request.STOP_PAIRING)) {
+//            timeUp = true;
+//            isSwitchForm = true;
+//            this.dispose();
+//            new WaitingRoomForm().setVisible(true);
+            JOptionPane.showMessageDialog(null, "Không tìm được đối thủ", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+            showOptionsDialog();
             timeUp = true;
-            this.dispose();
-            new WaitingRoomForm().setVisible(true);
         }
     }
 
@@ -298,12 +301,11 @@ public class ParingForm extends javax.swing.JFrame {
     }
 
     public void checkInternetAndConnect() {
-        System.out.println("Open check internet trong pairing form");
+        System.out.println("Open check internet trong *PAIRING FORM *");
         new Thread(() -> {
             while (!isSwitchForm) {
-                System.out.println("Van dang check internet trong pairing form ");
                 if (isSwitchForm) {
-                    System.out.println("Close check internet trong pairing form");
+                    System.out.println("Close check internet trong *PAIRING FORM *");
                     break;
                 }
                 try {
@@ -311,23 +313,26 @@ public class ParingForm extends javax.swing.JFrame {
                 } catch (InterruptedException ex) {
                     Logger.getLogger(WaitingRoomForm.class.getName()).log(Level.SEVERE, null, ex);
                 }
-                 if (isSwitchForm) {
-                    System.out.println("Close check internet trong pairing form");
+                if (isSwitchForm) {
+                    System.out.println("Close check internet trong *PAIRING FORM *");
                     break;
                 }
-                if(!CheckInternet()) {
+                if (!CheckInternet()) {
+                    isSwitchForm = true;
+                    handleLostConnect();
                     break;
-                }
-                try {
-                    sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
-                } catch (IOException ex) {
-                    break;
+                } else {
+                    try {
+                        sendMessage(WaitingRoomForm.send, new Gson().toJson(new RequestModel(Request.CHECK_CONNECTION, "")));
+                    } catch (IOException ex) {
+                        break;
+                    }
                 }
             }
         }).start();
     }
 
-     private boolean CheckInternet() {
+    private boolean CheckInternet() {
         try {
             URL url = new URL("http://www.google.com");
             URLConnection connection = url.openConnection();
@@ -335,11 +340,9 @@ public class ParingForm extends javax.swing.JFrame {
             return true;
         } catch (MalformedURLException e) {
             System.out.println("Internet is not connected");
-            handleLostConnect();
             return false;
         } catch (IOException e) {
             System.out.println("Internet is not connected");
-            handleLostConnect();
             return false;
         }
     }

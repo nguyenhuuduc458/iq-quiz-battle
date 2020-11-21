@@ -74,6 +74,8 @@ public class ClientManager {
             System.out.println(e.getMessage());
         } catch (NullPointerException e) {
             // do nothing 
+        } catch(Exception e) {
+            JOptionPane.showMessageDialog(null, "Không có kết nối internet vui lòng kiểm tra lại đường truyền");
         }
     }
 

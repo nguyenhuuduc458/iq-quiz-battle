@@ -80,6 +80,9 @@ public class SessionProfile implements Runnable {
 
             // encrypt data receive from client
             String encryptData = receive.readLine();
+            if (encryptData == null) {
+                handleLogout();
+            }
 
             // decrypt data 
             String decryptData = new TripleDES().decrypt(encryptData);
@@ -105,6 +108,7 @@ public class SessionProfile implements Runnable {
 
                         try {
                             // encrypt data receive from client
+
                             this.socket.setSoTimeout(5 * 1000);
 
                             String encryptData = receive.readLine();
@@ -163,6 +167,7 @@ public class SessionProfile implements Runnable {
                                     handleLogout();
                                     break;
                                 default:
+                                    System.out.println(rq.getData());
 //                                    System.out.println("Check internet request");
                             }
                             if (rq.getType().equals(Request.LOGOUT)) {
@@ -194,17 +199,18 @@ public class SessionProfile implements Runnable {
             }
             case SEND_OTP:
                 handleSendOtp(requestModel.getData());
+                closeConnection();
                 break;
             case REGISTER:
                 handleRegister(requestModel.getData());
+                closeConnection();
                 break;
-            case GET_ONLINE_USER: 
+            case GET_ONLINE_USER:
                 handleGetOnlineUser();
                 break;
             default:
                 System.out.println("STILL_ALIVE");
         }
-
     }
 
     public void sendMessage(ResponseModel responseModel) {
@@ -368,7 +374,7 @@ public class SessionProfile implements Runnable {
         isPlaying = true;
 
         //check socket alive
-        this.socket.setSoTimeout(5 * 1000);
+//        this.socket.setSoTimeout(5 * 1000);
     }
 
     public void handleAnswer(String data) {
@@ -474,14 +480,14 @@ public class SessionProfile implements Runnable {
         if (totalMatch != 0) {
             winRate = Math.round((win * 100) * 1.0 / totalMatch);
             lossRate = Math.round((loss * 100) * 1.0 / totalMatch);
-            
+
         } else {
             winRate = lossRate = 50;
         }
 
         //sort result by datetime
         Collections.sort(matchResultOfUser);
-        
+
         // find chain of win and chain of loss
         int maxChainOfWin = findMaxChainOfWin(matchResultOfUser);
         int maxChainOfLoss = findMaxChainOfLoss(matchResultOfUser);
@@ -501,7 +507,7 @@ public class SessionProfile implements Runnable {
     }
 
     public int findMaxChainOfWin(List<MatchResultModel> results) {
-        
+
         int max = 0;
         int chainWin = 0;
         for (int i = 0; i < results.size(); i++) {
@@ -606,7 +612,7 @@ public class SessionProfile implements Runnable {
         int onlineUser = serverProcessor.getOnlineUser();
         sendMessage(new ResponseModel(Request.GET_ONLINE_USER, true, String.valueOf(onlineUser)));
         serverProcessor.transitUndefineUserToOnline(null, getSessionProfile());
-        if(!isLogin) {
+        if (!isLogin) {
             closeConnection();
         }
     }

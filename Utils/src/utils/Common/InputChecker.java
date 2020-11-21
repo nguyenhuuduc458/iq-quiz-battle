@@ -29,8 +29,8 @@ public class InputChecker {
 
     private static final String PORTNUMBER_PATTERN = "^([0-9]{1,4}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$";
 
-    private static final String SQL_PATTER = "('(''|[^'])*')|(;)|(\\b(ALTER|CREATE|DELETE|DROP|EXEC(UTE){0,1}|INSERT( +INTO){0,1}|MERGE|SELECT|UPDATE|UNION( +ALL){0,1})\\b)";
-    
+    private static final String SQL_PATTER = "('(''|[^'])*')|(;)|(\\b(ALTER|CREATE|DELETE|DROP|EXEC(UTE){0,1}|INSERT( +INTO){0,1}|MERGE|SELECT|UPDATE|UNION( +ALL){0,1})\\b\')";
+
     // variables
     private static Matcher matcher;
     private static Pattern pattern;
@@ -62,7 +62,19 @@ public class InputChecker {
         }
     }
 
+    public static boolean isStringContainNumber(String str) {
+        char[] chars = str.toCharArray();
+        StringBuilder sb = new StringBuilder();
+        for (char c : chars) {
+            if (Character.isDigit(c)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // check if a string passed in contains letters and numbers
+
     public static boolean isAlphanumeric(String str) {
 
         pattern = Pattern.compile(ALPHANUMERIC_PATTERN);
@@ -94,31 +106,11 @@ public class InputChecker {
 
         return matcher.matches();
     }
-    
-    public static boolean isContainSQL(String str){
+
+    public static boolean isContainSQL(String str) {
         String s = str.toUpperCase();
         pattern = Pattern.compile(SQL_PATTER);
-        System.out.println(s);
         matcher = pattern.matcher(s);
         return matcher.find();
     }
-    public static void main(String[] args) {
-        String s = "select";
-        System.out.println(InputChecker.isContainSQL(s));
-    }
-//    // check date passed in is valid
-//    public static boolean isDate(Date date, String pattern) {
-//        DateFormat df = new SimpleDateFormat(pattern);
-//        String d = df.format(date);
-//        
-//        // set false to validate the date
-//        df.setLenient(false);
-//        try {
-//            df.parse(d);
-//            return true;
-//        }
-//        catch (Exception e) {
-//            return false;
-//        }
-//    }
 }
