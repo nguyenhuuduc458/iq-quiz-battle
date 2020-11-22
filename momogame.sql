@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th10 21, 2020 lúc 03:36 PM
+-- Thời gian đã tạo: Th10 22, 2020 lúc 11:35 AM
 -- Phiên bản máy phục vụ: 10.4.14-MariaDB
 -- Phiên bản PHP: 7.3.22
 
@@ -55,7 +55,6 @@ INSERT INTO `tblanswer` (`id`, `content`, `is_true`, `question_id`) VALUES
 ('20b8c12d-7c80-43b4-85f5-832f7114d0f5', 'Nhiễm sắc thể số 1', 1, 'fc2a2632-8913-4e2d-9980-5105b52aa1a1'),
 ('23108747-0c36-4287-bc3a-29e13819ce00', '60', 0, 'cf559318-79a8-4c06-86dd-d5820ead0ec7'),
 ('239c3c09-572a-49d6-9492-752d0ba3d253', 'Barbara', 0, '2c53e607-172e-4194-ba03-dd4476dcbd40'),
-('244550a0-f452-4db8-a9df-6b85e69b4040', 'Câu trả lời 2', 0, '995a8db7-80a4-41d5-9970-7d23c4186f7f'),
 ('24ecd18b-aa44-4374-a02f-cfcea849e5c6', 'Luis Figo', 0, 'd79079b1-bf3e-47b8-ba30-4aacbb6b0737'),
 ('24fbce2c-db95-42a3-88e4-65bc3ef6fc1c', 'Hải Phòng', 0, '1ba38221-b644-4b77-b7d7-323024e39b3b'),
 ('2bff007c-eb60-489c-ac71-c178a77a74bd', 'Nhiễm sắc thể số 20', 0, 'fc2a2632-8913-4e2d-9980-5105b52aa1a1'),
@@ -65,15 +64,14 @@ INSERT INTO `tblanswer` (`id`, `content`, `is_true`, `question_id`) VALUES
 ('349383c4-e929-44e7-90ec-72c597437ea1', 'Hồ Chí Minh', 0, '1ba38221-b644-4b77-b7d7-323024e39b3b'),
 ('3912b047-3163-4ab2-94e5-18f4216b7a85', 'Vàng', 0, 'fbda1031-32a5-42f8-a0a1-1eb4da82018e'),
 ('39775c13-0cb4-4f61-9a27-4b11eeebba68', '1913', 0, '6d51deb4-a9ff-4a65-a8e0-e9887e1a70c2'),
+('3cadc97d-caaa-4256-9a56-74bdd02de983', '1', 0, '580ef4f3-dbc8-4065-87c3-ece219f88e9c'),
 ('3cc9194a-eaba-4588-97db-ff2c0c459355', 'Lewis', 0, '2c53e607-172e-4194-ba03-dd4476dcbd40'),
 ('3f1165ed-e495-4de8-85ac-404729a519e4', 'LG', 0, '10896e76-a97b-404c-b1ec-e6b40b1a107b'),
 ('41b69843-f986-4601-aefb-f9ce164e5d81', 'Lisbon', 1, '5536dbc7-25df-40c3-a79d-11d5832fe7ba'),
 ('437aa017-f59f-459d-aba3-611ebaf2c358', '1914', 0, '6d51deb4-a9ff-4a65-a8e0-e9887e1a70c2'),
 ('4577f4f5-b3e6-4c03-9ba6-e41eab1ac9a3', '26 giờ', 0, '092e6e51-62a0-463e-855e-011e5d768628'),
 ('46d7bfdd-0ae7-4f7d-84d4-a88a5efba128', '40,000 mỗi ngày', 0, '9e42bf07-a4f9-4c38-a41d-82c0989e1eda'),
-('4e728684-fb08-4459-be4b-b3c4363fb2b1', 'Câu trả lời 4', 0, '995a8db7-80a4-41d5-9970-7d23c4186f7f'),
 ('54604159-720e-40bf-8a4e-133057f6a773', 'Bóng bầu dục', 0, '8132654a-14b6-42fc-a985-92500c3c4615'),
-('5d6f205a-ba22-4f9e-b822-dec4b7e8210c', 'Câu trả lời 3', 0, '995a8db7-80a4-41d5-9970-7d23c4186f7f'),
 ('5db5741d-bf1f-4106-8708-4bdbb3e1d939', '1973', 0, 'c25478bd-edea-4a19-ae03-009a47b7dc54'),
 ('5ecbb234-7f33-436a-98ef-23d35880f77b', 'Lào', 0, 'f7791d45-ad4c-4660-8060-f04c72ac176a'),
 ('63c44dfd-9741-4960-996a-4cd6ca9c2611', 'Bước sóng 510nm', 0, '1cf06f4a-caef-4af0-a660-8413b10aa02a'),
@@ -81,6 +79,7 @@ INSERT INTO `tblanswer` (`id`, `content`, `is_true`, `question_id`) VALUES
 ('6d4e8ef0-6c91-40eb-bf5d-59ad34d9e48d', 'Thái Lan', 1, 'f7791d45-ad4c-4660-8060-f04c72ac176a'),
 ('6eb15b12-fad9-4c1e-b525-8c3e865e3045', 'Đồng', 0, 'fbda1031-32a5-42f8-a0a1-1eb4da82018e'),
 ('731af354-46af-4a74-8a0a-0034689eef37', '1970', 0, 'c25478bd-edea-4a19-ae03-009a47b7dc54'),
+('73c35940-a1c7-4fda-bcf4-73409393bdfb', 'Câu trả lời 1 cho câu hỏi 1\'s', 1, '580ef4f3-dbc8-4065-87c3-ece219f88e9c'),
 ('760d5f1c-fa97-4eae-b4e2-45f4293f1ddf', 'NSYNC', 0, '4241c073-ef1d-4484-8ed3-369a4a4f7bd4'),
 ('76a8325d-5d0a-4699-918a-ae2a33bb6818', 'Ngày lễ hòa bình', 0, 'a31e6a87-4c92-4e0b-8e3b-7f5a57671e65'),
 ('792ef8bb-e4c2-4db6-9a96-af8dcab5dfa3', 'Cua hoàng đế', 1, '59726c8d-84e4-43ae-8436-b4b4e5e9df2c'),
@@ -99,6 +98,7 @@ INSERT INTO `tblanswer` (`id`, `content`, `is_true`, `question_id`) VALUES
 ('9433023a-973e-4861-9992-0a0d4398a6c5', 'Ag', 1, 'b7ae6dff-3181-4315-a196-5ccfecfc8fb3'),
 ('95f471ce-3ada-4290-bea1-506a85fb56fd', '54', 1, 'cf559318-79a8-4c06-86dd-d5820ead0ec7'),
 ('98243c33-942e-4668-837f-25c8dbd74eae', 'Bóng rổ', 1, '8132654a-14b6-42fc-a985-92500c3c4615'),
+('9a5305d2-75ad-4bd6-940c-912f1e0bb7a2', '2', 0, '580ef4f3-dbc8-4065-87c3-ece219f88e9c'),
 ('9c5f3dc3-2da5-4c03-bac7-0590c4d77c18', 'Charli XCX', 0, 'b41ce9d2-7459-4078-82e3-f5403c12cd1d'),
 ('9e72e141-930b-4b6f-86c5-c9cb7e764d8f', 'Con gà', 0, '102f8398-eee6-4be7-921b-ac6f9ff25db0'),
 ('a4fbb357-ad1f-4ee7-8d29-339061ad02d4', 'Justin Bieber', 1, 'b41ce9d2-7459-4078-82e3-f5403c12cd1d'),
@@ -116,9 +116,9 @@ INSERT INTO `tblanswer` (`id`, `content`, `is_true`, `question_id`) VALUES
 ('beb460c2-5c3e-4f8b-8578-330adeac514e', '50,000 mỗi ngày', 0, '9e42bf07-a4f9-4c38-a41d-82c0989e1eda'),
 ('c0596215-f59e-4417-be33-000a68c3c45d', 'Huế', 0, '1ba38221-b644-4b77-b7d7-323024e39b3b'),
 ('c340bd3b-9e63-428a-be39-6cc9c0ef9e20', 'Zinedine Zidane', 0, 'd79079b1-bf3e-47b8-ba30-4aacbb6b0737'),
-('c74c49ac-55ac-4349-8db2-00d635ceb57c', 'Câu trả lời 1', 1, '995a8db7-80a4-41d5-9970-7d23c4186f7f'),
 ('c8e3484d-ba17-4d63-bc49-70ec8975953e', 'Backstreet Boys', 0, '4241c073-ef1d-4484-8ed3-369a4a4f7bd4'),
 ('ca8e7723-96a1-42ab-b8f6-1fd57afc6aff', 'Đại bàng', 0, '59726c8d-84e4-43ae-8436-b4b4e5e9df2c'),
+('caf30cc1-f715-4cc5-94b5-48e98bd6bc62', '3', 0, '580ef4f3-dbc8-4065-87c3-ece219f88e9c'),
 ('cc42aaa5-3689-4fe1-a78f-269bbd8b89a5', '30,000 mỗi ngày', 0, '9e42bf07-a4f9-4c38-a41d-82c0989e1eda'),
 ('ccaaa81e-d504-415d-8226-960d1ee0df37', 'Peter Durand', 1, '1786c686-c8a3-4d90-a273-e194f24cc6ac'),
 ('cd4a3dd0-f5ee-4e86-b11a-db206b584dc7', 'Emma Waston', 0, '45ac6311-5b3b-4845-a27f-fafae44d01d1'),
@@ -155,29 +155,6 @@ CREATE TABLE `tblmatch` (
   `match_name` varchar(50) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
---
--- Đang đổ dữ liệu cho bảng `tblmatch`
---
-
-INSERT INTO `tblmatch` (`id`, `match_name`) VALUES
-('03e0f89e-482b-490b-90b0-ab8b9a7d4830', 'Đấu giao hữu'),
-('1779044c-fded-44df-ad99-fff36b33435a', 'Đấu giao hữu'),
-('1d51fd9d-3b81-4383-806e-edbed492bdc5', 'Đấu giao hữu'),
-('3a10fb96-fecc-40f3-b4c1-78b1e76d3058', 'Đấu giao hữu'),
-('49cba0a1-af9c-4a06-a718-2a95f9f46380', 'Đấu giao hữu'),
-('4a2a1bc4-d1b4-4993-bc68-7c21feded8b4', 'Đấu giao hữu'),
-('6e887e75-eb20-441f-93d2-988c3c00946c', 'Đấu giao hữu'),
-('772ffac9-74ab-4733-bf50-8678b3adfba6', 'Đấu giao hữu'),
-('8ccfbee9-099b-4bb5-b501-7689928944b6', 'Đấu giao hữu'),
-('a88e610c-c671-4402-8a8b-47d1f3133acc', 'Đấu giao hữu'),
-('acfd4433-4a86-44ff-b0ef-ebdee1b8f239', 'Đấu giao hữu'),
-('d64e5566-3c84-4fed-8959-4ea04181a106', 'Đấu giao hữu'),
-('d85fe1c4-cb27-4018-b41c-bc77a2106b1c', 'Đấu giao hữu'),
-('ea949838-a518-4126-8354-337634b9e510', 'Đấu giao hữu'),
-('ee26347c-301f-46de-a597-a2072b8698df', 'Đấu giao hữu'),
-('fa832904-9dd4-462f-a160-f9c2343360a9', 'Đấu giao hữu'),
-('fb5950e2-3fb8-4175-a8ce-b08e4df8e16a', 'Đấu giao hữu');
-
 -- --------------------------------------------------------
 
 --
@@ -192,32 +169,6 @@ CREATE TABLE `tblmatchresult` (
   `total_point` int(255) UNSIGNED NOT NULL,
   `result` tinyint(1) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
---
--- Đang đổ dữ liệu cho bảng `tblmatchresult`
---
-
-INSERT INTO `tblmatchresult` (`id`, `member_id`, `match_id`, `date`, `total_point`, `result`) VALUES
-('01d494c2-fa37-4a8a-a4ac-7b9c1da42b63', '0a6a4ba9-7094-44ba-8e45-e3f57cd2044b', 'fb5950e2-3fb8-4175-a8ce-b08e4df8e16a', '2020-11-20 21:12:54.464', 0, 0),
-('045adf52-5681-4bda-8fe5-2390313cb10a', '63761b07-d503-482e-8f81-0b2486542021', '3a10fb96-fecc-40f3-b4c1-78b1e76d3058', '2020-11-21 11:11:50.655', 16160, 1),
-('069c7f1f-8b0f-4e79-a5d9-4e39c50ae85b', '63761b07-d503-482e-8f81-0b2486542021', '4a2a1bc4-d1b4-4993-bc68-7c21feded8b4', '2020-11-20 20:59:31.122', 0, 0),
-('0f9ab833-2eb3-43d4-9c13-fcbb9e35dd19', '63761b07-d503-482e-8f81-0b2486542021', '1779044c-fded-44df-ad99-fff36b33435a', '2020-11-21 11:14:18.415', 0, 0),
-('2d11ab4d-4299-456a-a410-c88247f28c7c', '63761b07-d503-482e-8f81-0b2486542021', 'a88e610c-c671-4402-8a8b-47d1f3133acc', '2020-11-20 21:05:11.232', 0, 0),
-('65f699b5-3e50-49eb-99db-812f132f1ccd', '63761b07-d503-482e-8f81-0b2486542021', 'ea949838-a518-4126-8354-337634b9e510', '2020-11-20 21:14:49.885', 8080, 1),
-('6dacb7b4-2e5c-4238-84c8-35b757b00fe1', '0a6a4ba9-7094-44ba-8e45-e3f57cd2044b', '3a10fb96-fecc-40f3-b4c1-78b1e76d3058', '2020-11-21 11:11:50.655', 9080, 0),
-('72aafa33-3429-474f-bfaf-4b5f6aacdf64', '0a6a4ba9-7094-44ba-8e45-e3f57cd2044b', 'd85fe1c4-cb27-4018-b41c-bc77a2106b1c', '2020-11-21 21:17:43.609', 550310, 1),
-('90346069-1e5a-46ac-bc49-01123f9c1f1d', '63761b07-d503-482e-8f81-0b2486542021', 'd85fe1c4-cb27-4018-b41c-bc77a2106b1c', '2020-11-21 21:17:43.609', 274655, 0),
-('919f6310-7e7b-4bb4-b6aa-a0e6170eb803', '63761b07-d503-482e-8f81-0b2486542021', '6e887e75-eb20-441f-93d2-988c3c00946c', '2020-11-20 21:23:36.305', 9080, 0),
-('93590cc2-e777-40cb-af10-c75c395b999e', 'f35734cf-0b30-4208-8a4a-dc3490a51d33', 'd64e5566-3c84-4fed-8959-4ea04181a106', '2020-11-21 11:11:10.947', 9160, 0),
-('9c5995ad-e31b-4dbf-905d-482923079d34', 'f35734cf-0b30-4208-8a4a-dc3490a51d33', '03e0f89e-482b-490b-90b0-ab8b9a7d4830', '2020-11-21 11:14:17.281', 0, 0),
-('a6609c9a-6498-4542-9da1-2515e5957891', '63761b07-d503-482e-8f81-0b2486542021', 'ee26347c-301f-46de-a597-a2072b8698df', '2020-11-20 21:02:01.53', 0, 0),
-('ae012fdd-4874-432f-bb03-4adb855abc60', '0a6a4ba9-7094-44ba-8e45-e3f57cd2044b', 'd64e5566-3c84-4fed-8959-4ea04181a106', '2020-11-21 11:11:10.957', 22240, 1),
-('c2aa8a76-2466-4025-a116-ea1d3317a175', '63761b07-d503-482e-8f81-0b2486542021', 'fb5950e2-3fb8-4175-a8ce-b08e4df8e16a', '2020-11-20 21:12:54.464', 0, 0),
-('c3f7b682-0700-4991-b828-f1a8a3504926', 'f35734cf-0b30-4208-8a4a-dc3490a51d33', '1d51fd9d-3b81-4383-806e-edbed492bdc5', '2020-11-21 11:12:30.224', 9080, 0),
-('dc17d9be-2a0c-4391-a666-c13081df96a5', '0a6a4ba9-7094-44ba-8e45-e3f57cd2044b', '6e887e75-eb20-441f-93d2-988c3c00946c', '2020-11-20 21:23:36.305', 19240, 1),
-('ea8e1e8e-34e7-4e80-91ab-77380eecd018', '0a6a4ba9-7094-44ba-8e45-e3f57cd2044b', '1d51fd9d-3b81-4383-806e-edbed492bdc5', '2020-11-21 11:12:30.257', 10080, 1),
-('ec76f4b7-4c50-4f57-abf0-4eb6d8ceed64', '0a6a4ba9-7094-44ba-8e45-e3f57cd2044b', '03e0f89e-482b-490b-90b0-ab8b9a7d4830', '2020-11-21 11:14:17.284', 0, 0),
-('f4717a09-a5e9-416d-bed6-3f237410472d', '0a6a4ba9-7094-44ba-8e45-e3f57cd2044b', 'ea949838-a518-4126-8354-337634b9e510', '2020-11-20 21:14:49.885', 0, 0);
 
 -- --------------------------------------------------------
 
@@ -243,10 +194,8 @@ CREATE TABLE `tblmember` (
 --
 
 INSERT INTO `tblmember` (`id`, `username`, `password`, `firstname`, `lastname`, `sex`, `birthday`, `iq_point`, `accumulate_point`, `is_active`) VALUES
-('0a6a4ba9-7094-44ba-8e45-e3f57cd2044b', 'nguyenhuuduc225@gmail.com', 'e10adc3949ba59abbe56e057f20f883e', 'Phạm Tuyết', 'Quỳnh Như', 'Nữ', '19/11/2020', 35, 610950, 1),
-('63761b07-d503-482e-8f81-0b2486542021', 'mvhix9@gmail.com', 'e10adc3949ba59abbe56e057f20f883e', 'Mạc Vĩ', 'Hào', 'Nam', '20/02/2020', 0, 307975, 1),
-('b8b6869d-1768-48b7-9df5-7e6675d46a7d', 'nguyenhuuduc458@gmail.com', 'e10adc3949ba59abbe56e057f20f883e', 'Nguyễn', 'Hữu Đức', 'Nam', '21/11/2020', 0, 0, 1),
-('f35734cf-0b30-4208-8a4a-dc3490a51d33', 'pmhien2703@gmail.com', 'e10adc3949ba59abbe56e057f20f883e', 'Phạm', 'Minh Hiển', 'Nam', '23/10/2020', 35, 18240, 1),
+('0a6a4ba9-7094-44ba-8e45-e3f57cd2044b', 'nguyenhuuduc225@gmail.com', 'e10adc3949ba59abbe56e057f20f883e', 'Phạm Tuyết', 'Quỳnh Như', 'Nữ', '19/11/2020', 0, 0, 1),
+('f35734cf-0b30-4208-8a4a-dc3490a51d33', 'pmhien2703@gmail.com', 'e10adc3949ba59abbe56e057f20f883e', 'Phạm', 'Minh Hiển', 'Nam', '23/10/2020', 0, 0, 1),
 ('f906091f-41f4-4c9e-832e-fd68bed61253', 'trunghieu9946@gmail.com', 'e10adc3949ba59abbe56e057f20f883e', 'Lê', 'Viết', 'Nam', '07/11/2020', 1, 0, 1);
 
 -- --------------------------------------------------------
@@ -272,7 +221,7 @@ INSERT INTO `tblquestion` (`id`, `content`) VALUES
 ('2c53e607-172e-4194-ba03-dd4476dcbd40', 'Ai đã phát minh ra Mắt mèo vào năm 1934 để cải thiện an toàn đường bộ?'),
 ('4241c073-ef1d-4484-8ed3-369a4a4f7bd4', 'Bài hát \"My Love\" là một trong những bài hát nổi tiếng nhất của nhóm nam nào'),
 ('1cf06f4a-caef-4af0-a660-8413b10aa02a', 'Cái gì xa nhất bạn có thể nhìn thấy bằng mắt thường'),
-('995a8db7-80a4-41d5-9970-7d23c4186f7f', 'Câu hỏi 1'),
+('580ef4f3-dbc8-4065-87c3-ece219f88e9c', 'Câu hỏi 1 \'s'),
 ('9e42bf07-a4f9-4c38-a41d-82c0989e1eda', 'Cơ thể con người mất bao nhiêu hơi thở hàng ngày ?'),
 ('59726c8d-84e4-43ae-8436-b4b4e5e9df2c', 'Con gì sinh ra đã là vua ?'),
 ('102f8398-eee6-4be7-921b-ac6f9ff25db0', 'Con vật đầu tiên bay vào vũ trụ là con gì ?'),
@@ -309,9 +258,9 @@ CREATE TABLE `tblrule` (
 --
 
 INSERT INTO `tblrule` (`id`, `content`, `value`) VALUES
-('1d242de8-7177-4dd0-a349-db84ee158e21', 'QUESTION_NUMBER', 20),
-('b08e02e7-e9d0-493e-93d1-2193031d0d1b', 'TIME_ANSWER', 60),
-('c1dfbe52-ef49-4841-9e16-130567472be5', 'POINT_PLUS', 131);
+('1d242de8-7177-4dd0-a349-db84ee158e21', 'QUESTION_NUMBER', 5),
+('b08e02e7-e9d0-493e-93d1-2193031d0d1b', 'TIME_ANSWER', 10),
+('c1dfbe52-ef49-4841-9e16-130567472be5', 'POINT_PLUS', 80);
 
 --
 -- Chỉ mục cho các bảng đã đổ
