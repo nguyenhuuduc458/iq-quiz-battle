@@ -28,6 +28,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.regex.PatternSyntaxException;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
@@ -612,37 +613,48 @@ public class QuestionManagementForm extends javax.swing.JFrame {
         }
 
         // search question
-        txtSearchQuestion.getDocument().addDocumentListener(new DocumentListener() {
-            public void changedUpdate(DocumentEvent e) {
-                search();
-            }
-
-            public void removeUpdate(DocumentEvent e) {
-                search();
-            }
-
-            public void insertUpdate(DocumentEvent e) {
-                search();
-            }
-
-            public void search() {
-                String keyword = txtSearchQuestion.getText();
-                if (tblQuestionListModel.getRowCount() == 0) {
-                    JOptionPane.showMessageDialog(null, "Bảng chưa hiển thị dữ liệu");
-                    txtSearchQuestion.requestFocus();
-                } else {
-                    RowFilter rf = RowFilter.regexFilter("(?iu)" + keyword);
-                    rowQuestionSorter.setRowFilter(rf);
-                }
-                if (tblAnswerListModel.getRowCount() > 0) {
-                    tblAnswerListModel.setRowCount(0);
-                    // txtQuestion.setText("");
-                    txtAnswer.setText("");
-                    cbAnswerResult.setSelectedIndex(0);
+        try{
+            
+            txtSearchQuestion.getDocument().addDocumentListener(new DocumentListener() {
+                public void changedUpdate(DocumentEvent e) {
+                    search();
                 }
 
-            }
-        });
+                public void removeUpdate(DocumentEvent e) {
+                    search();
+                }
+
+                public void insertUpdate(DocumentEvent e) {
+                    search();
+                }
+
+                public void search() {
+                    String keyword = txtSearchQuestion.getText();
+                    if (tblQuestionListModel.getRowCount() == 0) {
+                        JOptionPane.showMessageDialog(null, "Bảng chưa hiển thị dữ liệu");
+                        txtSearchQuestion.requestFocus();
+                    } else {
+                        try {
+                            RowFilter rf = RowFilter.regexFilter("(?iu)" + keyword);
+                            rowQuestionSorter.setRowFilter(rf);
+                        } catch (PatternSyntaxException e) {
+                        } catch(Exception e) {
+                            System.out.println("Unknown error: " + e.getMessage());
+                        }
+                    }
+                    if (tblAnswerListModel.getRowCount() > 0) {
+                        tblAnswerListModel.setRowCount(0);
+                        // txtQuestion.setText("");
+                        txtAnswer.setText("");
+                        cbAnswerResult.setSelectedIndex(0);
+                    }
+
+                }
+            });
+        } catch(PatternSyntaxException e) {
+        } catch(Exception e) {
+            System.out.println("Unknown error: " + e.getMessage());
+        }
         /* end */
 
         /* answer list table's configurations */

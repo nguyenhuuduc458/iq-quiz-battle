@@ -23,6 +23,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.regex.PatternSyntaxException;
 import javax.swing.JOptionPane;
 import javax.swing.RowFilter;
 import javax.swing.SwingConstants;
@@ -324,31 +325,40 @@ public class RankLookUpForm extends javax.swing.JFrame {
         }
 
         // search function
-        txtUserFulName.getDocument().addDocumentListener(new DocumentListener() {
-            public void changedUpdate(DocumentEvent e) {
-                search();
-            }
+        try {
 
-            public void removeUpdate(DocumentEvent e) {
-                search();
-            }
-
-            public void insertUpdate(DocumentEvent e) {
-                search();
-            }
-
-            public void search() {
-                // to-do
-                String keyword = txtUserFulName.getText();
-                if (tblModel.getRowCount() == 0) {
-                    JOptionPane.showMessageDialog(null, "Bảng chưa hiển thị dữ liệu");
-                    txtUserFulName.requestFocus();
-                } else {
-                    RowFilter rf = RowFilter.regexFilter("(?iu)" + keyword);
-                    rowSorter.setRowFilter(rf);
+            txtUserFulName.getDocument().addDocumentListener(new DocumentListener() {
+                public void changedUpdate(DocumentEvent e) {
+                    search();
                 }
-            }
-        });
+
+                public void removeUpdate(DocumentEvent e) {
+                    search();
+                }
+
+                public void insertUpdate(DocumentEvent e) {
+                    search();
+                }
+
+                public void search() {
+                    // to-do
+                    String keyword = txtUserFulName.getText();
+                    if (tblModel.getRowCount() == 0) {
+                        JOptionPane.showMessageDialog(null, "Bảng chưa hiển thị dữ liệu");
+                        txtUserFulName.requestFocus();
+                    } else {
+                        try {
+                            RowFilter rf = RowFilter.regexFilter("(?iu)" + keyword);
+                            rowSorter.setRowFilter(rf);
+                        } catch (PatternSyntaxException e) {
+                        } catch (Exception e) {
+
+                        }
+                    }
+                }
+            });
+        } catch (Exception e) {
+        }
 
         isSwitchForm = false;
 
@@ -389,9 +399,9 @@ public class RankLookUpForm extends javax.swing.JFrame {
 
     private void btnUserDetailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUserDetailActionPerformed
         // TODO add your handling code here:
-        int row = tblUserRank.getSelectedRow();
         try {
             // lấy vị trí thật sự của dòng khi nhấn click tại dòng đó
+            int row = tblUserRank.getSelectedRow();
             row = tblUserRank.convertRowIndexToModel(row);
             userDetailForm = new UserDetailForm(tblModel.getValueAt(row, 0).toString());
             userDetailForm.setVisible(true);
@@ -399,9 +409,8 @@ public class RankLookUpForm extends javax.swing.JFrame {
             if (tblModel.getRowCount() == 0) {
                 JOptionPane.showMessageDialog(null, "Bảng chưa hiển thị dữ liệu");
             }
-            if (row == 0) {
-                JOptionPane.showMessageDialog(null, "Chọn người chơi cần xem thông tin chi tiết");
-            }
+            
+            JOptionPane.showMessageDialog(null, "Chọn người chơi cần xem thông tin chi tiết");
         }
     }//GEN-LAST:event_btnUserDetailActionPerformed
 
@@ -553,7 +562,7 @@ public class RankLookUpForm extends javax.swing.JFrame {
 
     public void exit() {
         isSwitchForm = true;
-        if(userDetailForm != null) {
+        if (userDetailForm != null) {
             userDetailForm.dispose();
         }
         this.dispose();

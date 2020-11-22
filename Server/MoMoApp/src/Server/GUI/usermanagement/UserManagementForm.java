@@ -23,6 +23,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.regex.PatternSyntaxException;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
@@ -342,30 +343,38 @@ public class UserManagementForm extends javax.swing.JFrame {
         }
         
         // search user
-        txtSearchUser.getDocument().addDocumentListener(new DocumentListener() {
-            public void changedUpdate(DocumentEvent e) {
-                search();
-            }
-            
-            public void removeUpdate(DocumentEvent e) {
-                search();
-            }
-            
-            public void insertUpdate(DocumentEvent e) {
-                search();
-            }
-            
-            public void search() {
-                String keyword = txtSearchUser.getText();
-                if (tblUserListModel.getRowCount() == 0) {
-                    JOptionPane.showMessageDialog(null, "Bảng chưa hiển thị dữ liệu");
-                    txtSearchUser.requestFocus();
-                } else {
-                    RowFilter rf = RowFilter.regexFilter("(?iu)" + keyword);
-                    rowUserSorter.setRowFilter(rf);
+        try {
+            txtSearchUser.getDocument().addDocumentListener(new DocumentListener() {
+                public void changedUpdate(DocumentEvent e) {
+                    search();
                 }
-            }
-        });
+
+                public void removeUpdate(DocumentEvent e) {
+                    search();
+                }
+
+                public void insertUpdate(DocumentEvent e) {
+                    search();
+                }
+
+                public void search() {
+                    String keyword = txtSearchUser.getText();
+                    if (tblUserListModel.getRowCount() == 0) {
+                        JOptionPane.showMessageDialog(null, "Bảng chưa hiển thị dữ liệu");
+                        txtSearchUser.requestFocus();
+                    } else {
+                        try {
+                            RowFilter rf = RowFilter.regexFilter("(?iu)" + keyword);
+                            rowUserSorter.setRowFilter(rf);
+                        } catch (PatternSyntaxException e) {
+                        } catch(Exception e) {
+
+                        }
+                    }
+                }
+            });
+        } catch (Exception e) {
+        }
         
         /* end */
     }
@@ -399,38 +408,42 @@ public class UserManagementForm extends javax.swing.JFrame {
 
     private void btnLockAndUnlockUserActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLockAndUnlockUserActionPerformed
         // to-do
-        int index = tblUserList.getSelectedRow();
-        index = tblUserList.convertRowIndexToModel(index);
+        try {
+            int index = tblUserList.getSelectedRow();
+            index = tblUserList.convertRowIndexToModel(index);
 
-        String id = tblUserListModel.getValueAt(index, 0).toString();
-        boolean isActive = !tblUserListModel.getValueAt(index, 7).toString().equals("Đã kích hoạt");
+            String id = tblUserListModel.getValueAt(index, 0).toString();
+            boolean isActive = !tblUserListModel.getValueAt(index, 7).toString().equals("Đã kích hoạt");
 
-        MemberBUS memberBUS = new MemberBUS();
-        
-        MemberDTO memberDTO = memberBUS.getMemberById(id);
+            MemberBUS memberBUS = new MemberBUS();
 
-        memberDTO.setActive(isActive);
-//        String password = tblUserListModel.getValueAt(index, 1).toString();
-//        String username = tblUserListModel.getValueAt(index, 2).toString();
-//        String firstname = tblUserListModel.getValueAt(index, 3).toString();
-//        String lastname = tblUserListModel.getValueAt(index, 4).toString();
-//        String gender = tblUserListModel.getValueAt(index, 5).toString();
-//        String birthday = tblUserListModel.getValueAt(index, 6).toString();
-       
-//        MemberDTO member = new MemberDTO();
-//        member.setId(id);
-//        member.setPassword(password);
-//        member.setUsername(username);
-//        member.setFirstname(firstname);
-//        member.setLastname(lastname);
-//        member.setSex(gender);
-//        member.setBirthday(birthday);
-//        member.setActive(isActive);
-        
-        memberBUS.lockUser(memberDTO);
-        
-        // update view 
-        tblUserListModel.setValueAt(memberDTO.isActive()? "Đã kích hoạt" : "Đã khóa", index, 7);
+            MemberDTO memberDTO = memberBUS.getMemberById(id);
+
+            memberDTO.setActive(isActive);
+    //        String password = tblUserListModel.getValueAt(index, 1).toString();
+    //        String username = tblUserListModel.getValueAt(index, 2).toString();
+    //        String firstname = tblUserListModel.getValueAt(index, 3).toString();
+    //        String lastname = tblUserListModel.getValueAt(index, 4).toString();
+    //        String gender = tblUserListModel.getValueAt(index, 5).toString();
+    //        String birthday = tblUserListModel.getValueAt(index, 6).toString();
+
+    //        MemberDTO member = new MemberDTO();
+    //        member.setId(id);
+    //        member.setPassword(password);
+    //        member.setUsername(username);
+    //        member.setFirstname(firstname);
+    //        member.setLastname(lastname);
+    //        member.setSex(gender);
+    //        member.setBirthday(birthday);
+    //        member.setActive(isActive);
+
+            memberBUS.lockUser(memberDTO);
+
+            // update view 
+            tblUserListModel.setValueAt(memberDTO.isActive()? "Đã kích hoạt" : "Đã khóa", index, 7);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null,"Vui lòng chọn người chơi cần khóa/mở ");
+        }
     }//GEN-LAST:event_btnLockAndUnlockUserActionPerformed
     
     private void loadUserListData() {  
