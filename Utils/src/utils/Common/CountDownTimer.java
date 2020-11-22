@@ -21,6 +21,8 @@ import org.apache.commons.net.ntp.NTPUDPClient;
 import org.apache.commons.net.ntp.NtpV3Packet;
 import org.apache.commons.net.ntp.TimeInfo;
 import org.joda.time.DateTime;
+import org.joda.time.DurationFieldType;
+import org.joda.time.Period;
 import utils.Interfaces.Job;
 
 /**
@@ -102,7 +104,7 @@ public class CountDownTimer {
                     System.out.println("Stop countdown");
                     break;
                 }
-                
+
                 boolean isRunning = job.doDuringCountdown();
                 if (!isRunning) {
                     break;
@@ -146,5 +148,17 @@ public class CountDownTimer {
             }
         }).start();
     }
-  
+
+    public static void main(String[] args) {
+        CountDownTimer c = new CountDownTimer();
+        DateTime deadline1 = c.getAutomicTime().plusMillis(6000);
+        
+        while(true) {
+            System.out.println("Is Running...");
+            if(c.getAutomicTime().getMillis() >= deadline1.getMillis()) {
+                System.out.println("It 's time");
+                break;
+            }
+        }      
+    }
 }
