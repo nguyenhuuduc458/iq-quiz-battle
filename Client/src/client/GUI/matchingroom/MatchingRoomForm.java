@@ -618,8 +618,8 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     }
 
     private void requestLoadQuestion(int position) {
-//        MatchingRoomForm.deadline = timer.setStartCountDownAfter(5000);
-        MatchingRoomForm.deadline = timer.getAutomicTime().plusMillis(500);
+        MatchingRoomForm.deadline = timer.setStartCountDownAfter(5000);
+//        MatchingRoomForm.deadline = timer.getAutomicTime().plusMillis(500);
         requestLoadQuestionExecutorService.execute(new Runnable() {
             @Override
             public void run() {
@@ -652,19 +652,22 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 System.out.println("-------Nhận được câu hỏi từ server: " + MatchingRoomForm.currentQuestion);
 
                 // wait until time to show question 
-//                while (true) {
-//                    if (timer.getAutomicTime().withTimeAtStartOfDay().isEqual(deadline.withTimeAtStartOfDay())
-//                            || timer.getAutomicTime().withTimeAtStartOfDay().isAfter(deadline.withTimeAtStartOfDay())) {
-//                        System.out.println("=================================================");
-//                        break;
-//                    }
-//                }
-               while (true) {
-                    if (timer.getAutomicTime().getMillis() >= deadline.getMillis()){
-                        System.out.println("It's time to show question");
+                //release_v0.0.1
+                while (true) {
+                    if (timer.getAutomicTime().withTimeAtStartOfDay().isEqual(deadline.withTimeAtStartOfDay())
+                            || timer.getAutomicTime().withTimeAtStartOfDay().isAfter(deadline.withTimeAtStartOfDay())) {
+                        System.out.println("=================================================");
                         break;
                     }
-                } 
+                }
+                
+               // release_v0.0.2
+//               while (true) {
+//                    if (timer.getAutomicTime().getMillis() >= deadline.getMillis()){
+//                        System.out.println("It's time to show question");
+//                        break;
+//                    }
+//                } 
 
                 // 1. reset form
                 resetAnswer();
@@ -913,8 +916,11 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     private void delayTimeBeforeLoadNewQuestion() {
         try {
             System.out.println("Delay trong luồng của người chơi " + WaitingRoomForm.member.getFullName());
-//            Thread.sleep(500);
-            Thread.sleep(0);
+            //release_v0.0.1
+            Thread.sleep(500);
+
+            //reelase_v0.0.2
+//            Thread.sleep(0);
         } catch (InterruptedException ex) {
         }
     }
