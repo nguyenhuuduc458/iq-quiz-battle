@@ -12,12 +12,14 @@ import com.google.gson.reflect.TypeToken;
 import com.sun.mail.iap.ConnectionException;
 
 import java.io.*;
+import java.math.RoundingMode;
 import java.net.ConnectException;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.sql.Timestamp;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -327,8 +329,8 @@ public class SessionProfile implements Runnable {
 //    }
     public void handleLostConnect() {
         if (isPlaying) {
-            int currentPoint = resultDTO.getTotal_point();
-            handleQuit(String.valueOf(currentPoint) + ";" + String.valueOf(false));
+//            int currentPoint = resultDTO.getTotal_point();
+            handleQuit(String.valueOf("0") + ";" + String.valueOf(false));
             handleGiveUp();
             System.out.println("Member: " + member.getFullName() + " lost internet connection and still playing");
         } else if (isParing) {
@@ -413,7 +415,7 @@ public class SessionProfile implements Runnable {
 
     public void handleGiveUp() {
         //broadcast message to inform give up for opponenent
-        ResponseModel message = new ResponseModel(Request.GIVE_UP, true, "Đối thủ " + member.getFullName() + " đã thoát khỏi trận đấu");
+        ResponseModel message = new ResponseModel(Request.GIVE_UP, true, "Đối thủ " + member.getFullName() + " đã thoát khỏi trận đấu" + ";" + String.valueOf(resultDTO.getTotal_point()));
         serverProcessor.broadcastMessageToCompetitor(competitor, message);
 
         //cacel 
@@ -474,12 +476,13 @@ public class SessionProfile implements Runnable {
         }
 
         //caculate win and loss rate
+        DecimalFormat df = new DecimalFormat("#.##");
+        df.setRoundingMode(RoundingMode.CEILING);
         double winRate;
         double lossRate;
         if (totalMatch != 0) {
-            winRate = Math.round((win * 100) * 1.0 / totalMatch);
-            lossRate = Math.round((loss * 100) * 1.0 / totalMatch);
-
+            winRate = (win * 100) * 1.0 / totalMatch;
+            lossRate = (loss * 100) * 1.0 / totalMatch;
         } else {
             winRate = lossRate = 50;
         }
@@ -495,8 +498,8 @@ public class SessionProfile implements Runnable {
         UserDetailModel model = new UserDetailModel();
         model.setMember(member);
         model.setTotalMatch(totalMatch);
-        model.setWinRate(String.valueOf(winRate) + "%");
-        model.setLossRate(String.valueOf(lossRate) + "%");
+        model.setWinRate(df.format(winRate) + "%");
+        model.setLossRate(df.format(lossRate) + "%");
         model.setMatchResult(matchResultOfUser);
         model.setMaxChainOfWin(String.valueOf(maxChainOfWin));
         model.setMaxChainOfLoss(String.valueOf(maxChainOfLoss));

@@ -257,8 +257,8 @@ public class LoginForm extends javax.swing.JFrame {
         txtPassword.setText("Nhập mật khẩu");
 
         // test data
-        txtUsername.setText("nguyenhuuduc225@gmail.com");
-        txtPassword.setText("123456");
+//        txtUsername.setText("nguyenhuuduc225@gmail.com");
+//        txtPassword.setText("123456");
         //disable loading
         lblImageLoading.setVisible(false);
     }

@@ -425,7 +425,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         lblOpponentScore.setHorizontalAlignment(SwingConstants.CENTER);
 
         lblVersus.setHorizontalAlignment(SwingConstants.CENTER);
-        lblCountDownTimer.setText("00");        // test
+        lblCountDownTimer.setText(String.valueOf(Const.TIME_ANSWER));        // test
         lblCountDownTimer.setHorizontalAlignment(SwingConstants.CENTER);
 
         lblQuestion.setText(String.format(html, 300, question));
@@ -498,7 +498,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
             //2. send request give up to server
             if (!isOpponentGiveUp) {
                 try {
-                    RequestModel data = new RequestModel(Request.GIVE_UP, String.valueOf(pointUser1) + ";" + String.valueOf(winner));
+                    RequestModel data = new RequestModel(Request.GIVE_UP, String.valueOf("0") + ";" + String.valueOf(false));
                     sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
 
                     //3. reset all variable
@@ -521,7 +521,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
                 }
             } else {
                 try {
-                    RequestModel data = new RequestModel(Request.QUIT, String.valueOf(pointUser1) + ";" + String.valueOf(winner));
+                    RequestModel data = new RequestModel(Request.QUIT, String.valueOf("0") + ";" + String.valueOf(false));
                     sendMessage(WaitingRoomForm.send, new Gson().toJson(data));
 
                     //3. reset all variable
@@ -731,7 +731,7 @@ public class MatchingRoomForm extends javax.swing.JFrame {
     // count down timer 
     private void countDownTimer() {
         countDownTimer = new CountDownTimer();
-        System.out.println("Start count down in client side: " + WaitingRoomForm.member.getFullName());
+        lblCountDownTimer.setText(String.valueOf(Const.TIME_ANSWER));
         countDownTimer.startWithActionForClient(Const.TIME_ANSWER, new Job() {
             int seconds = Const.TIME_ANSWER;
             String time;
@@ -859,14 +859,20 @@ public class MatchingRoomForm extends javax.swing.JFrame {
         // show confirm dialog
         Object[] options = {"Tiếp tục", "Thoát"};
 
+        String [] response= data.split(";");
+        
+        String notification = response[0];
+        
         // notification when opponent quit game
-        int choice = JOptionPane.showOptionDialog(null, data + ". Bạn có muốn tiếp tục trận đấu?", "Thông báo",
+        int choice = JOptionPane.showOptionDialog(null, notification + ". Bạn có muốn tiếp tục trận đấu?", "Thông báo",
                 JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
 
         if (choice == JOptionPane.OK_OPTION) {
             countDownTimer.setPause(false);
             isOpponentGiveUp = true;
-
+            pointUser2 = 0;
+            lblOpponentScore.setText("0");
+            
         } else {
             // save user point and quit
             RequestModel request = new RequestModel(Request.QUIT, String.valueOf(pointUser1) + ";" + String.valueOf(winner));
@@ -1136,11 +1142,12 @@ public class MatchingRoomForm extends javax.swing.JFrame {
 
     // show winner noitification and update accumulate point of user 
     public void showWinnerNotification() {
+
         if (pointUser1 > pointUser2) {
-            JOptionPane.showMessageDialog(null, "Chúc mừng người thắng cuộc là: " + WaitingRoomForm.member.getFullName());
+            JOptionPane.showMessageDialog(null, "Chúc mừng người thắng cuộc là: " + WaitingRoomForm.member.getFullName() + "\n" + "Tổng điểm: " +String.valueOf(pointUser1));
             winner = true;
         } else if (pointUser1 < pointUser2) {
-            JOptionPane.showMessageDialog(null, "Chúc mừng người thắng cuộc là: " + opponentFullName);
+            JOptionPane.showMessageDialog(null, "Chúc mừng người thắng cuộc là: " + opponentFullName + "\n" + "Tổng điểm: " +String.valueOf(pointUser2));
             winner = false;
         } else if (pointUser1 == pointUser2 && pointUser1 > 0) {
             JOptionPane.showMessageDialog(null, "Chức mừng cả hai người chơi cùng dành chiến thắng");

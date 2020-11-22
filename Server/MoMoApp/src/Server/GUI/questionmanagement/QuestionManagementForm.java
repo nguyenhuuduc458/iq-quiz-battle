@@ -1025,6 +1025,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
         List<AnswerDTO> answerListDB = questionAndAnswerBUS.getAnswerList(questionId);
         List<AnswerDTO> answerNewList = getAnswerOfNewQuestion(questionId);
 
+        // khi câu hỏi có trong csdl thì answerListDB là lớn hơn không ngược lại đó là câu hỏi mà người dùng mới thêm vào
         if (answerListDB.size() > 0) {
             int count = 0;
 
@@ -1053,7 +1054,7 @@ public class QuestionManagementForm extends javax.swing.JFrame {
                     Vector row = new Vector();
                     row.add(answerDTO.getId());         // answer id
                     row.add(count);                     // ordinal number
-                    row.add(answerDTO.getContent());    // answer content
+                    row.add(answerDTO.getContent().replace("\\", ""));    // answer content
                     row.add(answerDTO.isIsTrue() ? "Đúng" : "Sai");
 
                     tblAnswerListModel.addRow(row);

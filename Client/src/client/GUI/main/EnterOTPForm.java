@@ -248,6 +248,7 @@ public class EnterOTPForm extends JDialog {
                             String decryptData = new TripleDES().decrypt(receive.readLine());
                             ResponseModel responseModel = new Gson().fromJson(decryptData, ResponseModel.class);
                             if (responseModel.isStatus()) {
+                                timer.cancel();
                                 JOptionPane.showMessageDialog(null, responseModel.getData());
                                 ClientManager.getInstance().closeConnection();
                                 exitForm();
@@ -276,6 +277,7 @@ public class EnterOTPForm extends JDialog {
     }//GEN-LAST:event_btnActiveActionPerformed
 
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
+        timer.cancel();
         JOptionPane.showMessageDialog(null, "Xác thực otp thất bại tài khoản chưa được tạo.", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
         ClientManager.getInstance().closeConnection();
         this.dispose();
@@ -424,6 +426,7 @@ public class EnterOTPForm extends JDialog {
             timer.purge();
             timer.cancel();
         }
+        
     }
 
     // reset or update otp 

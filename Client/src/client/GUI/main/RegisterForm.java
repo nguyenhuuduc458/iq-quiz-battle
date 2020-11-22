@@ -391,12 +391,12 @@ public class RegisterForm extends javax.swing.JFrame {
         lblImageLoading.setVisible(false);
 
         // testing data
-        txtFirstName.setText("Nguyễn");
-        txtLastName.setText("Hữu Đức");
-        cbGender.setSelectedIndex(1);
-        dcBirthday.setDate(new Date());
-        txtUsername.setText("nguyenhuuduc458@gmail.com");
-        txtPassword.setText("123456");
+//        txtFirstName.setText("Nguyễn");
+//        txtLastName.setText("Hữu Đức");
+//        cbGender.setSelectedIndex(1);
+//        dcBirthday.setDate(new Date());
+//        txtUsername.setText("nguyenhuuduc458@gmail.com");
+//        txtPassword.setText("123456");
     }
 
     private void btnMinimizeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMinimizeActionPerformed
