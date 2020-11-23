@@ -5,7 +5,6 @@
  */
 package utils.Env;
 
-import utils.Interfaces.Request;
 
 /**
  * @author nguyen huu duc
@@ -13,8 +12,8 @@ import utils.Interfaces.Request;
 public class Const {
 
     /*SERVER CONFIG*/
-    public static final String HOSTNAME = "localhost";
-    public static final int PORT = 1234;
+    public static String HOSTNAME = "localhost";
+    public static int PORT = 10000;
 
     /*CIPHER PARAMETER*/
     public static final String SALT = "HG58YZ3CR9";
@@ -27,10 +26,11 @@ public class Const {
     public static final String PASSWORD = "Noname1999@";
 
     /*GAME RULE*/
-    public static final int WAIT_JOIN_INTERVAL = 60;
-    public static final Request ESCAPE= Request.ESCAPSE;
-    public static final Request.Process PLAY = Request.Process.PLAY;
-    public static final Request QUIT = Request.QUITE;
+    public static volatile int WAIT_JOIN_INTERVAL = 60;
+    public static volatile int TIME_ANSWER = 10;
+    public static volatile int QUESTION_NUMBER = 5;
+    public static volatile int POINT_PLUS = 80;
+    
 
     /*NOTIFICATION*/
     public static final String LOGIN_SUCCESS = "Đăng nhập thành công";
