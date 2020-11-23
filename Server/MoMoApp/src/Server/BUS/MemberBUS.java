@@ -1,58 +1,121 @@
 package Server.BUS;
 
 import Server.DAO.MemberDAO;
+import com.google.gson.Gson;
+import java.util.ArrayList;
 import utils.DTO.MemberDTO;
 
 import java.util.Date;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import utils.Models.RankingModel;
+import java.util.stream.Collectors;
 
 public class MemberBUS {
+
     public static ConcurrentHashMap<String, MemberDTO> members;
-    private MemberDAO memberDAO = new MemberDAO();
+    private MemberDAO memberDAO = new MemberDAO("tblmember", MemberDTO.class);
 
     public MemberBUS() {
-        getAllMembers();
+        loadData();
     }
 
-    public void getAllMembers() {
-//        if (members == null) {
-//            members = new ConcurrentHashMap<>();
-//            members.putAll(memberDAO.getItems());
-//        } else {
-//            members.clear();
-//            members = new ConcurrentHashMap<>();
-//            members.putAll(memberDAO.getItems());
-//        }
-        members = new ConcurrentHashMap<>();
-        members.put("3298d825-f99c-44fc-860a-f58d8a7ff841", new MemberDTO("3298d825-f99c-44fc-860a-f58d8a7ff841",
-                "nguyenhuuduc458@gmail.com",
-                "Nguyễn",
-                "Hữu Đức",
-                true,
-                new Date(),
-                "e10adc3949ba59abbe56e057f20f883e".toLowerCase()));
-        members.put("d6bc63e7-80a4-4a4f-a321-78c6b79f89ff", new MemberDTO("d6bc63e7-80a4-4a4f-a321-78c6b79f89ff",
-                "nguyenhuuduc225@gmail.com",
-                "Lê ",
-                "Việt Hoàng",
-                true,
-                new Date(),
-                "e10adc3949ba59abbe56e057f20f883e".toLowerCase()));
+    public void loadData() {
+        if (members == null) {
+            members = new ConcurrentHashMap<>();
+            members.putAll(memberDAO.getAll());
+        } else {
+            members.clear();
+            members = new ConcurrentHashMap<>();
+            members.putAll(memberDAO.getAll());
+        }
     }
 
     public MemberDTO loginCheck(String username, String password) {
-        for (String id: members.keySet()) {
-            if (members.get(id).getUsername().equals(username) 
-                    && members.get(id).getPassword().equals(password)
-                    && members.get(id).isActive()) {
+        loadData();
+        for (String id : members.keySet()) {
+            String usernameIn = members.get(id).getUsername();
+            String passwordIn = members.get(id).getPassword();
+            if (username.equals(usernameIn) && password.equals(passwordIn)) {
                 return members.get(id);
             }
         }
         return null;
     }
-    
+
     public boolean addItem(MemberDTO member) {
-//        return memberDAO.addItem(member);
-        return true;
+        try {
+            memberDAO.insert(member);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public boolean updateItem(MemberDTO member) {
+        try {
+            memberDAO.update(member);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public boolean deleteItem(String id) {
+        try {
+            memberDAO.delete(id);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public ConcurrentHashMap<String, MemberDTO> getAll() {
+        return members;
+    }
+
+    public MemberDTO getMemberById(String id) {
+        for (String key : members.keySet()) {
+            if (key.equalsIgnoreCase(id)) {
+                return members.get(key);
+            }
+        }
+        return null;
+    }
+
+    public List<RankingModel> getRank() {
+        List<MemberDTO> tempt = new ArrayList<MemberDTO>(members.values());
+        int[] point = {Integer.MIN_VALUE};
+        int[] no = {0};
+        int[] rank = {0};
+        List<RankingModel> ranks = tempt
+                .stream()
+                .sorted((pointUser1, pointUser2) -> pointUser2.getAccumulatePoint() - pointUser1.getAccumulatePoint())
+                .map((Function<? super MemberDTO, ? extends RankingModel>) p -> {
+                    ++no[0];
+                    if (point[0] != p.getAccumulatePoint()) {
+                        rank[0] = no[0];
+                    }
+                    return new RankingModel(p.getId(), p.getFullName(), point[0] = p.getAccumulatePoint(), rank[0]);
+                })
+                .collect(Collectors.toList());
+        return ranks;
+    }
+
+    public List<MemberDTO> getList() {
+        return memberDAO.getList();
+    }
+
+    public int getTotalMember() {
+        return members.size();
+    }
+    public void lockUser(MemberDTO memberDTO) {
+        if(memberDTO == null) return;
+        memberDAO.lockUser(memberDTO);
+    }
+    public static void main(String[] args) {
+        MemberBUS ser = new MemberBUS(); 
+        
     }
 }

@@ -12,7 +12,13 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
+import java.net.ConnectException;
+import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.SocketAddress;
+import java.net.UnknownHostException;
+import javax.swing.JOptionPane;
+import utils.Common.SocketExtension;
 
 /**
  *
@@ -21,8 +27,6 @@ import java.net.Socket;
 public class ClientManager {
 
     private Socket socket;
-    private int port;
-    private String hostname;
     private BufferedReader receive;
     private BufferedWriter send;
 
@@ -30,18 +34,17 @@ public class ClientManager {
 
     public static ClientManager getInstance() {
         if (INSTANCE == null) {
-            synchronized(ClientManager.class) {
+            synchronized (ClientManager.class) {
                 if (INSTANCE == null) {
-                    INSTANCE = new ClientManager(Const.HOSTNAME, Const.PORT);
+                    INSTANCE = new ClientManager();
+
                 }
             }
-        } 
+        }
         return INSTANCE;
     }
 
-    private ClientManager(String hostname, int port) {
-        this.port = port;
-        this.hostname = hostname;
+    private ClientManager() {
     }
 
     public void runClient(Action action) {
@@ -53,31 +56,50 @@ public class ClientManager {
 
     public void openConnection() {
         try {
-            socket = new Socket(hostname, port);
-            send = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+            socket = new Socket(Const.HOSTNAME, Const.PORT);
+            socket.setTcpNoDelay(true);
+            socket.setOOBInline(true);
+
             receive = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            send = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
             System.out.println("Client is listenning on port: " + socket.getLocalPort());
             System.out.println("Connect to server: " + socket.getRemoteSocketAddress());
+        } catch (UnknownHostException e) {
+            System.out.println("Host không hợp lệ");
+            JOptionPane.showMessageDialog(null, "Không tồn tại địa chỉ host để kết nối đến server");
+        } catch (ConnectException e) {
+            System.out.println("Server đang offline vui lòng truy cập lại sau: " + e.getMessage());
+            JOptionPane.showMessageDialog(null, "Không kết nối được với server vui lòng kiểm tra lại kết nối internet, địa chỉ host và port để kết nối đến server");
         } catch (IOException e) {
-            System.out.println("Error when connect to server: " + e.getMessage());
+            System.out.println(e.getMessage());
+        } catch (NullPointerException e) {
+            // do nothing 
+        } catch(Exception e) {
+            JOptionPane.showMessageDialog(null, "Không có kết nối internet vui lòng kiểm tra lại đường truyền");
         }
     }
 
     public void closeConnection() {
         try {
-            if (send != null) {
-                send.close();
-            }
             if (receive != null) {
                 receive.close();
             }
-            if (!socket.isClosed()) {
+            if (send != null) {
+                send.close();
+            }
+            if (socket.isConnected() && socket != null) {
                 socket.close();
             }
-            System.out.println("Client quited!");
+            System.out.println("Client quit!");
         } catch (IOException ex) {
             System.out.println("Error closing: " + ex.getMessage());
+        } catch (NullPointerException e) {
+            System.out.println("Socket not open to close");
         }
+    }
+
+    public Socket getSocket() {
+        return this.socket;
     }
 
 }

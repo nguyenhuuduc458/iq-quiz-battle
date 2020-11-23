@@ -58,6 +58,7 @@ public class TripleDES {
             }
 
             final SecretKey key = new SecretKeySpec(keyBytes, Const.SECRET_KEY);
+            
             final IvParameterSpec iv = new IvParameterSpec(new byte[8]);
             final Cipher decipher = Cipher.getInstance(Const.CIPHER_INSTANCE);
             decipher.init(Cipher.DECRYPT_MODE, key, iv);
@@ -66,7 +67,7 @@ public class TripleDES {
 
             return new String(plainText, "UTF-8");
         } catch (Exception e) {
-            System.out.println("Error when decrypt data: " + e.getMessage());
+//            System.out.println("Error when decrypt data: " + e.getMessage());
         }
         return null;
     }
