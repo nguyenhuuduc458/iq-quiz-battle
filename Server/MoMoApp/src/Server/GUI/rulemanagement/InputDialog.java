@@ -118,7 +118,6 @@ public class InputDialog extends JDialog {
     private void btnConfirmActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConfirmActionPerformed
         // TODO add your handling code here:
         String input = txtInput.getText().trim();
-
         if (valideInputForDialog(input)) {
             InputDialog.value = Integer.parseInt(input);
             this.status = true;
@@ -138,6 +137,10 @@ public class InputDialog extends JDialog {
                 return false;
             } else if (!InputChecker.isNumber(input)) {
                 JOptionPane.showMessageDialog(null, "Giá trị nhập phải là số nguyên.");
+                txtInput.requestFocus();
+                return false;
+            } else if (!InputChecker.isGreaterThanZero(input)) {
+                JOptionPane.showMessageDialog(null, "Giá trị nhập phải lớn hơn không");
                 txtInput.requestFocus();
                 return false;
             } else if (Integer.parseInt(input) > numbersOfQuestion) {

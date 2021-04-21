@@ -62,6 +62,14 @@ public class InputChecker {
         }
     }
 
+    public static boolean isGreaterThanZero(String str){
+        try{
+            double number = Double.parseDouble(str);
+            return number > 0;
+        } catch(Exception e) {
+            return false;
+        }
+    }
     public static boolean isStringContainNumber(String str) {
         char[] chars = str.toCharArray();
         StringBuilder sb = new StringBuilder();

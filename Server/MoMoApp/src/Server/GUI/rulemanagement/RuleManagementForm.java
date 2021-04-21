@@ -505,7 +505,7 @@ public class RuleManagementForm extends javax.swing.JFrame {
         InputDialog dialog = new InputDialog("Nhập số lượng câu hỏi cho mỗi trận đấu:");
 
         dialog.setVisible(true);
-
+        
         if (dialog.isStatus()) {
 
             // add value into combobox
@@ -666,6 +666,11 @@ public class RuleManagementForm extends javax.swing.JFrame {
             Integer.parseInt(pointPlus);
 
             if (!InputChecker.isNumber(pointPlus)) {
+                JOptionPane.showMessageDialog(null, "Điểm không hợp lệ.");
+                return false;
+            }
+            
+            if(!InputChecker.isGreaterThanZero(pointPlus)) {
                 JOptionPane.showMessageDialog(null, "Điểm không hợp lệ.");
                 return false;
             }
